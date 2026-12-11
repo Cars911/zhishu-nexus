@@ -160,9 +160,9 @@
                 view.querySelectorAll('.modes-scroll, .draw-main, .feature-main, .python-main, .game-main, .persona-setup, .geek-widget-extra')
                     .forEach(el => { el.scrollTop = 0; });
             });
-            // Copilot 侧边栏按登录态/当前视图显示或隐藏；copilot.js 可能尚未加载，做可选调用。
+            // 智枢Agent侧边栏按登录态/当前视图显示或隐藏；copilot.js 可能尚未加载，做可选调用。
             if (window.NexusCopilot && typeof window.NexusCopilot.onViewChange === 'function') {
-                try { window.NexusCopilot.onViewChange(id); } catch (e) { console.warn('Copilot 视图同步失败:', e); }
+                try { window.NexusCopilot.onViewChange(id); } catch (e) { console.warn('智枢Agent视图同步失败:', e); }
             }
         }
 

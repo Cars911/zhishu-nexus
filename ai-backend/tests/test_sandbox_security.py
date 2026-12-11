@@ -6,7 +6,7 @@
 3. ``open('.env').read()`` —— 必须拦截文件读取，防止偷 Key。
 
 另外锁定：全库生产代码不得出现裸 ``eval`` / ``exec`` / ``compile`` 调用；
-计算器字面量走 ``ast.literal_eval``；Copilot 在线 Python 同样只能使用 3 秒。
+计算器字面量走 ``ast.literal_eval``；智枢Agent在线 Python 同样只能使用 3 秒。
 """
 from __future__ import annotations
 
@@ -136,7 +136,7 @@ def test_run_code_caps_caller_timeout_to_three_seconds(monkeypatch):
 
 
 def test_copilot_python_tool_uses_three_seconds(monkeypatch):
-    """Copilot 的 run_python 与工作区共用同一物理隔离，不允许 10 秒。"""
+    """智枢Agent的 run_python 与工作区共用同一物理隔离，不允许 10 秒。"""
     ws = _ws()
     captured = {}
 

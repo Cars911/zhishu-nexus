@@ -1,4 +1,4 @@
-"""Copilot 侧边栏：ReAct 循环 + 人机协同审批的测试。
+"""智枢Agent侧边栏：ReAct 循环 + 人机协同审批的测试。
 
 不碰真模型、不碰真工具：
 * ``copilot_agent._llm_tool_round`` 被替换成「按剧本返回」的假模型；

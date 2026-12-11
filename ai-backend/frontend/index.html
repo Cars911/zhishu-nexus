@@ -285,9 +285,9 @@
                         </div>
                     </div>
                     <div class="top-actions">
-                        <button class="btn-ghost copilot-top-btn" id="copilotTopBtn" type="button" title="打开 Copilot 侧边栏" aria-controls="copilotPanel" aria-expanded="false">
+                        <button class="btn-ghost copilot-top-btn" id="copilotTopBtn" type="button" title="打开智枢Agent侧边栏" aria-controls="copilotPanel" aria-expanded="false">
                             <svg class="icon icon-sm" data-lucide="sparkles" aria-hidden="true"></svg>
-                            <span class="btn-label">Copilot</span>
+                            <span class="btn-label">智枢Agent</span>
                         </button>
                         <button class="btn-ghost btn-icon" data-theme-toggle type="button" aria-label="切换主题" aria-pressed="false"></button>
                         <button class="btn-ghost" id="logoutBtn" type="button">
@@ -615,7 +615,7 @@
                                 <span class="dot"></span>联网搜索
                             </button>
                         </div>
-                        <button class="btn-ghost btn-icon copilot-chat-btn" id="copilotChatBtn" type="button" title="打开 Copilot 侧边栏" aria-label="打开 Copilot 侧边栏" aria-controls="copilotPanel" aria-expanded="false">
+                        <button class="btn-ghost btn-icon copilot-chat-btn" id="copilotChatBtn" type="button" title="打开智枢Agent侧边栏" aria-label="打开智枢Agent侧边栏" aria-controls="copilotPanel" aria-expanded="false">
                             <svg class="icon" data-lucide="sparkles" aria-hidden="true"></svg>
                         </button>
                         <button class="btn-ghost btn-icon chat-menu-btn" id="chatMenuBtn" type="button" aria-label="对话设置" aria-expanded="false">
@@ -1143,7 +1143,7 @@ print(f"欢迎来到 {name}！")</textarea>
         <div class="app-drawer-body">
             <button class="app-drawer-link copilot-drawer-link" id="copilotDrawerBtn" type="button">
                 <svg class="icon icon-sm" data-lucide="sparkles" aria-hidden="true"></svg>
-                <span>Copilot 侧边栏</span>
+                <span>智枢Agent侧边栏</span>
                 <span class="app-drawer-link-hint">执行型 Agent</span>
             </button>
             <a class="app-drawer-link" href="/settings">
@@ -1161,7 +1161,7 @@ print(f"欢迎来到 {name}！")</textarea>
         </div>
     </aside>
 
-    <!-- ===== Copilot 智能侧边栏：SSE 执行流 / 高危操作审批 ===== -->
+    <!-- ===== 智枢Agent智能侧边栏：SSE 执行流 / 高危操作审批 ===== -->
     <div class="copilot-scrim" id="copilotScrim" aria-hidden="true"></div>
     <aside class="copilot-panel" id="copilotPanel" data-open="false" aria-hidden="true"
            role="dialog" aria-labelledby="copilotTitle" inert>
@@ -1170,7 +1170,7 @@ print(f"欢迎来到 {name}！")</textarea>
                 <svg data-lucide="sparkles"></svg>
             </span>
             <div class="copilot-head-copy">
-                <h2 id="copilotTitle">Copilot</h2>
+                <h2 id="copilotTitle">智枢Agent</h2>
                 <p>执行型 Agent · 高危操作人工确认</p>
             </div>
             <span class="copilot-status" id="copilotStatus" data-tone="idle" role="status" aria-live="polite">
@@ -1180,12 +1180,12 @@ print(f"欢迎来到 {name}！")</textarea>
             <button class="btn-ghost btn-icon copilot-head-btn" id="copilotClear" type="button" title="清空侧边栏消息" aria-label="清空侧边栏消息">
                 <svg class="icon icon-sm" data-lucide="trash-2" aria-hidden="true"></svg>
             </button>
-            <button class="btn-ghost btn-icon copilot-head-btn" id="copilotClose" type="button" aria-label="关闭 Copilot 侧边栏">
+            <button class="btn-ghost btn-icon copilot-head-btn" id="copilotClose" type="button" aria-label="关闭智枢Agent侧边栏">
                 <svg class="icon icon-sm" data-lucide="x" aria-hidden="true"></svg>
             </button>
         </header>
 
-        <div class="copilot-messages" id="copilotMessages" role="log" aria-live="polite" aria-label="Copilot 执行记录">
+        <div class="copilot-messages" id="copilotMessages" role="log" aria-live="polite" aria-label="智枢Agent执行记录">
             <div class="copilot-empty" id="copilotEmpty">
                 <span class="copilot-empty-icon" aria-hidden="true">
                     <svg data-lucide="sparkles"></svg>
@@ -1213,7 +1213,7 @@ print(f"欢迎来到 {name}！")</textarea>
             </div>
             <div class="copilot-input-row">
                 <textarea id="copilotInput" rows="1" maxlength="4000"
-                          placeholder="让 Copilot 执行一件事…" aria-label="Copilot 任务输入"
+                          placeholder="让智枢Agent执行一件事…" aria-label="智枢Agent任务输入"
                           enterkeyhint="send"></textarea>
                 <button class="copilot-send" id="copilotSend" type="button" aria-label="发送任务" title="发送任务">
                     <svg class="icon icon-sm" data-lucide="send" aria-hidden="true"></svg>
@@ -1247,9 +1247,9 @@ print(f"欢迎来到 {name}！")</textarea>
     </aside>
 
     <button class="copilot-launcher" id="copilotLauncher" type="button"
-            aria-label="打开 Copilot 侧边栏" aria-controls="copilotPanel" aria-expanded="false" hidden>
+            aria-label="打开智枢Agent侧边栏" aria-controls="copilotPanel" aria-expanded="false" hidden>
         <svg class="icon" data-lucide="sparkles" aria-hidden="true"></svg>
-        <span>Copilot</span>
+        <span>智枢Agent</span>
         <small>Agent</small>
     </button>
 

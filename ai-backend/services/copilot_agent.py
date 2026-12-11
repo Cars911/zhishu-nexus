@@ -1,4 +1,4 @@
-"""Copilot 的 ReAct 循环与人机协同审批（挂起 / 唤醒）。
+"""智枢Agent的 ReAct 循环与人机协同审批（挂起 / 唤醒）。
 
 核心机制（也是本模块存在的原因）：
 1. 模型要调高危工具时，**不在这里阻塞线程**，而是生成一个 ``task_id``，
@@ -156,7 +156,7 @@ class ModelProvider:
 def _model_providers() -> list[ModelProvider]:
     """按「LongCat 主线路 → DeepSeek 备用」返回可用模型线路。
 
-    Copilot 原来只直连 DEEPSEEK_ENDPOINT；当 SCNet 的 Token Plan 到期时，
+    智枢Agent原来只直连 DEEPSEEK_ENDPOINT；当 SCNet 的 Token Plan 到期时，
     整条侧边栏会被一个 HTTPError 打穿。LongCat 的配置存在但历史 .env 用的是
     已经失效的域名，所以这里只把真正有 endpoint + key 的线路列为候选。
     """
@@ -190,7 +190,7 @@ def _llm_tool_round(messages: list[dict[str, Any]], tools: list[dict[str, Any]])
     """非流式调用一次模型，返回 ``{"content": str, "tool_calls": list}``。
 
     单独抽出来是为了让测试能直接 monkeypatch 掉，不用起假上游。
-    主线路失败会自动尝试备用线路，避免一个过期的订阅把整个 Copilot 打死。
+    主线路失败会自动尝试备用线路，避免一个过期的订阅把整个智枢Agent打死。
     """
     providers = _model_providers()
     if not providers:
@@ -286,7 +286,7 @@ def _observation_text(payload: str) -> tuple[bool, str]:
 
 
 async def run_agent(query: str, mode: str, uid: str, emit: Emit) -> None:
-    """跑完一次 Copilot 任务：边跑边把事件推给调用方（SSE 里就是 yield）。"""
+    """跑完一次智枢Agent任务：边跑边把事件推给调用方（SSE 里就是 yield）。"""
     mode = mode if mode in VALID_MODES else "smart"
     messages: list[dict[str, Any]] = [
         {"role": "system", "content": SYSTEM_PROMPT},

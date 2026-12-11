@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Cars911/zhishu-nexus"><img src="https://img.shields.io/github/stars/Cars911/zhishu-nexus?style=flat-square&logo=github&label=Stars" alt="GitHub Stars"></a>
+  <a href="https://github.com/Cars911/Nexus-AI"><img src="https://img.shields.io/github/stars/Cars911/Nexus-AI?style=flat-square&logo=github&label=Stars" alt="GitHub Stars"></a>
   <img src="https://img.shields.io/badge/Version-V1.0.0-4F46E5?style=flat-square" alt="Version V1.0.0">
   <img src="https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white&style=flat-square" alt="Python 3.12">
   <img src="https://img.shields.io/badge/FastAPI-0.141-009688?logo=fastapi&logoColor=white&style=flat-square" alt="FastAPI">
@@ -33,7 +33,7 @@
 
 ## 为什么是智枢
 
-智枢（Nexus AI）是一个可完全自托管的 AI 统一网关。它把**多模型对话、Copilot Agent、AI 工具、记忆与知识库、社区、统一身份、运维监控**收敛到同一个 FastAPI 进程和同一个 SQLite 数据仓中。
+智枢（Nexus AI）是一个可完全自托管的 AI 统一网关。它把**多模型对话、智枢Agent、AI 工具、记忆与知识库、社区、统一身份、运维监控**收敛到同一个 FastAPI 进程和同一个 SQLite 数据仓中。
 
 不需要在十几个 SaaS 控制台之间来回切换，也不需要在每个客户端里重复实现登录、限流、密钥管理和健康检查。一个入口，一套身份，一份数据，一套可审计的代码。
 
@@ -47,7 +47,7 @@
 </p>
 
 - **多模型容灾**：启用 `USE_ROBUST_ADAPTER=true` 后，LongCat 主线路异常时自动回退 DeepSeek，支持重试与指数退避；本地 Ollama 可作为离线或隐私优先的第三通道。
-- **全站 Agent 审批（Human-in-the-loop）**：Copilot 执行代码执行、数据删除等高风险工具前必须由人确认；后端以 `asyncio.Event` 挂起协程、SSE 推送审批请求，60 秒超时按拒绝处理，前端红底授权弹窗点「同意」才唤醒继续，拒绝即中止。
+- **全站 Agent 审批（Human-in-the-loop）**：智枢Agent在执行代码、删除数据等高风险工具前必须由人确认；后端以 `asyncio.Event` 挂起协程、SSE 推送审批请求，60 秒超时按拒绝处理，前端红底授权弹窗点「同意」才唤醒继续，拒绝即中止。
 - **自带 API Key（BYOK，免绑卡）**：用户可在设置页填入自己的 API Base URL 与 API Key，请求直连自有上游，绕过平台内置额度与计费，无需在平台绑卡；后端对自定义端点做回环 / 私网 / 链路本地地址与 DNS 解析双重 SSRF 校验。
 - **数据合规与隐私优先**：对话、记忆与知识库按账号隔离，本地 SQLite / FTS5 存储，加密存档端到端加密；不向第三方出售个人信息，配套隐私政策、儿童隐私规则与社区公约。
 - **全链路监控**：每个请求带 Trace ID；提供 `/v1/health/detail` 深度探针、结构化日志和错误报告落盘，问题可定位到具体组件。
@@ -57,7 +57,7 @@
 
 | 模块 | 能力 |
 |------|------|
-| **对话与 Copilot** | 多模式对话、流式 SSE、意图识别、ReAct Agent、工具审批 |
+| **对话与智枢Agent** | 多模式对话、流式 SSE、意图识别、ReAct Agent、工具审批 |
 | **AI 工具箱** | 生图、OCR 讲题、联网搜索、地图天气、翻译摘要、作文与编程引导 |
 | **记忆与知识库** | 用户画像、历史记忆、RAG 文档知识库、Chroma 向量检索 |
 | **统一身份** | 账号密码、JWT、SSO + PKCE、设备码、WebAuthn、6 位 PIN |
@@ -71,7 +71,7 @@
 flowchart LR
     U["Web / Electron / Android / iOS"] --> G["FastAPI Gateway"]
     G --> A["SSO / JWT / Rate Limit"]
-    G --> C["Chat / Copilot"]
+    G --> C["Chat / 智枢Agent"]
     G --> T["AI Tools / OCR / Search"]
     G --> M["Memory / RAG"]
     G --> F["Forum / Admin"]
@@ -89,8 +89,8 @@ flowchart LR
 ### 1. 克隆并准备配置
 
 ```bash
-git clone https://github.com/Cars911/zhishu-nexus.git
-cd zhishu-nexus
+git clone https://github.com/Cars911/Nexus-AI.git
+cd Nexus-AI
 
 cp ai-backend/.env.example ai-backend/.env
 ```

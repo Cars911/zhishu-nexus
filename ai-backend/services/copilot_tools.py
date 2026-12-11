@@ -1,4 +1,4 @@
-"""Copilot 侧边栏可调用的工具注册表（带风险分级）。
+"""智枢Agent侧边栏可调用的工具注册表（带风险分级）。
 
 与 ``services/chat_tools.py`` 的分工：
 * ``chat_tools`` 是「对话里让模型顺手查一下」，全部低风险、同步实现；
@@ -163,7 +163,7 @@ async def _delete_data(args: dict[str, Any], ctx: dict[str, Any]) -> dict[str, A
 # ---------------------------------------------------------------- 注册表
 
 class ToolRegistry:
-    """Copilot 工具注册表：统一收口 schema、审批标记与执行入口。
+    """智枢Agent工具注册表：统一收口 schema、审批标记与执行入口。
 
     单独做成类，方便测试替换 / 后续插件化注册；生产代码通过模块级
     ``TOOL_REGISTRY`` 使用同一份实例。

@@ -267,7 +267,7 @@ app.include_router(
 # 默认不进入 OpenAPI（100-op 契约）；WORKSPACE_RUN_ENABLED=0 可直接下线。
 app.include_router(workspace.router, include_in_schema=False)
 
-# Copilot 侧边栏：SSE 执行流 + 高危操作的挂起/审批/唤醒。
+# 智枢Agent侧边栏：SSE 执行流 + 高危操作的挂起/审批/唤醒。
 # 默认不进入 OpenAPI（保持既有契约快照不变）。
 app.include_router(copilot.router, include_in_schema=False)
 app.include_router(pin.router, include_in_schema=False)

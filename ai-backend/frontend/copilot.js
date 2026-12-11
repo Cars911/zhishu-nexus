@@ -1,5 +1,5 @@
 /* =========================================================================
-   Copilot 智能侧边栏
+   智枢Agent智能侧边栏
    - 原生 fetch + SSE 解析（Authorization 走请求头，不把 token 放 URL）
    - approval_required 时暂停在面板内确认；同意 POST 唤醒，拒绝立即 abort
    - 不依赖任何第三方 UI 库；图标全部来自 lucide-icons.js
@@ -131,7 +131,7 @@
     }
 
     function closeAppDrawer() {
-        // 移动端抽屉 z-index 高于侧边栏；从抽屉入口打开 Copilot 时先收起抽屉，
+        // 移动端抽屉 z-index 高于侧边栏；从抽屉入口打开智枢Agent时先收起抽屉，
         // 否则抽屉会盖住刚打开的面板。
         const drawer = document.getElementById('appDrawer');
         if (!drawer || drawer.dataset.open !== 'true') return;
@@ -264,7 +264,7 @@
         state.hadContent = true;
         const row = document.createElement('div');
         row.className = 'copilot-row copilot-row-agent';
-        row.innerHTML = '<div class="copilot-row-meta">Copilot</div><div class="copilot-bubble copilot-bubble-agent"></div>';
+        row.innerHTML = '<div class="copilot-row-meta">智枢Agent</div><div class="copilot-bubble copilot-bubble-agent"></div>';
         const bubble = row.querySelector('.copilot-bubble');
         bubble.innerHTML = renderMarkdown(text);
         appendNode(row);
@@ -565,7 +565,7 @@
         if (!text) return;
         const token = getToken();
         if (!token) {
-            toast('请先登录后再使用 Copilot。', 'warning');
+            toast('请先登录后再使用智枢Agent。', 'warning');
             return;
         }
 

@@ -12,9 +12,9 @@
   - [x] 2.2 对话/消息记录 imported 字段 + 前端气泡标签与微色阶
   - [x] 2.3 SQLite FTS5 本地 RAG：切块入库、/v1/chat 检索 3 段拼 System Prompt
   - [x] 2.4 相关 pytest + 前端自测通过
-- [x] Day 3：BYOK 与审批流（打通自带 API Key 逻辑、完善 Agent Copilot 的高危审批弹窗）
+- [x] Day 3：BYOK 与审批流（打通自带 API Key 逻辑、完善智枢Agent的高危审批弹窗）
   - [x] 3.1 BYOK 闭环：settings 保存 Base URL/Key、请求带 Header、后端拦截绕过额度并防 SSRF
-  - [x] 3.2 Copilot 高危工具 requires_approval + SSE approval_required + Event 挂起 60s + approve 唤醒
+  - [x] 3.2 智枢Agent高危工具 requires_approval + SSE approval_required + Event 挂起 60s + approve 唤醒
   - [x] 3.3 前端红底高危授权弹窗（拒绝/同意）
   - [x] 3.4 相关 pytest + 前端自测通过
 - [x] Day 4：质感与 SEO（Meta/OG、骨架屏与空状态、异常防白屏、主题过渡、全量测试覆盖率）
@@ -41,7 +41,7 @@
   - 新增 `ai-backend/frontend/mobile.js`：`computeViewport` 软键盘状态计算、`classifySwipe` 触摸滑动判定、`wechatUploadHint` 微信 UA 提示，以及 DOM 安装器（visualViewport 收缩、焦点兜底、导入弹窗下滑关闭、微信上传提示注入）。
   - `index.html`：viewport 增加 `interactive-widget=resizes-content`，`mobile.js` 在 `app.js` 之前加载。
   - `app.css`：`--app-vh` / `--kb-inset` 布局变量，`body.kb-open` 键盘态（输入区去安全区留白、导入弹窗贴键盘上沿），`.wechat-upload-tip` 常驻提示样式，老 WebView 用 `100vh` 兜底 + `@supports (100dvh)` 升级。
-  - `motion.js`：翻页手势跳过 `pre/table/代码块/弹窗/Copilot`，底部抽屉整条头部可下拉。
+  - `motion.js`：翻页手势跳过 `pre/table/代码块/弹窗/智枢Agent`，底部抽屉整条头部可下拉。
   - 测试：前端 node 143 passed；后端全量 pytest 2493 passed / 32 subtests passed；Edge + iPhone 14 视口浏览器冒烟 15/15（键盘收缩/恢复、微信提示 Toast、导入弹窗下滑关闭、上滑不误关）。
 
 - 2026-12-07 Day 2 完成：

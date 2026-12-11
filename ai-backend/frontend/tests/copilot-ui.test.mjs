@@ -1,4 +1,4 @@
-/* Copilot 侧边栏静态契约测试。
+/* 智枢Agent侧边栏静态契约测试。
    node --test tests/copilot-ui.test.mjs */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -15,7 +15,7 @@ const copilotJs = read('copilot.js');
 const copilotCss = read('copilot.css');
 const appJs = read('app.js');
 
-test('Copilot 侧边栏：DOM、图标库与原生脚本已接入', () => {
+test('智枢Agent侧边栏：DOM、图标库与原生脚本已接入', () => {
     assert.match(indexHtml, /<aside[^>]*id="copilotPanel"/);
     assert.match(indexHtml, /id="copilotMessages"/);
     assert.match(indexHtml, /id="copilotApproval"[^>]*hidden/);
@@ -45,7 +45,7 @@ test('主站 HTML 的 script 标签成对，没有多余的结束标签', () => 
     assert.doesNotMatch(indexHtml, /<\/script>\s*<\/script>/, '不允许连续出现多余的 </script>');
 });
 
-test('Copilot SSE：fetch 流式读取、Authorization 头与 approval_required 事件', () => {
+test('智枢Agent SSE：fetch 流式读取、Authorization 头与 approval_required 事件', () => {
     assert.match(copilotJs, /const STREAM_URL = '\/v1\/agent\/copilot'/);
     assert.match(copilotJs, /fetch\(STREAM_URL/);
     assert.match(copilotJs, /Authorization': 'Bearer ' \+ token/);
@@ -83,7 +83,7 @@ test('高危审批：红底警告遮罩、标题文案与拒绝/同意按钮', (
     assert.match(copilotCss, /#e53935/i);
 });
 
-test('Copilot 样式：右侧面板、移动端全屏与红色审批按钮', () => {
+test('智枢Agent样式：右侧面板、移动端全屏与红色审批按钮', () => {
     assert.match(copilotCss, /\.copilot-panel[\s\S]*?position:\s*fixed/);
     assert.match(copilotCss, /width:\s*420px/);
     assert.match(copilotCss, /@media \(max-width: 980px\)/);

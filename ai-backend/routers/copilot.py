@@ -1,4 +1,4 @@
-"""Copilot 侧边栏后端：SSE 执行流 + 高危操作的人工审批。
+"""智枢Agent侧边栏后端：SSE 执行流 + 高危操作的人工审批。
 
 路由：
 * ``GET  /v1/agent/copilot?query=...&mode=smart&token=...``  → text/event-stream
