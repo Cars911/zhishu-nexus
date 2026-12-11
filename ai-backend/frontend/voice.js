@@ -484,6 +484,18 @@
     /* 初始化                                                              */
     /* ------------------------------------------------------------------ */
 
+    var FULL_PLACEHOLDER = '输入消息，Enter 发送，Shift+Enter 换行';
+    var COMPACT_PLACEHOLDER = '输入消息…';
+
+    // 窄屏下麦克风会挤占输入框宽度，长占位文案会折行被裁切，这里切换为短文案。
+    function syncInputPlaceholder() {
+        var input = doc.getElementById('promptInput');
+        if (!input) return;
+        var narrow = (win.innerWidth || 0) <= 480;
+        var next = narrow ? COMPACT_PLACEHOLDER : FULL_PLACEHOLDER;
+        if (input.getAttribute('placeholder') !== next) input.setAttribute('placeholder', next);
+    }
+
     function init() {
         if (!doc) return;
         micBtn = doc.getElementById('micBtn');
@@ -492,6 +504,8 @@
         doc.addEventListener('visibilitychange', function () {
             if (doc.hidden && recorder && recorder.state === 'recording') stopRecording();
         });
+        syncInputPlaceholder();
+        win.addEventListener('resize', syncInputPlaceholder);
     }
 
     if (doc) {
