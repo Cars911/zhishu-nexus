@@ -8,6 +8,7 @@
     var LONG_PRESS = 500;
     var MOVE_TOL = 10;
     var EDGE_PAD = 8;
+    var CUSTOM_MENU_KEY = 'custom_context_menu';
 
     var menu = null;
     var currentMsg = null;
@@ -305,15 +306,28 @@
 
     /* ---------------- 触发：右键 / 长按 ---------------- */
 
+    function isCustomMenuEnabled() {
+        try { return win.localStorage.getItem(CUSTOM_MENU_KEY) !== 'false'; } catch (e) { return true; }
+    }
+
     function onContextMenu(event) {
+        // 每次右键都实时读取开关，设置页改完立即生效，无需刷新。
+        var customEnabled = isCustomMenuEnabled();
         var bubble = event.target && event.target.closest ? event.target.closest('.msg .bubble') : null;
         if (!bubble) return;
         // 链接保留浏览器原生菜单，避免覆盖“新标签打开”等能力。
         if (event.target.closest('a')) return;
 
+        var touchRecent = lastOpenSource === 'touch' && Date.now() - lastOpenAt < 900;
+        if (!customEnabled) {
+            // 开关关闭：PC 端完全不拦截；但移动端长按刚弹出的菜单不能被原生右键盖住。
+            if (touchRecent) event.preventDefault();
+            return;
+        }
+
         event.preventDefault();
         // 移动端长按后系统还会补发一次 contextmenu，此时保持已弹出的菜单即可。
-        if (lastOpenSource === 'touch' && Date.now() - lastOpenAt < 900) return;
+        if (touchRecent) return;
         openMenu(bubble.closest('.msg'), event.clientX, event.clientY, 'mouse');
     }
 
@@ -393,6 +407,14 @@
             closeMenu();
         }, true);
 
+        // click 兜底：某些合成点击不经过 pointerdown，仍应关闭菜单。
+        doc.addEventListener('click', function (event) {
+            if (!menu || menu.hidden) return;
+            if (menu.contains(event.target)) return;
+            if (Date.now() < suppressClickUntil) return;
+            closeMenu();
+        }, true);
+
         win.addEventListener('scroll', function () {
             if (menu && !menu.hidden) closeMenu();
         }, true);
@@ -409,7 +431,7 @@
     var api = {
         open: openMenu,
         close: closeMenu,
-        __test: { computePlacement: computePlacement }
+        __test: { computePlacement: computePlacement, isCustomMenuEnabled: isCustomMenuEnabled }
     };
 
     win.NexusMsgMenu = api;

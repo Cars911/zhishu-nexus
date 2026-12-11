@@ -1,10 +1,11 @@
-/* 设置中心逻辑：个人资料 / 账号与安全 / AI 偏好 / 交互与数据。
+/* 设置中心逻辑：个人资料 / 账号与安全 / AI 偏好 / 交互与实验。
  * 全部原生 JS；偏好类改动 onchange 立即写 localStorage，只有头像需要点「保存头像」。 */
 (function () {
     'use strict';
 
     const TOKEN_KEY = 'ai_gateway_token';
     const USER_KEY = 'ai_gateway_user';
+    const CUSTOM_MENU_KEY = 'custom_context_menu';
     const $ = (id) => document.getElementById(id);
 
     const token = localStorage.getItem(TOKEN_KEY);
@@ -245,6 +246,10 @@
 
     // ---------------------------------------------------------------- AI 偏好
 
+    function isCustomContextMenuEnabled() {
+        try { return localStorage.getItem(CUSTOM_MENU_KEY) !== 'false'; } catch (e) { return true; }
+    }
+
     function renderPrefs() {
         const prefs = window.NexusPrefs.load();
         const select = $('modelSelect');
@@ -283,6 +288,28 @@
             'ok'
         );
     });
+
+    // 智枢专属右键菜单：只控制 PC 端右键；移动端长按始终走自定义菜单
+    const customMenuToggle = $('customContextMenuToggle');
+    function renderCustomMenuToggle() {
+        if (customMenuToggle) customMenuToggle.checked = isCustomContextMenuEnabled();
+    }
+    if (customMenuToggle) {
+        renderCustomMenuToggle();
+        customMenuToggle.addEventListener('change', (event) => {
+            try { localStorage.setItem(CUSTOM_MENU_KEY, event.target.checked ? 'true' : 'false'); }
+            catch (e) { /* 隐私模式下写入失败，本次会话仍按开关状态执行 */ }
+            toast(
+                event.target.checked
+                    ? '已启用智枢专属右键菜单'
+                    : '已恢复浏览器默认右键菜单',
+                'ok'
+            );
+        });
+        window.addEventListener('storage', (event) => {
+            if (event.key === CUSTOM_MENU_KEY) renderCustomMenuToggle();
+        });
+    }
 
     // ---------------------------------------------------------------- 实验性虚拟机
     // 高危开关：必须阅读红色遮罩警告、勾选「我同意」，并等待 5 秒倒计时。

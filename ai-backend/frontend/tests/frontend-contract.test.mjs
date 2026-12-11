@@ -593,3 +593,28 @@ test('气泡菜单：加载顺序、图标、长按与定位契约', () => {
   assert.match(css, /\.msg-menu-item\.is-playing/);
   assert.match(css, /backdrop-filter/);
 });
+
+// ---------- PC 右键菜单全局开关 ----------
+test('右键菜单开关：设置中心、localStorage 键与 answer-guard 联动', () => {
+  const settingsHtml = read('settings.html');
+  const settingsJs = read('settings.js');
+  const guard = read('answer-guard.js');
+  const menuJs = read('msg-menu.js');
+
+  assert.match(settingsHtml, /id="customContextMenuToggle"/);
+  assert.match(settingsHtml, /启用智枢专属右键菜单/);
+  assert.match(settingsHtml, /关闭后，右键将恢复为浏览器默认菜单（方便调试或使用翻译）。/);
+  assert.match(settingsHtml, /id="customContextMenuToggle"[^>]*aria-label="启用智枢专属右键菜单"[^>]*checked/);
+
+  assert.match(settingsJs, /CUSTOM_MENU_KEY = 'custom_context_menu'/);
+  assert.match(settingsJs, /localStorage\.setItem\(CUSTOM_MENU_KEY/);
+  assert.match(settingsJs, /localStorage\.getItem\(CUSTOM_MENU_KEY\) !== 'false'/);
+
+  assert.match(guard, /custom_context_menu/);
+  assert.match(guard, /=== 'false'/);
+  assert.match(menuJs, /custom_context_menu/);
+  assert.match(menuJs, /isCustomMenuEnabled/);
+  assert.match(menuJs, /var customEnabled = isCustomMenuEnabled\(\)/);
+  assert.match(menuJs, /if \(!customEnabled\)/);
+  assert.match(menuJs, /if \(touchRecent\) event\.preventDefault\(\)/);
+});

@@ -157,6 +157,9 @@
   }
 
   function blockContextMenu(event) {
+    // 用户在设置中心关闭「智枢专属右键菜单」后，把右键完全还给浏览器（翻译/调试）。
+    // 移动端长按由 msg-menu.js 自己拦截，不依赖这里。
+    if (safeStorageGet('custom_context_menu') === 'false') return undefined;
     const target = event.target;
     // 只拦答案区域：输入框必须保留右键（粘贴 / 输入法 / 拼写检查）
     if (target && typeof target.closest === 'function' && target.closest(ANSWER_SELECTOR)) {

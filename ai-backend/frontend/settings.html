@@ -9,7 +9,7 @@
     <link rel="icon" href="/favicon.ico?v=2" sizes="any">
     <link rel="icon" href="/favicon-32x32.png" sizes="32x32" type="image/png">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <link rel="stylesheet" href="/settings.css?v=8">
+    <link rel="stylesheet" href="/settings.css?v=9">
     <script src="/theme.js?v=3"></script>
 </head>
 <body>
@@ -66,7 +66,7 @@
             <svg class="icon icon-sm" aria-hidden="true"><use href="#i-key"></use></svg>自带 API Key
         </a>
         <a href="#data" data-section="data">
-            <svg class="icon icon-sm" aria-hidden="true"><use href="#i-database"></use></svg>交互与数据
+            <svg class="icon icon-sm" aria-hidden="true"><use href="#i-database"></use></svg>交互与实验
         </a>
     </nav>
 
@@ -273,8 +273,16 @@
         </section>
 
         <section class="panel" id="data">
-            <h2><svg class="icon icon-sm" aria-hidden="true"><use href="#i-database"></use></svg>交互与数据</h2>
-            <p class="hint">偏好类操作只影响本机浏览器；「导出服务器数据」会读取当前账号在服务器上的记录，只读不删。</p>
+            <h2><svg class="icon icon-sm" aria-hidden="true"><use href="#i-database"></use></svg>交互与实验</h2>
+            <p class="hint">偏好与实验开关只影响本机浏览器；「导出服务器数据」会读取当前账号在服务器上的记录，只读不删。</p>
+
+            <div class="row">
+                <div class="row-main">
+                    <div class="row-title">启用智枢专属右键菜单</div>
+                    <div class="row-note" id="customContextMenuHint">关闭后，右键将恢复为浏览器默认菜单（方便调试或使用翻译）。</div>
+                </div>
+                <label class="switch"><input type="checkbox" id="customContextMenuToggle" aria-label="启用智枢专属右键菜单" aria-describedby="customContextMenuHint" checked><span></span></label>
+            </div>
 
             <div class="row">
                 <div class="row-main">
@@ -370,6 +378,6 @@
 <script src="/prefs.js?v=2"></script>
 <script src="/byok.js?v=1"></script>
 <script src="/lucide-icons.js?v=1"></script>
-<script src="/settings.js?v=8"></script>
+<script src="/settings.js?v=9"></script>
 </body>
 </html>
