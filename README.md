@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Cars911/Nexus-AI"><img src="https://img.shields.io/github/stars/Cars911/Nexus-AI?style=flat-square&logo=github&label=Stars" alt="GitHub Stars"></a>
+  <a href="https://github.com/Cars911/zhishu-nexus"><img src="https://img.shields.io/github/stars/Cars911/zhishu-nexus?style=flat-square&logo=github&label=Stars" alt="GitHub Stars"></a>
   <img src="https://img.shields.io/badge/Version-V1.0.0-4F46E5?style=flat-square" alt="Version V1.0.0">
   <img src="https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white&style=flat-square" alt="Python 3.12">
   <img src="https://img.shields.io/badge/FastAPI-0.141-009688?logo=fastapi&logoColor=white&style=flat-square" alt="FastAPI">
@@ -89,8 +89,8 @@ flowchart LR
 ### 1. 克隆并准备配置
 
 ```bash
-git clone https://github.com/Cars911/Nexus-AI.git
-cd Nexus-AI
+git clone https://github.com/Cars911/zhishu-nexus.git
+cd zhishu-nexus
 
 cp ai-backend/.env.example ai-backend/.env
 ```
