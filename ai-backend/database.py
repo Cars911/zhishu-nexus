@@ -238,6 +238,18 @@ CREATE TABLE IF NOT EXISTS forum_notifications (
 );
 CREATE INDEX IF NOT EXISTS idx_forum_notifications_user ON forum_notifications(user_id, is_read, created_at DESC);
 
+-- 关注关系：follower_id / followed_id 都存业务 uid（NX_UID），不暴露用户名。
+-- UNIQUE 兜底：重复关注用 INSERT OR IGNORE 幂等处理，不会产生脏行。
+CREATE TABLE IF NOT EXISTS follows (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    follower_id TEXT NOT NULL,
+    followed_id TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    UNIQUE (follower_id, followed_id)
+);
+CREATE INDEX IF NOT EXISTS idx_follows_followed ON follows(followed_id);
+CREATE INDEX IF NOT EXISTS idx_follows_follower ON follows(follower_id);
+
 CREATE TABLE IF NOT EXISTS broadcast_messages (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     target_user TEXT,
@@ -1432,6 +1444,91 @@ def toggle_forum_relation(user_id: str, post_id: int, relation: str) -> Optional
             conn.execute("UPDATE forum_posts SET like_count=(SELECT COUNT(*) FROM forum_likes WHERE post_id=?) WHERE id=?", (post_id, post_id))
         conn.commit()
         return active
+    finally:
+        conn.close()
+
+
+def follow_user(follower_id: str, followed_id: str) -> bool:
+    """建立关注关系（幂等：重复关注不会产生脏行）。"""
+    conn = get_conn()
+    try:
+        conn.execute(
+            "INSERT OR IGNORE INTO follows (follower_id, followed_id, created_at) VALUES (?, ?, ?)",
+            (follower_id, followed_id, int(time.time())),
+        )
+        conn.commit()
+        return True
+    finally:
+        conn.close()
+
+
+def unfollow_user(follower_id: str, followed_id: str) -> bool:
+    """取消关注（幂等：本来没关注也算成功）。"""
+    conn = get_conn()
+    try:
+        conn.execute(
+            "DELETE FROM follows WHERE follower_id=? AND followed_id=?",
+            (follower_id, followed_id),
+        )
+        conn.commit()
+        return True
+    finally:
+        conn.close()
+
+
+def is_following(follower_id: str, followed_id: str) -> bool:
+    if not follower_id or not followed_id:
+        return False
+    conn = get_conn()
+    try:
+        return conn.execute(
+            "SELECT 1 FROM follows WHERE follower_id=? AND followed_id=?",
+            (follower_id, followed_id),
+        ).fetchone() is not None
+    finally:
+        conn.close()
+
+
+def list_following(follower_id: str) -> set[str]:
+    """当前用户关注的全部 uid：列表接口一次查完，避免每条帖子再打一次库。"""
+    if not follower_id:
+        return set()
+    conn = get_conn()
+    try:
+        rows = conn.execute(
+            "SELECT followed_id FROM follows WHERE follower_id=?", (follower_id,)
+        ).fetchall()
+        return {row["followed_id"] for row in rows}
+    finally:
+        conn.close()
+
+
+def follow_stats(user_id: str) -> dict:
+    """粉丝数 / 关注数。"""
+    conn = get_conn()
+    try:
+        followers = conn.execute(
+            "SELECT COUNT(*) AS c FROM follows WHERE followed_id=?", (user_id,)
+        ).fetchone()["c"]
+        following = conn.execute(
+            "SELECT COUNT(*) AS c FROM follows WHERE follower_id=?", (user_id,)
+        ).fetchone()["c"]
+        return {"followers": int(followers), "following": int(following)}
+    finally:
+        conn.close()
+
+
+def list_user_public_posts(user_id: str, limit: int = 6) -> list[dict]:
+    """用户主页展示用：只取实名的正常帖，匿名帖不归属到个人。"""
+    conn = get_conn()
+    try:
+        rows = conn.execute(
+            "SELECT id, title, created_at, like_count, comment_count FROM forum_posts "
+            "WHERE user_id=? AND status='normal' AND is_anonymous=0 "
+            "ORDER BY created_at DESC LIMIT ?",
+            (user_id, max(0, min(int(limit), 20))),
+        ).fetchall()
+        return [dict(row) for row in rows]
     finally:
         conn.close()
 

@@ -35,7 +35,11 @@ _ALLOWED_SUFFIXES = (".png", ".jpg", ".jpeg", ".webp")
 _ALLOWED_CONTENT_TYPES = {"image/png", "image/jpeg", "image/jpg", "image/webp"}
 # 控制字符 + 零宽字符：昵称里藏这些只会让 UI 看起来「有字但看不见」
 _BAD_CHARS = re.compile(r"[\x00-\x1f\x7f\u200b-\u200f\u202a-\u202e\ufeff]")
-_HIGH_RISK_FIELDS = frozenset({"role", "privileges", "uid", "username", "password", "password_hash"})
+_HIGH_RISK_FIELDS = frozenset({
+    "role", "privileges", "uid", "username", "password", "password_hash",
+    # 蓝V/官方认证同理：只能由管理员流程写，普通用户改昵称时夹带也一律 403。
+    "is_verified", "verified", "official", "badge",
+})
 
 
 def _users_file():

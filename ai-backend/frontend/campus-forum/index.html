@@ -96,6 +96,17 @@
     .post-avatar.rose { background: #f0ded9; color: #9b6256; }
     .anonymous-mark { color: var(--coral); }
     .developer-badge { display: inline-flex; align-items: center; min-height: 18px; padding: 0 6px; border: 1px solid #cbd9cb; border-radius: 3px; color: #356b53; background: #edf3ec; font-size: 9px; font-weight: 700; vertical-align: middle; }
+    /* 蓝V：内联 SVG，不引第三方图标库 */
+    .verified-badge { display: inline-flex; align-items: center; justify-content: center; margin-left: 4px; color: #2f81f7; vertical-align: -2px; cursor: help; }
+    .verified-badge svg { width: 14px; height: 14px; display: block; filter: drop-shadow(0 0 5px rgba(47,129,247,.55)); }
+    .verified-badge:hover { color: #5aa2ff; }
+    .author-link { color: inherit; font-weight: 600; text-decoration: none; border-bottom: 1px dashed transparent; transition: border-color .15s ease, color .15s ease; }
+    .author-link:hover { color: #1f6fe0; border-bottom-color: #1f6fe0; }
+    .follow-btn { margin-left: 6px; display: inline-flex; align-items: center; gap: 4px; min-height: 22px; padding: 0 9px; border: 1px solid rgba(47,129,247,.45); border-radius: 11px; background: rgba(47,129,247,.08); color: #1f6fe0; font-size: 10px; font-weight: 700; cursor: pointer; transition: background .18s ease, color .18s ease, border-color .18s ease, transform .12s ease; }
+    .follow-btn:hover { background: rgba(47,129,247,.16); transform: translateY(-1px); }
+    .follow-btn.on { border-color: #cfd5cf; background: #f2f3ee; color: #8b918a; }
+    .follow-btn.on:hover { border-color: #b9c0b8; color: #5f675e; }
+    .follow-btn[disabled] { opacity: .55; cursor: progress; }
     .meta-dot { color: #c6c9c2; }
     .post-title { margin: 10px 0 7px; font: 700 18px/1.5 var(--serif); transition: color .15s ease; }
     .post-excerpt { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; margin: 0; color: #737a73; font-size: 13px; line-height: 1.8; }
@@ -400,6 +411,27 @@
       const $ = (selector, root = document) => root.querySelector(selector);
       const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
       const ico = (name, cls = 'forum-icon') => window.NexusIcon ? NexusIcon(name, cls) : '';
+
+      // ---- 官方认证蓝V（内联 SVG，零第三方库） -------------------------------
+      const VERIFIED_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 1.7l2.45 2.15 3.26-.42 1.06 3.14 2.95 1.55-1.26 3.03 1.26 3.03-2.95 1.55-1.06 3.14-3.26-.42L12 20.62l-2.45-2.15-3.26.42-1.06-3.14-2.95-1.55 1.26-3.03L2.28 8.12l2.95-1.55 1.06-3.14 3.26.42z"/><path fill="#fff" d="M10.72 15.35l-2.66-2.66 1.28-1.28 1.38 1.38 3.94-3.94 1.28 1.28z"/></svg>';
+
+      function verifiedBadge(entity) {
+        const verified = Boolean(entity && (entity.author_verified || entity.verified || entity.role === 'admin'));
+        if (!verified) return '';
+        return `<span class="verified-badge" role="img" aria-label="智枢官方认证" title="智枢官方认证">${VERIFIED_SVG}</span>`;
+      }
+
+      function authorName(entity) {
+        const name = esc(entity.author || '同学');
+        if (entity.is_anonymous || !entity.author_uid) return `<span class="author-name anonymous-mark">${name}</span>`;
+        return `<a class="author-name author-link" href="/campus-forum/user.html?u=${encodeURIComponent(entity.author_uid)}">${name}</a>`;
+      }
+
+      function followButton(entity) {
+        if (entity.is_anonymous || entity.is_mine || !entity.author_uid) return '';
+        const on = Boolean(entity.following);
+        return `<button class="follow-btn ${on ? 'on' : ''}" type="button" data-follow="${esc(entity.author_uid)}" aria-pressed="${on}" aria-label="${on ? '取消关注' : '关注'}这位用户">${on ? '已关注' : '关注'}</button>`;
+      }
       const esc = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
       function toast(message) { const el = $('#toast'); el.textContent = message; el.classList.add('show'); clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove('show'), 2200); }
       function formatTime(timestamp) { const seconds = Math.max(0, Math.floor(Date.now() / 1000 - Number(timestamp || 0))); if (seconds < 60) return '刚刚'; if (seconds < 3600) return `${Math.floor(seconds / 60)} 分钟前`; if (seconds < 86400) return `${Math.floor(seconds / 3600)} 小时前`; return new Date(Number(timestamp) * 1000).toLocaleDateString('zh-CN'); }
@@ -675,7 +707,7 @@ function startBroadcastStream() {
         const tags = post.tags || [];
         const liked = Boolean(post.liked);
         const saved = Boolean(post.favorited);
-        return `<article class="post" data-post="${post.id}" aria-label="打开帖子：${esc(post.title || '')}"><div class="post-meta"><span class="post-avatar ${post.is_anonymous ? 'rose' : ''}">${esc(avatar)}</span><span class="${post.is_anonymous ? 'anonymous-mark' : ''}">${esc(author)}</span>${post.developer_badge ? '<span class="developer-badge">开发者</span>' : ''}<span class="meta-dot">·</span><span>${esc(formatTime(post.created_at))}</span></div><h2 class="post-title">${esc(post.title)}</h2><p class="post-excerpt">${esc(excerpt(post.content))}</p><div class="post-tags">${tags.map(tag => `<span class="post-tag"># ${esc(tag)}</span>`).join('')}</div><div class="post-footer"><button class="post-action ${liked ? 'liked' : ''}" data-like="${post.id}" aria-label="点赞" aria-pressed="${liked}">${ico('heart')} <span>${post.like_count || 0}</span></button><button class="post-action" data-comment="${post.id}" aria-label="评论">${ico('message-circle')} <span>${post.comment_count || 0}</span></button><span class="post-stat">${ico('eye')} ${post.view_count || 0}</span><button class="post-action ${saved ? 'saved' : ''}" data-save="${post.id}" aria-label="收藏" aria-pressed="${saved}">${ico('bookmark')}</button>${post.is_mine || currentUser?.role === 'admin' ? `<button class="post-action" data-delete-post="${post.id}" aria-label="删除帖子">${ico('trash-2')}</button>` : ''}</div></article>`;
+        return `<article class="post" data-post="${post.id}" aria-label="打开帖子：${esc(post.title || '')}"><div class="post-meta"><span class="post-avatar ${post.is_anonymous ? 'rose' : ''}">${esc(avatar)}</span>${authorName(post)}${verifiedBadge(post)}${followButton(post)}<span class="meta-dot">·</span><span>${esc(formatTime(post.created_at))}</span></div><h2 class="post-title">${esc(post.title)}</h2><p class="post-excerpt">${esc(excerpt(post.content))}</p><div class="post-tags">${tags.map(tag => `<span class="post-tag"># ${esc(tag)}</span>`).join('')}</div><div class="post-footer"><button class="post-action ${liked ? 'liked' : ''}" data-like="${post.id}" aria-label="点赞" aria-pressed="${liked}">${ico('heart')} <span>${post.like_count || 0}</span></button><button class="post-action" data-comment="${post.id}" aria-label="评论">${ico('message-circle')} <span>${post.comment_count || 0}</span></button><span class="post-stat">${ico('eye')} ${post.view_count || 0}</span><button class="post-action ${saved ? 'saved' : ''}" data-save="${post.id}" aria-label="收藏" aria-pressed="${saved}">${ico('bookmark')}</button>${post.is_mine || currentUser?.role === 'admin' ? `<button class="post-action" data-delete-post="${post.id}" aria-label="删除帖子">${ico('trash-2')}</button>` : ''}</div></article>`;
       }
       function renderFeed() {
         renderTags();
@@ -739,7 +771,7 @@ function startBroadcastStream() {
           const replies = post.comments || [];
           const author = post.author || '同学';
           const avatar = post.is_anonymous ? '匿' : author.charAt(0).toUpperCase();
-          openModal('帖子详情', `<div class="modal-message"><div class="post-meta" style="margin-bottom:13px"><span class="post-avatar ${post.is_anonymous ? 'rose' : ''}">${esc(avatar)}</span><span>${esc(author)}</span>${post.developer_badge ? '<span class="developer-badge">开发者</span>' : ''}<span>·</span><span>${esc(formatTime(post.created_at))}</span></div><strong>${esc(post.title)}</strong><br /><br />${esc(post.content)}<div class="post-tags">${(post.tags || []).map(tag => `<span class="post-tag"># ${esc(tag)}</span>`).join('')}</div></div><div class="modal-meta">${post.like_count || 0} 人觉得有共鸣 · ${replies.length} 条回应 <button class="post-action" data-report-post="${post.id}">举报</button></div><div class="comment-list">${replies.map(reply => `<div class="comment"><strong>${esc(reply.author)}</strong>${reply.developer_badge ? '<span class="developer-badge">开发者</span>' : ''} ${esc(reply.content)} <button class="post-action" data-mention="${esc(reply.author)}">回复</button></div>`).join('') || '<div class="comment">还没有回应，写下第一条吧。</div>'}</div><form class="comment-box" id="commentForm"><textarea id="commentInput" maxlength="500" required placeholder="友善地回应…"></textarea>${formFeedback()}<div style="display:flex;justify-content:flex-end;margin-top:9px"><button class="button-primary" type="submit">发送回应</button></div></form>`);
+          openModal('帖子详情', `<div class="modal-message"><div class="post-meta" style="margin-bottom:13px"><span class="post-avatar ${post.is_anonymous ? 'rose' : ''}">${esc(avatar)}</span><span>${authorName(post)}</span>${verifiedBadge(post)}${followButton(post)}<span>·</span><span>${esc(formatTime(post.created_at))}</span></div><strong>${esc(post.title)}</strong><br /><br />${esc(post.content)}<div class="post-tags">${(post.tags || []).map(tag => `<span class="post-tag"># ${esc(tag)}</span>`).join('')}</div></div><div class="modal-meta">${post.like_count || 0} 人觉得有共鸣 · ${replies.length} 条回应 <button class="post-action" data-report-post="${post.id}">举报</button></div><div class="comment-list">${replies.map(reply => `<div class="comment"><strong>${authorName(reply)}</strong>${verifiedBadge(reply)} ${esc(reply.content)} <button class="post-action" data-mention="${esc(reply.author)}">回复</button></div>`).join('') || '<div class="comment">还没有回应，写下第一条吧。</div>'}</div><form class="comment-box" id="commentForm"><textarea id="commentInput" maxlength="500" required placeholder="友善地回应…"></textarea>${formFeedback()}<div style="display:flex;justify-content:flex-end;margin-top:9px"><button class="button-primary" type="submit">发送回应</button></div></form>`);
           const form = $('#commentForm');
           form.addEventListener('submit', async event => {
             event.preventDefault();
@@ -840,6 +872,7 @@ function startBroadcastStream() {
         const tagBtn = event.target.closest('[data-tag]'); if (tagBtn) { selectedTag = tagBtn.dataset.tag; if (tagBtn.closest('#allTags')) changeView('tags'); loadPosts().catch(error => toast(error.message)); return; }
         const sortBtn = event.target.closest('[data-sort]'); if (sortBtn) { sort = sortBtn.dataset.sort; $$('.sort-btn[data-sort]').forEach(btn => btn.classList.toggle('active', btn === sortBtn)); loadPosts().catch(error => toast(error.message)); return; }
         const likeBtn = event.target.closest('[data-like]'); if (likeBtn) { event.stopPropagation(); likeBtn.disabled = true; try { const result = await api(`/v1/forum/posts/${likeBtn.dataset.like}/like`, { method: 'POST' }); const post = posts.find(item => String(item.id) === String(likeBtn.dataset.like)); if (post) { post.liked = result.active; post.like_count = result.like_count; } renderFeed(); } catch (error) { toast(error.message); } finally { likeBtn.disabled = false; } return; }
+        const followBtn = event.target.closest('[data-follow]'); if (followBtn) { event.stopPropagation(); event.preventDefault(); const uid = followBtn.dataset.follow; if (!uid) return; followBtn.disabled = true; const wasOn = followBtn.classList.contains('on'); try { const result = await api(`/v1/forum/${wasOn ? 'unfollow' : 'follow'}/${encodeURIComponent(uid)}`, { method: wasOn ? 'DELETE' : 'POST' }); const nowOn = Boolean(result.is_following); followBtn.classList.toggle('on', nowOn); followBtn.setAttribute('aria-pressed', String(nowOn)); followBtn.textContent = nowOn ? '已关注' : '关注'; posts.forEach(item => { if (item.author_uid === uid) item.following = nowOn; }); toast(nowOn ? '已关注' : '已取消关注'); } catch (error) { toast(error.message); } finally { followBtn.disabled = false; } return; }
         const saveBtn = event.target.closest('[data-save]'); if (saveBtn) { event.stopPropagation(); saveBtn.disabled = true; try { const result = await api(`/v1/forum/posts/${saveBtn.dataset.save}/favorite`, { method: 'POST' }); const post = posts.find(item => String(item.id) === String(saveBtn.dataset.save)); if (post) post.favorited = result.active; renderFeed(); if ($('#view-profile').classList.contains('active')) renderProfile(); toast(result.active ? '已加入收藏' : '已取消收藏'); } catch (error) { toast(error.message); } finally { saveBtn.disabled = false; } return; }
         const deleteBtn = event.target.closest('[data-delete-post]'); if (deleteBtn) { event.stopPropagation(); if (!confirm('确定删除这条帖子吗？')) return; deleteBtn.disabled = true; try { await api(`/v1/forum/posts/${deleteBtn.dataset.deletePost}`, { method: 'DELETE' }); posts = posts.filter(item => String(item.id) !== String(deleteBtn.dataset.deletePost)); renderFeed(); if ($('#view-profile').classList.contains('active')) renderProfile(); toast('帖子已删除'); } catch (error) { toast(error.message); deleteBtn.disabled = false; } return; }
         const reportBtn = event.target.closest('[data-report-post]'); if (reportBtn) { event.stopPropagation(); const reason = prompt('请简要说明举报原因（至少 3 个字）'); if (!reason) return; try { await api('/v1/forum/reports', { method: 'POST', body: JSON.stringify({ target_type: 'post', target_id: Number(reportBtn.dataset.reportPost), reason: reason.trim() }) }); toast('举报已提交'); } catch (error) { toast(error.message); } return; }

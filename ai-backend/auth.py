@@ -317,7 +317,9 @@ def register_user(username: str, password: str, email: str = "") -> dict:
             "password": hash_password(password),
             "email": email,
             "created_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+            # 权限只由服务端决定：注册入口永远写死 user，蓝V 另由 is_verified 控制。
             "role": "user",
+            "is_verified": False,
         }
         try:
             _save_users(users)

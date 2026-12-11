@@ -136,7 +136,7 @@ def test_security_endpoints_hidden_from_openapi():
     assert "/v1/admin/security/events" not in paths
     # 维持公开契约：共 100 个操作（新增 /v1/auth/password）
     ops = sum(len(v) for v in paths.values())
-    assert ops == 100
+    assert ops == 103  # 关注系统 +3
 
 
 # ----------------------------- 账户暴力破解防护 -----------------------------

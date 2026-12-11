@@ -291,5 +291,5 @@ def test_knowledge_routes_registered_without_changing_openapi_contract():
     assert "/v1/knowledge/chat" in paths
 
     schema = gateway_app.openapi()
-    assert sum(len(ops) for ops in schema["paths"].values()) == 100
+    assert sum(len(ops) for ops in schema["paths"].values()) == 103  # 关注系统 +3
     assert not [p for p in schema["paths"] if p.startswith("/v1/knowledge")]

@@ -29,6 +29,10 @@ class ApiContractTests(unittest.TestCase):
             ("/v1/ocr", ("POST",)),
             # 用户自助改密码（改成功后旧 token 立即失效）
             ("/v1/auth/password", ("POST",)),
+            # 关注系统：关注 / 取关 / 用户公开名片
+            ("/v1/forum/follow/{user_id}", ("POST",)),
+            ("/v1/forum/unfollow/{user_id}", ("DELETE",)),
+            ("/v1/forum/users/{user_id}", ("GET",)),
         })
         schema = app.openapi()
         actual = {
@@ -41,7 +45,7 @@ class ApiContractTests(unittest.TestCase):
     def test_expected_route_count(self):
         schema = app.openapi()
         operations = sum(len(ops) for ops in schema["paths"].values())
-        self.assertEqual(operations, 100)
+        self.assertEqual(operations, 103)  # 100 + 关注/取关/用户名片 3 个论坛端点
 
 
 if __name__ == "__main__":

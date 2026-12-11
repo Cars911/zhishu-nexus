@@ -403,4 +403,4 @@ def test_health_router_hidden_from_openapi_and_contract_unchanged():
 
     schema = gateway_app.openapi()
     assert "/v1/health/detail" not in schema["paths"]
-    assert sum(len(ops) for ops in schema["paths"].values()) == 100
+    assert sum(len(ops) for ops in schema["paths"].values()) == 103  # 关注系统 +3

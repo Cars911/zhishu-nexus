@@ -466,3 +466,39 @@ test('ux-guard.js 加载失败时退回纯 UA 判定，不会整页报错', () =
   wechat.els['wechat-login-btn'].handlers.click();
   assert.equal(wechat.ctx.window.location.href, '/v1/auth/wechat/authorize');
 });
+
+// ---------- 关注 / 蓝V / 官方认证名片 ----------
+test('关注系统与官方认证：内联蓝V、关注按钮、官方防伪名片', () => {
+  const forum = read(join(frontend, 'campus-forum', 'index.html'));
+  const userPage = read(join(frontend, 'campus-forum', 'user.html'));
+
+  // 蓝V 是内联 SVG，带悬浮提示，不引入第三方图标库
+  assert.match(forum, /const VERIFIED_SVG = '<svg/);
+  assert.match(forum, /title="智枢官方认证"/);
+  assert.match(forum, /function verifiedBadge\(entity\)/);
+  assert.match(forum, /author_verified \|\| entity\.verified \|\| entity\.role === 'admin'/);
+
+  // 关注按钮：匿名 / 自己 / 无 uid 一律不渲染；接口按状态切换 POST / DELETE
+  assert.match(forum, /function followButton\(entity\)/);
+  assert.match(forum, /if \(entity\.is_anonymous \|\| entity\.is_mine \|\| !entity\.author_uid\) return '';/);
+  assert.match(forum, /data-follow="\$\{esc\(entity\.author_uid\)\}"/);
+  assert.match(forum, /wasOn \? 'unfollow' : 'follow'/);
+  assert.match(forum, /result\.is_following/);
+
+  // 官方名片：毛玻璃 + 赛博青渐变边框 + 防伪水印 + 认证信息 + 极客彩蛋
+  assert.match(userPage, /class="license"/);
+  assert.match(userPage, /backdrop-filter: blur\(18px\) saturate\(150%\)/);
+  assert.match(userPage, /linear-gradient\(135deg, #22d3ee/);
+  assert.match(userPage, /className = 'watermark'|class="watermark"/);
+  assert.match(userPage, /智枢 Nexus AI · 官方认证 · 盗用必究/);
+  assert.match(userPage, /pointer-events: none/);
+  assert.match(userPage, /NX-OFFICIAL-0001/);
+  assert.match(userPage, /宸华科技（个人工作室）/);
+  assert.match(userPage, /全栈自托管网关 · 数据合规认证/);
+  assert.match(userPage, /nt authority/);
+  assert.match(userPage, /拥有全站最高权限/);
+  assert.match(userPage, /role="img" aria-label="智枢官方认证"/);
+  // 官方名片也能关注（本人主页隐藏）
+  assert.match(userPage, /class="follow license-follow/);
+  assert.match(userPage, /\$\{payload\.is_self \? '' : `<button class="follow license-follow/);
+});

@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#05070c" />
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="/favicon.ico?v=2" sizes="any">
+  <title>用户主页 · 智枢 Nexus AI</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #05070c;
+      --panel: rgba(10, 16, 27, .78);
+      --ink: #e8eefc;
+      --muted: #7d879b;
+      --cyan: #22d3ee;
+      --cyan-soft: rgba(34, 211, 238, .14);
+      --violet: #a855f7;
+      --line: rgba(120, 150, 190, .16);
+      --mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body { min-height: 100%; }
+    body {
+      margin: 0;
+      padding: 28px 18px 64px;
+      background:
+        radial-gradient(900px 480px at 50% -8%, rgba(34, 211, 238, .16), transparent 62%),
+        radial-gradient(720px 460px at 88% 12%, rgba(168, 85, 247, .12), transparent 60%),
+        var(--bg);
+      color: var(--ink);
+      font: 15px/1.7 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(120, 190, 220, .05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(120, 190, 220, .05) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(120% 90% at 50% 0%, #000 20%, transparent 78%);
+    }
+    a { color: inherit; }
+    .topbar {
+      width: min(760px, 100%);
+      margin: 0 auto 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      text-decoration: none;
+      padding: 7px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      transition: border-color .2s ease, color .2s ease, background .2s ease;
+    }
+    .back:hover { color: var(--cyan); border-color: rgba(34, 211, 238, .42); background: var(--cyan-soft); }
+    .back svg { width: 14px; height: 14px; }
+    main { width: min(760px, 100%); margin: 0 auto; }
+
+    /* ---------------- 官方认证名片 ---------------- */
+    .license {
+      position: relative;
+      padding: 1px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #22d3ee 0%, #0ea5e9 38%, #6366f1 68%, #a855f7 100%);
+      box-shadow: 0 0 0 1px rgba(34, 211, 238, .12), 0 24px 70px -30px rgba(34, 211, 238, .55);
+      animation: licenseGlow 6s ease-in-out infinite;
+      overflow: hidden;
+    }
+    @keyframes licenseGlow {
+      0%, 100% { box-shadow: 0 0 0 1px rgba(34, 211, 238, .12), 0 24px 70px -30px rgba(34, 211, 238, .45); }
+      50% { box-shadow: 0 0 0 1px rgba(34, 211, 238, .26), 0 26px 84px -28px rgba(168, 85, 247, .55); }
+    }
+    .license-inner {
+      position: relative;
+      border-radius: 19px;
+      padding: 30px 28px 22px;
+      background:
+        radial-gradient(620px 240px at 8% 0%, rgba(34, 211, 238, .14), transparent 60%),
+        radial-gradient(520px 260px at 96% 8%, rgba(168, 85, 247, .12), transparent 62%),
+        var(--panel);
+      backdrop-filter: blur(18px) saturate(150%);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
+      overflow: hidden;
+    }
+    .watermark {
+      position: absolute;
+      inset: -30%;
+      pointer-events: none;
+      user-select: none;
+      transform: rotate(-24deg);
+      display: flex;
+      flex-wrap: wrap;
+      align-content: center;
+      justify-content: center;
+      gap: 6px 26px;
+      opacity: .055;
+      z-index: 0;
+    }
+    .watermark span {
+      color: #dff6ff;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .18em;
+      white-space: nowrap;
+    }
+    .license-head, .license-grid, .license-foot, .easter, .official-stats { position: relative; z-index: 1; }
+    .license-head { display: flex; align-items: center; gap: 18px; }
+    .logo-n {
+      flex: 0 0 auto;
+      width: 84px;
+      height: 84px;
+      display: grid;
+      place-items: center;
+      border-radius: 22px;
+      font: 800 46px/1 "Segoe UI", system-ui, sans-serif;
+      letter-spacing: -.02em;
+      color: #04121a;
+      background: linear-gradient(145deg, #67e8f9 0%, #22d3ee 42%, #38bdf8 74%, #a78bfa 100%);
+      box-shadow: 0 12px 34px -12px rgba(34, 211, 238, .85), inset 0 1px 0 rgba(255, 255, 255, .55);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, .35);
+    }
+    .license-title h1 {
+      margin: 0;
+      font-size: 27px;
+      line-height: 1.25;
+      letter-spacing: -.01em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .license-title p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font: 11.5px/1.4 var(--mono);
+      letter-spacing: .22em;
+      text-transform: uppercase;
+    }
+    .vbadge { display: inline-flex; color: #4aa8ff; }
+    .vbadge svg { width: 20px; height: 20px; filter: drop-shadow(0 0 8px rgba(74, 168, 255, .8)); }
+    .license-grid {
+      display: grid;
+      gap: 1px;
+      margin: 24px 0 0;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--line);
+    }
+    .license-row {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 14px;
+      padding: 13px 16px;
+      background: rgba(6, 11, 20, .72);
+    }
+    .license-row dt {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: .08em;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .license-row dt svg { width: 13px; height: 13px; opacity: .8; }
+    .license-row dd { margin: 0; font-size: 14px; }
+    .mono { font-family: var(--mono); letter-spacing: .04em; color: #9ff3ff; }
+    .easter {
+      margin: 16px 0 0;
+      padding: 10px 14px;
+      border: 1px dashed rgba(34, 211, 238, .3);
+      border-radius: 12px;
+      background: rgba(34, 211, 238, .05);
+      color: #8fb6c9;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+    .easter code {
+      font-family: var(--mono);
+      color: #6ee7ff;
+      background: rgba(34, 211, 238, .1);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    .official-stats { display: flex; gap: 18px; margin-top: 16px; color: var(--muted); font-size: 12px; }
+    .official-stats b { color: #c9f6ff; font-family: var(--mono); font-size: 15px; margin-right: 3px; }
+    .license-foot {
+      margin-top: 20px;
+      padding-top: 15px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: #62708a;
+      font-size: 11px;
+      flex-wrap: wrap;
+    }
+    .seal { display: inline-flex; align-items: center; gap: 7px; color: #79e2f2; letter-spacing: .06em; }
+    .seal svg { width: 15px; height: 15px; }
+
+    /* ---------------- 普通用户主页 ---------------- */
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      padding: 26px;
+      box-shadow: 0 18px 60px -34px rgba(0, 0, 0, .9);
+    }
+    .plain-head { display: flex; align-items: center; gap: 16px; }
+    .avatar-lg {
+      width: 66px; height: 66px; border-radius: 50%;
+      display: grid; place-items: center;
+      font: 700 26px/1 "Segoe UI", system-ui, sans-serif;
+      color: #05212b;
+      background: linear-gradient(145deg, #a5f3fc, #22d3ee 60%, #60a5fa);
+      overflow: hidden;
+    }
+    .avatar-lg img { width: 100%; height: 100%; object-fit: cover; }
+    .plain-head h1 { margin: 0; font-size: 22px; display: flex; align-items: center; gap: 6px; }
+    .plain-head p { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+    .stats { display: flex; gap: 22px; margin: 22px 0 0; padding: 16px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .stats div { color: var(--muted); font-size: 12px; }
+    .stats b { display: block; color: var(--ink); font: 700 19px/1.4 var(--mono); }
+    .follow {
+      margin-top: 18px;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 22px;
+      border: 1px solid rgba(34, 211, 238, .5);
+      border-radius: 999px;
+      background: rgba(34, 211, 238, .12);
+      color: #7ee9ff;
+      font-size: 13px; font-weight: 700;
+      cursor: pointer;
+      transition: background .2s ease, color .2s ease, transform .15s ease, border-color .2s ease;
+    }
+    .follow:hover { background: rgba(34, 211, 238, .22); transform: translateY(-1px); }
+    .follow.on { border-color: var(--line); background: rgba(255, 255, 255, .04); color: var(--muted); }
+    .follow[disabled] { opacity: .6; cursor: progress; }
+    .license-follow { position: absolute; top: 16px; right: 16px; z-index: 3; margin-top: 0; padding: 7px 16px; font-size: 12px; letter-spacing: .02em; }
+    .section-title { margin: 26px 0 10px; color: var(--muted); font-size: 12px; letter-spacing: .16em; text-transform: uppercase; }
+    .post-list { display: grid; gap: 9px; }
+    .post-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      text-decoration: none;
+      transition: border-color .2s ease, background .2s ease;
+    }
+    .post-item:hover { border-color: rgba(34, 211, 238, .38); background: rgba(34, 211, 238, .06); }
+    .post-item span { font-size: 13.5px; }
+    .post-item em { color: var(--muted); font: normal 11px/1 var(--mono); }
+    .hint { color: var(--muted); font-size: 13px; }
+    .notice {
+      padding: 16px 18px;
+      border: 1px solid rgba(239, 68, 68, .32);
+      border-radius: 14px;
+      background: rgba(239, 68, 68, .08);
+      color: #ffb4b4;
+      font-size: 13px;
+    }
+    .notice a { color: #7ee9ff; }
+    .skeleton { height: 260px; border-radius: 20px; border: 1px solid var(--line); background: linear-gradient(100deg, rgba(255,255,255,.03) 30%, rgba(255,255,255,.08) 50%, rgba(255,255,255,.03) 70%); background-size: 220% 100%; animation: shimmer 1.3s infinite; }
+    @keyframes shimmer { from { background-position: 130% 0; } to { background-position: -30% 0; } }
+    @media (prefers-reduced-motion: reduce) { .skeleton, .license { animation: none; } }
+    @media (max-width: 640px) {
+      body { padding: 18px 12px 48px; }
+      .license-inner, .card { padding: 22px 18px; }
+      .logo-n { width: 66px; height: 66px; border-radius: 18px; font-size: 36px; }
+      .license-title h1 { font-size: 21px; }
+      .license-row { grid-template-columns: 1fr; gap: 3px; }
+      .official-stats { flex-wrap: wrap; gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <a class="back" href="/campus-forum/">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+      返回同频论坛
+    </a>
+    <span>智枢 Nexus AI · 用户主页</span>
+  </div>
+
+  <main id="root" aria-live="polite">
+    <div class="skeleton" aria-label="正在加载主页"></div>
+  </main>
+
+  <script>
+    (() => {
+      const TOKEN_KEY = 'ai_gateway_token';
+      const VERIFIED_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 1.7l2.45 2.15 3.26-.42 1.06 3.14 2.95 1.55-1.26 3.03 1.26 3.03-2.95 1.55-1.06 3.14-3.26-.42L12 20.62l-2.45-2.15-3.26.42-1.06-3.14-2.95-1.55 1.26-3.03L2.28 8.12l2.95-1.55 1.06-3.14 3.26.42z"/><path fill="#fff" d="M10.72 15.35l-2.66-2.66 1.28-1.28 1.38 1.38 3.94-3.94 1.28 1.28z"/></svg>';
+      const ICON_SUBJECT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M9 21v-6h6v6"/></svg>';
+      const ICON_HASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg>';
+      const ICON_SHIELD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>';
+      const ICON_SEAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 7 5-3 5 3-1.5-7"/></svg>';
+      const WATERMARK_TEXT = '智枢 Nexus AI · 官方认证 · 盗用必究';
+
+      const root = document.getElementById('root');
+      const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+      const token = localStorage.getItem(TOKEN_KEY) || '';
+
+      function watermarkGrid() {
+        const cells = [];
+        for (let i = 0; i < 28; i += 1) cells.push(`<span>${WATERMARK_TEXT}</span>`);
+        return `<div class="watermark" aria-hidden="true">${cells.join('')}</div>`;
+      }
+
+      function officialCard(user, payload) {
+        return `
+        <section class="license" aria-label="智枢官方认证名片">
+          <div class="license-inner">
+            ${watermarkGrid()}
+            <header class="license-head">
+              <div class="logo-n" aria-hidden="true">N</div>
+              <div class="license-title">
+                <h1>${esc(user.display_name || user.nickname)}<span class="vbadge" role="img" aria-label="智枢官方认证" title="智枢官方认证">${VERIFIED_SVG}</span></h1>
+                <p>Official Account · Nexus AI</p>
+              </div>
+            </header>
+            ${payload.is_self ? '' : `<button class="follow license-follow ${payload.is_following ? 'on' : ''}" type="button" data-follow="${esc(user.uid)}" aria-pressed="${Boolean(payload.is_following)}" aria-label="${payload.is_following ? '取消关注' : '关注'}智枢官方账号">${payload.is_following ? '已关注' : '关注'}</button>`}
+            <dl class="license-grid">
+              <div class="license-row"><dt>${ICON_SUBJECT}认证主体</dt><dd>宸华科技（个人工作室）</dd></div>
+              <div class="license-row"><dt>${ICON_HASH}认证编号</dt><dd class="mono">NX-OFFICIAL-0001</dd></div>
+              <div class="license-row"><dt>${ICON_SHIELD}平台资质</dt><dd>全栈自托管网关 · 数据合规认证</dd></div>
+            </dl>
+            <p class="easter">权限级别 · <code>nt authority\\system</code> 拥有全站最高权限</p>
+            <div class="official-stats">
+              <span><b>${Number(payload.followers || 0)}</b>关注者</span>
+              <span><b>${Number(payload.following || 0)}</b>正在关注</span>
+              <span><b>${Number((payload.posts || []).length)}</b>实名帖</span>
+            </div>
+            <footer class="license-foot">
+              <span class="seal">${ICON_SEAL}智枢认证中心签发</span>
+              <span>认证信息可通过官方渠道核验</span>
+            </footer>
+          </div>
+        </section>`;
+      }
+
+      function plainCard(user, payload) {
+        const name = user.display_name || user.nickname || '同学';
+        const avatar = user.avatar_url
+          ? `<img src="${esc(user.avatar_url)}" alt="" loading="lazy" />`
+          : esc(name.charAt(0).toUpperCase());
+        const posts = payload.posts || [];
+        const followLabel = payload.is_following ? '已关注' : '关注';
+        return `
+        <section class="card">
+          <header class="plain-head">
+            <div class="avatar-lg">${avatar}</div>
+            <div>
+              <h1>${esc(name)}${user.verified ? `<span class="vbadge" role="img" aria-label="智枢官方认证" title="智枢官方认证">${VERIFIED_SVG}</span>` : ''}</h1>
+              <p>${user.official ? '官方账号' : '同频社区成员'}</p>
+            </div>
+          </header>
+          <div class="stats">
+            <div><b>${Number(payload.followers || 0)}</b>关注者</div>
+            <div><b>${Number(payload.following || 0)}</b>正在关注</div>
+            <div><b>${posts.length}</b>公开帖</div>
+          </div>
+          ${payload.is_self ? '' : `<button class="follow ${payload.is_following ? 'on' : ''}" type="button" data-follow="${esc(user.uid)}" aria-pressed="${Boolean(payload.is_following)}">${followLabel}</button>`}
+          <h2 class="section-title">近期公开帖</h2>
+          <div class="post-list">
+            ${posts.length ? posts.map(post => `<a class="post-item" href="/campus-forum/#home"><span>${esc(post.title || '未命名帖子')}</span><em>${Number(post.like_count || 0)} 赞 · ${Number(post.comment_count || 0)} 评</em></a>`).join('') : '<p class="hint">还没有公开帖，匿名帖不会显示在这里。</p>'}
+          </div>
+        </section>`;
+      }
+
+      function render(payload) {
+        const user = payload.user || {};
+        root.innerHTML = user.official ? officialCard(user, payload) : plainCard(user, payload);
+        const btn = root.querySelector('[data-follow]');
+        if (btn) btn.addEventListener('click', () => toggleFollow(btn, user.uid));
+      }
+
+      async function toggleFollow(button, uid) {
+        const wasOn = button.classList.contains('on');
+        button.disabled = true;
+        try {
+          const response = await fetch(`/v1/forum/${wasOn ? 'unfollow' : 'follow'}/${encodeURIComponent(uid)}`, {
+            method: wasOn ? 'DELETE' : 'POST',
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(data.detail || '操作失败');
+          const nowOn = Boolean(data.is_following);
+          button.classList.toggle('on', nowOn);
+          button.setAttribute('aria-pressed', String(nowOn));
+          button.textContent = nowOn ? '已关注' : '关注';
+          const counter = document.querySelector('.official-stats b') || document.querySelector('.stats b');
+          if (counter) counter.textContent = String(Number(data.followers || 0));
+        } catch (error) {
+          button.textContent = error.message || '操作失败';
+          setTimeout(() => { button.textContent = wasOn ? '已关注' : '关注'; }, 1600);
+        } finally {
+          button.disabled = false;
+        }
+      }
+
+      async function boot() {
+        const uid = new URLSearchParams(location.search).get('u') || '';
+        if (!uid) {
+          root.innerHTML = '<div class="notice">缺少用户参数。请从论坛帖子里的昵称进入主页。</div>';
+          return;
+        }
+        if (!token) {
+          root.innerHTML = '<div class="notice">需要登录后才能查看主页。<a href="/campus-forum/">前往同频论坛登录</a></div>';
+          return;
+        }
+        try {
+          const response = await fetch(`/v1/forum/users/${encodeURIComponent(uid)}`, {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          const data = await response.json().catch(() => ({}));
+          if (response.status === 401) {
+            root.innerHTML = '<div class="notice">登录已失效。<a href="/campus-forum/">重新登录</a></div>';
+            return;
+          }
+          if (!response.ok) throw new Error(data.detail || '加载失败');
+          render(data);
+        } catch (error) {
+          root.innerHTML = `<div class="notice">${esc(error.message || '加载失败')}</div>`;
+        }
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>

@@ -362,7 +362,7 @@ def test_all_tool_routes_callable_and_openapi_hidden(env):
 
     from api_gateway import app as gateway_app
     schema = gateway_app.openapi()
-    assert sum(len(ops) for ops in schema["paths"].values()) == 100
+    assert sum(len(ops) for ops in schema["paths"].values()) == 103  # 关注系统 +3
     assert not [p for p in schema["paths"] if p.startswith("/v1/tools/") and
                 p not in ("/v1/tools/summary", "/v1/tools/translate")]
 
