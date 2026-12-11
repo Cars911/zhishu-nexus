@@ -9,7 +9,7 @@
     <link rel="icon" href="/favicon.ico?v=2" sizes="any">
     <link rel="icon" href="/favicon-32x32.png" sizes="32x32" type="image/png">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <link rel="stylesheet" href="/settings.css?v=9">
+    <link rel="stylesheet" href="/settings.css?v=10">
     <script src="/theme.js?v=3"></script>
 </head>
 <body>
@@ -30,6 +30,10 @@
     <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="10" rx="1.5"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></symbol>
     <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="12" r="3.2"/><path d="M11.2 12H21M17.5 12v3M20 12v2.2"/></symbol>
     <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.2S4.5 16.3 4.5 10.7A4.2 4.2 0 0 1 12 7.4a4.2 4.2 0 0 1 7.5 3.3c0 5.6-7.5 9.5-7.5 9.5z"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 0 1 4.9.7c0 1.8-2.5 2.1-2.5 3.8"/><path d="M12 17.2h.01"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2.8 19.2h18.4z"/><path d="M12 9v5M12 17h.01"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
 </svg>
 
 <header class="topbar">
@@ -243,15 +247,22 @@
                     <span class="byok-help">必须为 https:// 公网地址；填到 /v1 即可，后端会自动补 /chat/completions。留空则沿用平台默认上游。</span>
                 </label>
 
-                <label class="byok-field" for="byokKey">
-                    <span class="byok-label">API Key</span>
+                <div class="byok-field">
+                    <div class="byok-label-row">
+                        <label class="byok-label" for="byokKey">API Key</label>
+                        <button class="byok-tutorial-trigger" type="button" id="byokTutorialBtn"
+                                aria-haspopup="dialog" aria-controls="byokTutorial">
+                            <svg class="icon" aria-hidden="true"><use href="#i-help"></use></svg>
+                            不知道怎么申请？点我看教程
+                        </button>
+                    </div>
                     <span class="byok-input-row">
                         <input id="byokKey" type="password" autocomplete="new-password" spellcheck="false"
                                placeholder="sk-...（只保存在这台设备）">
                         <button class="btn byok-reveal" type="button" id="byokReveal" aria-label="显示或隐藏 API Key">显示</button>
                     </span>
                     <span class="byok-help">建议使用单独限额的 Key；不要填平台自己的 Key。公共电脑请勿保存。</span>
-                </label>
+                </div>
 
                 <label class="byok-field" for="byokModel">
                     <span class="byok-label">模型名称（可选）</span>
@@ -373,11 +384,156 @@
     </div>
 </div>
 
+<div class="byok-tutorial" id="byokTutorial" hidden>
+    <div class="byok-tutorial__shell" role="dialog" aria-modal="true"
+         aria-labelledby="byokTutorialTitle" aria-describedby="byokTutorialWarningText">
+        <header class="byok-tutorial__head">
+            <div class="byok-tutorial__head-main">
+                <span class="byok-tutorial__kicker">BYOK · 保姆级指南</span>
+                <h2 id="byokTutorialTitle">自带 API Key 申请教程</h2>
+            </div>
+            <button class="byok-tutorial__close" type="button" data-byok-close aria-label="关闭教程">
+                <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+            </button>
+        </header>
+
+        <div class="byok-tutorial__body">
+            <section class="byok-warning" id="byokTutorialWarning">
+                <div class="byok-warning__icon" aria-hidden="true">
+                    <svg class="icon"><use href="#i-alert"></use></svg>
+                </div>
+                <div class="byok-warning__main">
+                    <span class="byok-warning__tag">置顶超级警告</span>
+                    <h3>必读：什么是自带 API？</h3>
+                    <p id="byokTutorialWarningText">智枢网站本身的免费额度永不关停。但如果你选择填入自己的 API Key，意味着你将直接向大模型官方平台付费（按量计费）！这需要你自己的真金白银（通常充值 1 块钱就能聊很久），智枢平台不会为你承担这笔费用！ 请确认知情后再操作！</p>
+                </div>
+            </section>
+
+            <section class="byok-step">
+                <div class="byok-step__head">
+                    <span class="byok-step__num">01</span>
+                    <div>
+                        <span class="byok-step__kicker">Step 1</span>
+                        <h3>大白话解释</h3>
+                    </div>
+                </div>
+                <p class="byok-step__text">为什么要填自己的 Key？因为免费通道人多要排队。填了你自己的，相当于你拿到了 <strong>VIP 专属黑卡</strong>，不用排队，<strong>速度起飞</strong>，而且还能用上更聪明的模型！</p>
+            </section>
+
+            <section class="byok-step">
+                <div class="byok-step__head">
+                    <span class="byok-step__num">02</span>
+                    <div>
+                        <span class="byok-step__kicker">Step 2</span>
+                        <h3>推荐平台与直达链接</h3>
+                    </div>
+                </div>
+                <p class="byok-step__text">以下均为真实官网，点击卡片会在新标签页打开。任选一家注册即可，不用全注册。</p>
+                <div class="byok-platforms">
+                    <a class="byok-platform" href="https://open.bigmodel.cn/" target="_blank" rel="noopener noreferrer">
+                        <span class="byok-platform__mark is-zhipu" aria-hidden="true">智</span>
+                        <span class="byok-platform__main">
+                            <span class="byok-platform__title">智谱 AI 开放平台 <em class="byok-platform__badge">推荐</em></span>
+                            <span class="byok-platform__desc">注册送千万 Token · 国内直连</span>
+                            <span class="byok-platform__host">open.bigmodel.cn</span>
+                        </span>
+                        <svg class="icon byok-platform__go" aria-hidden="true"><use href="#i-external"></use></svg>
+                    </a>
+                    <a class="byok-platform" href="https://cloud.siliconflow.cn/" target="_blank" rel="noopener noreferrer">
+                        <span class="byok-platform__mark is-silicon" aria-hidden="true">硅</span>
+                        <span class="byok-platform__main">
+                            <span class="byok-platform__title">硅基流动 SiliconFlow <em class="byok-platform__badge is-soft">送 14 元额度</em></span>
+                            <span class="byok-platform__desc">模型齐全 · 注册即送体验金</span>
+                            <span class="byok-platform__host">cloud.siliconflow.cn</span>
+                        </span>
+                        <svg class="icon byok-platform__go" aria-hidden="true"><use href="#i-external"></use></svg>
+                    </a>
+                    <a class="byok-platform" href="https://platform.deepseek.com/" target="_blank" rel="noopener noreferrer">
+                        <span class="byok-platform__mark is-deepseek" aria-hidden="true">D</span>
+                        <span class="byok-platform__main">
+                            <span class="byok-platform__title">DeepSeek 开放平台 <em class="byok-platform__badge is-soft">极致性价比</em></span>
+                            <span class="byok-platform__desc">推理强 · 价格低 · 适合日常高频使用</span>
+                            <span class="byok-platform__host">platform.deepseek.com</span>
+                        </span>
+                        <svg class="icon byok-platform__go" aria-hidden="true"><use href="#i-external"></use></svg>
+                    </a>
+                </div>
+            </section>
+
+            <section class="byok-step">
+                <div class="byok-step__head">
+                    <span class="byok-step__num">03</span>
+                    <div>
+                        <span class="byok-step__kicker">Step 3</span>
+                        <h3>如何获取 Key（简明图文说明）</h3>
+                    </div>
+                </div>
+                <ol class="byok-guide-list">
+                    <li><span class="byok-guide-list__num">1</span><span>点击上方平台链接注册并登录。</span></li>
+                    <li><span class="byok-guide-list__num">2</span><span>找到左侧菜单的 <strong>【API Keys】</strong>。</span></li>
+                    <li><span class="byok-guide-list__num">3</span><span>点击 <strong>【创建 API Key】</strong>。</span></li>
+                    <li><span class="byok-guide-list__num">4</span><span>复制那串以 <code>sk-</code> 开头的乱码。</span></li>
+                </ol>
+                <div class="byok-key-mock" aria-hidden="true">
+                    <div class="byok-key-mock__bar"><i></i><i></i><i></i><span>platform / console</span></div>
+                    <div class="byok-key-mock__body">
+                        <div class="byok-key-mock__side">
+                            <span>概览</span>
+                            <span class="is-active">API Keys</span>
+                            <span>用量统计</span>
+                        </div>
+                        <div class="byok-key-mock__main">
+                            <div class="byok-key-mock__head"><strong>API Keys</strong><span class="byok-key-mock__create">+ 创建 API Key</span></div>
+                            <code>sk-••••••••••••••••••••••••</code>
+                            <span class="byok-key-mock__hint">创建后只显示一次，先复制再关闭弹窗</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="byok-step">
+                <div class="byok-step__head">
+                    <span class="byok-step__num">04</span>
+                    <div>
+                        <span class="byok-step__kicker">Step 4</span>
+                        <h3>如何填入智枢</h3>
+                    </div>
+                </div>
+                <p class="byok-step__text">回到智枢设置页。Base URL 通常留空（智枢会自动识别）。把你复制的 <code>sk-xxx</code> 粘贴到 API Key 输入框，点击保存即可生效！</p>
+                <p class="byok-step__note">小提示：本页的保存按钮叫「加密保存到本机」，点它就是保存。</p>
+                <div class="byok-fill-demo" aria-hidden="true">
+                    <div class="byok-fill-demo__row"><span>API Base URL</span><span class="byok-fill-demo__blank">留空，自动识别</span></div>
+                    <div class="byok-fill-demo__row"><span>API Key</span><code>sk-••••••••••••••••</code></div>
+                    <div class="byok-fill-demo__save">加密保存到本机</div>
+                </div>
+            </section>
+
+            <section class="byok-security">
+                <div class="byok-security__icon" aria-hidden="true">
+                    <svg class="icon"><use href="#i-shield"></use></svg>
+                </div>
+                <div>
+                    <h3>防骗防盗最后防线</h3>
+                    <p>API Key 就像你的银行卡密码！千万不要发到群里，也不要点别人发给你的陌生链接，只能填在智枢设置里！</p>
+                </div>
+            </section>
+        </div>
+
+        <footer class="byok-tutorial__foot">
+            <span class="byok-tutorial__foot-note">Key 仅加密保存在本机，不写入平台数据库。</span>
+            <div class="byok-tutorial__actions">
+                <button class="btn" type="button" data-byok-close>先看看</button>
+                <button class="btn btn-primary" type="button" id="byokTutorialGo">去填写 API Key</button>
+            </div>
+        </footer>
+    </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="/prefs.js?v=2"></script>
 <script src="/byok.js?v=1"></script>
 <script src="/lucide-icons.js?v=1"></script>
-<script src="/settings.js?v=9"></script>
+<script src="/settings.js?v=10"></script>
 </body>
 </html>

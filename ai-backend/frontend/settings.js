@@ -554,6 +554,91 @@
 
     renderByok().catch(() => {});
 
+    // ---------------------------------------------------------------- BYOK 教程弹窗
+
+    const tutorial = $('byokTutorial');
+    const tutorialTrigger = $('byokTutorialBtn');
+    const tutorialGo = $('byokTutorialGo');
+    let tutorialLastFocus = null;
+
+    function tutorialFocusable() {
+        if (!tutorial) return [];
+        return Array.prototype.slice.call(tutorial.querySelectorAll(
+            'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )).filter((node) => node.offsetParent !== null);
+    }
+
+    function openByokTutorial() {
+        if (!tutorial || !tutorial.hidden) return;
+        tutorialLastFocus = document.activeElement;
+        tutorial.hidden = false;
+        document.body.classList.add('byok-tutorial-open');
+        const close = tutorial.querySelector('.byok-tutorial__close');
+        if (close) close.focus({ preventScroll: true });
+    }
+
+    function closeByokTutorial(restoreFocus) {
+        if (!tutorial || tutorial.hidden) return;
+        tutorial.hidden = true;
+        document.body.classList.remove('byok-tutorial-open');
+        if (restoreFocus !== false && tutorialLastFocus && typeof tutorialLastFocus.focus === 'function') {
+            tutorialLastFocus.focus({ preventScroll: true });
+        }
+        tutorialLastFocus = null;
+    }
+
+    if (tutorial && tutorialTrigger) {
+        tutorialTrigger.addEventListener('click', openByokTutorial);
+        tutorial.addEventListener('click', (event) => {
+            if (event.target.closest('[data-byok-close]')) {
+                closeByokTutorial();
+                return;
+            }
+            if (event.target === tutorial) closeByokTutorial();
+        });
+        document.addEventListener('keydown', (event) => {
+            if (tutorial.hidden) return;
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                closeByokTutorial();
+                return;
+            }
+            if (event.key !== 'Tab') return;
+            const items = tutorialFocusable();
+            if (!items.length) {
+                event.preventDefault();
+                return;
+            }
+            const first = items[0];
+            const last = items[items.length - 1];
+            if (!tutorial.contains(document.activeElement)) {
+                event.preventDefault();
+                first.focus();
+                return;
+            }
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            }
+        });
+    }
+
+    if (tutorialGo && tutorial) {
+        tutorialGo.addEventListener('click', () => {
+            closeByokTutorial(false);
+            setTimeout(() => {
+                if (!tutorial.hidden) return;
+                if (byokKeyInput) {
+                    byokKeyInput.focus();
+                    byokKeyInput.scrollIntoView({ block: 'center', behavior: 'smooth' });
+                }
+            }, 0);
+        });
+    }
+
     // ---------------------------------------------------------------- 数据
 
     $('exportPrefs').addEventListener('click', () => {

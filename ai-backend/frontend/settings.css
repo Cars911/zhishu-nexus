@@ -346,3 +346,346 @@ body.vm-lock { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
     .vm-gate-panel { animation: none; }
 }
+
+/* ===== BYOK 保姆级教程弹窗 ===== */
+.byok-label-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap;
+}
+.byok-tutorial-trigger {
+    display: inline-flex; align-items: center; gap: 5px;
+    margin: 0; padding: 3px 0; border: 0; background: none;
+    color: #8fd8ff; font-family: inherit; font-size: 12px; line-height: 1.5;
+    cursor: pointer; text-align: left;
+    text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px;
+    transition: color .16s ease;
+}
+.byok-tutorial-trigger .icon { width: 14px; height: 14px; stroke-width: 2; }
+.byok-tutorial-trigger:hover { color: #d1f4ff; }
+.byok-tutorial-trigger:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; border-radius: 4px; }
+html[data-theme="light"] .byok-tutorial-trigger { color: #1d4ed8; }
+html[data-theme="light"] .byok-tutorial-trigger:hover { color: #0b3aa8; }
+
+body.byok-tutorial-open { overflow: hidden; }
+
+.byok-tutorial {
+    position: fixed; inset: 0; z-index: 13000;
+    display: grid; place-items: center;
+    padding: clamp(10px, 3vw, 34px);
+    color: #e7edf7; color-scheme: dark;
+    background: rgba(3, 7, 18, .76);
+    -webkit-backdrop-filter: blur(18px) saturate(125%);
+    backdrop-filter: blur(18px) saturate(125%);
+    animation: byok-tutorial-fade .18s ease-out both;
+}
+.byok-tutorial[hidden] { display: none; }
+@keyframes byok-tutorial-fade { from { opacity: 0; } to { opacity: 1; } }
+
+.byok-tutorial__shell {
+    position: relative; width: min(780px, 100%);
+    max-height: 92vh;
+    max-height: min(92dvh, 940px);
+    display: flex; flex-direction: column; overflow: hidden;
+    border: 1px solid rgba(110, 231, 255, .26); border-radius: 24px;
+    background:
+        radial-gradient(880px 420px at 12% -12%, rgba(34, 211, 238, .16), transparent 62%),
+        radial-gradient(720px 400px at 100% 0%, rgba(139, 92, 246, .16), transparent 58%),
+        linear-gradient(160deg, rgba(14, 21, 37, .985), rgba(7, 11, 20, .995));
+    box-shadow:
+        0 36px 110px rgba(0, 0, 0, .7),
+        inset 0 1px 0 rgba(255, 255, 255, .08);
+    animation: byok-tutorial-in .24s cubic-bezier(.2, .8, .2, 1) both;
+}
+.byok-tutorial__shell::before {
+    content: ""; position: absolute; top: 0; left: 8%; right: 8%; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(110, 231, 255, .9), rgba(167, 139, 250, .75), transparent);
+    pointer-events: none;
+}
+@keyframes byok-tutorial-in {
+    from { opacity: 0; transform: translateY(16px) scale(.985); }
+    to { opacity: 1; transform: none; }
+}
+
+.byok-tutorial__head {
+    flex: none; position: relative; z-index: 2;
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 18px;
+    padding: 20px clamp(18px, 3vw, 30px) 16px;
+    border-bottom: 1px solid rgba(148, 163, 184, .14);
+    background: linear-gradient(180deg, rgba(13, 20, 35, .96), rgba(13, 20, 35, .78));
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+.byok-tutorial__head-main { min-width: 0; }
+.byok-tutorial__kicker {
+    display: block; margin-bottom: 4px;
+    color: #7dd3fc; font: 700 10px/1.4 var(--mono); letter-spacing: .18em; text-transform: uppercase;
+}
+.byok-tutorial__head h2 {
+    margin: 0; font-size: clamp(20px, 3.4vw, 26px); line-height: 1.25;
+    letter-spacing: -.02em; color: #f8fbff;
+}
+.byok-tutorial__close {
+    flex: none; width: 38px; height: 38px; display: grid; place-items: center;
+    border: 1px solid rgba(148, 163, 184, .24); border-radius: 50%;
+    background: rgba(255, 255, 255, .05); color: #c9d6e8; cursor: pointer;
+    transition: background .16s ease, border-color .16s ease, transform .16s ease;
+}
+.byok-tutorial__close:hover { background: rgba(255, 255, 255, .12); border-color: rgba(110, 231, 255, .5); transform: rotate(3deg); }
+.byok-tutorial__close:focus-visible { outline: 2px solid #67e8f9; outline-offset: 2px; }
+.byok-tutorial__close .icon { width: 18px; height: 18px; }
+
+.byok-tutorial__body {
+    flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    padding: 20px clamp(18px, 3vw, 30px) 26px;
+    scrollbar-width: thin; scrollbar-color: rgba(110, 231, 255, .32) transparent;
+}
+.byok-tutorial__body::-webkit-scrollbar { width: 8px; }
+.byok-tutorial__body::-webkit-scrollbar-track { background: transparent; }
+.byok-tutorial__body::-webkit-scrollbar-thumb {
+    background: rgba(110, 231, 255, .24); border: 2px solid transparent;
+    border-radius: 99px; background-clip: padding-box;
+}
+.byok-tutorial__body::-webkit-scrollbar-thumb:hover { background: rgba(110, 231, 255, .42); background-clip: padding-box; }
+
+.byok-warning {
+    display: flex; align-items: flex-start; gap: 15px;
+    padding: 17px 18px;
+    border: 1px solid rgba(255, 92, 92, .72);
+    border-left: 5px solid #ff4d4d; border-radius: 16px;
+    background:
+        linear-gradient(135deg, rgba(255, 42, 42, .22), rgba(255, 176, 32, .12)),
+        rgba(45, 8, 12, .58);
+    box-shadow:
+        0 16px 44px rgba(160, 18, 18, .18),
+        inset 0 1px 0 rgba(255, 255, 255, .08);
+}
+.byok-warning__icon {
+    flex: none; width: 46px; height: 46px; display: grid; place-items: center;
+    border: 1px solid rgba(255, 255, 255, .26); border-radius: 14px;
+    color: #fff; background: linear-gradient(145deg, #ff5a52, #b91c1c);
+    box-shadow: 0 8px 22px rgba(220, 38, 38, .38);
+}
+.byok-warning__icon .icon { width: 25px; height: 25px; stroke-width: 2.1; }
+.byok-warning__main { min-width: 0; }
+.byok-warning__tag {
+    display: inline-flex; align-items: center; margin-bottom: 4px; padding: 2px 8px;
+    border: 1px solid rgba(255, 209, 102, .55); border-radius: 999px;
+    color: #ffd166; background: rgba(255, 183, 0, .12);
+    font: 800 9.5px/1.6 var(--font); letter-spacing: .08em;
+}
+.byok-warning h3 {
+    margin: 0 0 7px; color: #fff; font-size: clamp(18px, 2.8vw, 21px);
+    line-height: 1.35; font-weight: 900; letter-spacing: -.01em;
+}
+.byok-warning p {
+    margin: 0; color: #ffe5df; font-size: 14.5px; line-height: 1.8; font-weight: 700;
+    text-wrap: pretty;
+}
+
+.byok-step {
+    margin-top: 24px; padding-top: 23px;
+    border-top: 1px solid rgba(148, 163, 184, .13);
+}
+.byok-step__head { display: flex; align-items: center; gap: 13px; margin-bottom: 11px; }
+.byok-step__num {
+    flex: none; width: 38px; height: 38px; display: grid; place-items: center;
+    border: 1px solid rgba(110, 231, 255, .28); border-radius: 12px;
+    color: #8be9ff; background: linear-gradient(145deg, rgba(34, 211, 238, .14), rgba(59, 130, 246, .07));
+    font: 800 13px/1 var(--mono); letter-spacing: .04em;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07);
+}
+.byok-step__kicker {
+    display: block; margin-bottom: 2px; color: #7dd3fc;
+    font: 700 9.5px/1.4 var(--mono); letter-spacing: .18em; text-transform: uppercase;
+}
+.byok-step__head h3 { margin: 0; color: #f4f8ff; font-size: 17px; line-height: 1.35; }
+.byok-step__text, .byok-step__note {
+    margin: 0 0 13px; color: #c8d4e6; font-size: 14px; line-height: 1.85;
+}
+.byok-step__text strong { color: #fff; font-weight: 800; }
+.byok-step__text code, .byok-guide-list code {
+    padding: 2px 6px; border: 1px solid rgba(110, 231, 255, .22); border-radius: 6px;
+    color: #a5f3fc; background: rgba(34, 211, 238, .09);
+    font: 600 12.5px/1.4 var(--mono);
+}
+.byok-step__note {
+    margin: -2px 0 13px; padding: 9px 12px; border-left: 2px solid rgba(242, 185, 75, .55);
+    border-radius: 0 8px 8px 0; background: rgba(242, 185, 75, .07);
+    color: #e9cf9d; font-size: 12.5px;
+}
+
+.byok-platforms { display: grid; gap: 9px; margin-top: 12px; }
+.byok-platform {
+    display: flex; align-items: center; gap: 13px;
+    padding: 13px 14px; color: inherit; text-decoration: none;
+    border: 1px solid rgba(148, 163, 184, .17); border-radius: 14px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, .055), rgba(255, 255, 255, .018));
+    transition: transform .16s ease, border-color .16s ease, background .16s ease, box-shadow .16s ease;
+}
+.byok-platform:hover {
+    transform: translateY(-2px); border-color: rgba(110, 231, 255, .45);
+    background: linear-gradient(135deg, rgba(34, 211, 238, .09), rgba(139, 92, 246, .05));
+    box-shadow: 0 10px 30px rgba(2, 8, 23, .35);
+}
+.byok-platform:focus-visible { outline: 2px solid #67e8f9; outline-offset: 2px; }
+.byok-platform__mark {
+    flex: none; width: 40px; height: 40px; display: grid; place-items: center;
+    border: 1px solid rgba(255, 255, 255, .18); border-radius: 12px;
+    color: #fff; font-size: 15px; font-weight: 900; letter-spacing: -.03em;
+}
+.byok-platform__mark.is-zhipu { background: linear-gradient(145deg, #2563eb, #0ea5e9); }
+.byok-platform__mark.is-silicon { background: linear-gradient(145deg, #0d9488, #22d3ee); }
+.byok-platform__mark.is-deepseek { background: linear-gradient(145deg, #4f46e5, #7c3aed); }
+.byok-platform__main { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.byok-platform__title { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; color: #f4f8ff; font-size: 13.5px; font-weight: 750; }
+.byok-platform__badge {
+    padding: 1px 7px; border: 1px solid rgba(110, 231, 255, .32); border-radius: 999px;
+    color: #9beeff; background: rgba(34, 211, 238, .1);
+    font: 700 9.5px/1.6 var(--font); font-style: normal; letter-spacing: .02em;
+}
+.byok-platform__badge.is-soft { color: #c4b5fd; border-color: rgba(167, 139, 250, .3); background: rgba(139, 92, 246, .1); }
+.byok-platform__desc { color: #a8b6ca; font-size: 11.5px; line-height: 1.5; }
+.byok-platform__host { color: #6f8098; font: 500 10px/1.5 var(--mono); letter-spacing: .02em; }
+.byok-platform__go { width: 17px; height: 17px; flex: none; color: #7c8da5; transition: color .16s ease, transform .16s ease; }
+.byok-platform:hover .byok-platform__go { color: #9beeff; transform: translate(2px, -2px); }
+
+.byok-guide-list { list-style: none; margin: 2px 0 16px; padding: 0; display: grid; }
+.byok-guide-list li {
+    position: relative; display: flex; align-items: flex-start; gap: 11px;
+    padding: 8px 0; color: #c8d4e6; font-size: 13.5px; line-height: 1.75;
+}
+.byok-guide-list li:not(:last-child)::after {
+    content: ""; position: absolute; left: 13px; top: 37px; bottom: -3px; width: 1px;
+    background: linear-gradient(180deg, rgba(110, 231, 255, .32), rgba(110, 231, 255, .04));
+}
+.byok-guide-list__num {
+    flex: none; width: 27px; height: 27px; display: grid; place-items: center;
+    border: 1px solid rgba(110, 231, 255, .26); border-radius: 50%;
+    color: #9beeff; background: rgba(34, 211, 238, .08);
+    font: 700 11px/1 var(--mono);
+}
+.byok-guide-list strong { color: #f2f7ff; font-weight: 750; }
+
+.byok-key-mock {
+    overflow: hidden; border: 1px solid rgba(148, 163, 184, .18); border-radius: 14px;
+    background: rgba(4, 8, 17, .72); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04);
+}
+.byok-key-mock__bar {
+    display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 11px;
+    border-bottom: 1px solid rgba(148, 163, 184, .12); background: rgba(255, 255, 255, .035);
+}
+.byok-key-mock__bar i { width: 7px; height: 7px; border-radius: 50%; background: #f87171; }
+.byok-key-mock__bar i:nth-child(2) { background: #fbbf24; }
+.byok-key-mock__bar i:nth-child(3) { background: #34d399; }
+.byok-key-mock__bar span { margin-left: 6px; color: #65758c; font: 500 9.5px/1 var(--mono); }
+.byok-key-mock__body { display: grid; grid-template-columns: 118px minmax(0, 1fr); min-height: 108px; }
+.byok-key-mock__side {
+    display: grid; align-content: start; gap: 3px; padding: 10px 8px;
+    border-right: 1px solid rgba(148, 163, 184, .1); background: rgba(255, 255, 255, .018);
+}
+.byok-key-mock__side span { padding: 5px 8px; border-radius: 5px; color: #697a91; font-size: 9.5px; }
+.byok-key-mock__side .is-active { color: #a5f3fc; background: rgba(34, 211, 238, .1); }
+.byok-key-mock__main { display: grid; align-content: start; gap: 10px; padding: 13px 14px; }
+.byok-key-mock__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.byok-key-mock__head strong { color: #dce8f8; font-size: 11px; }
+.byok-key-mock__create {
+    padding: 4px 8px; border: 1px solid rgba(34, 211, 238, .35); border-radius: 6px;
+    color: #9beeff; background: rgba(34, 211, 238, .1); font-size: 8.5px; white-space: nowrap;
+}
+.byok-key-mock__main code {
+    padding: 8px 10px; border: 1px dashed rgba(148, 163, 184, .28); border-radius: 7px;
+    color: #b9c9dd; background: rgba(2, 6, 16, .55); font: 600 10px/1.5 var(--mono);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.byok-key-mock__hint { color: #5f7189; font-size: 9px; line-height: 1.5; }
+
+.byok-fill-demo {
+    display: grid; gap: 8px; margin-top: 4px; padding: 13px;
+    border: 1px solid rgba(148, 163, 184, .16); border-radius: 13px;
+    background: rgba(4, 8, 17, .45);
+}
+.byok-fill-demo__row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 8px 10px; border: 1px solid rgba(148, 163, 184, .14); border-radius: 8px;
+    background: rgba(255, 255, 255, .025); color: #899bb2; font-size: 10.5px;
+}
+.byok-fill-demo__blank { color: #5f7189; font-size: 9.5px; }
+.byok-fill-demo__row code { color: #a5f3fc; font: 600 9.5px/1.4 var(--mono); }
+.byok-fill-demo__save {
+    justify-self: start; margin-top: 2px; padding: 6px 11px; border-radius: 7px;
+    color: #04121b; background: linear-gradient(135deg, #67e8f9, #818cf8);
+    font-size: 9.5px; font-weight: 800;
+}
+
+.byok-security {
+    display: flex; align-items: flex-start; gap: 14px;
+    margin-top: 25px; padding: 15px 16px;
+    border: 1px solid rgba(242, 185, 75, .4); border-radius: 15px;
+    background: linear-gradient(135deg, rgba(242, 185, 75, .12), rgba(242, 120, 75, .06));
+}
+.byok-security__icon {
+    flex: none; width: 42px; height: 42px; display: grid; place-items: center;
+    border: 1px solid rgba(242, 185, 75, .35); border-radius: 13px;
+    color: #ffd166; background: rgba(242, 185, 75, .1);
+}
+.byok-security__icon .icon { width: 23px; height: 23px; }
+.byok-security h3 { margin: 0 0 5px; color: #ffe3a3; font-size: 15px; line-height: 1.4; }
+.byok-security p { margin: 0; color: #f0d6a0; font-size: 13px; line-height: 1.8; font-weight: 650; }
+
+.byok-tutorial__foot {
+    flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 13px clamp(18px, 3vw, 30px) calc(13px + env(safe-area-inset-bottom));
+    border-top: 1px solid rgba(148, 163, 184, .14);
+    background: rgba(7, 11, 20, .88);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+.byok-tutorial__foot-note { color: #8495aa; font-size: 10.5px; line-height: 1.6; }
+.byok-tutorial__actions { display: flex; align-items: center; gap: 9px; flex: none; }
+.byok-tutorial__actions .btn {
+    padding: 8px 13px; font-size: 12px; border-radius: 10px;
+    color: #c9d6e8; border-color: rgba(148, 163, 184, .3); background: rgba(255, 255, 255, .04);
+}
+.byok-tutorial__actions .btn:hover { color: #fff; background: rgba(110, 231, 255, .1); border-color: rgba(110, 231, 255, .46); }
+.byok-tutorial__actions .btn-primary { color: #05101c; background: linear-gradient(135deg, #67e8f9, #a5b4fc); border-color: transparent; }
+.byok-tutorial__actions .btn-primary:hover { color: #05101c; background: linear-gradient(135deg, #a5f3fc, #c4b5fd); }
+
+@media (max-width: 620px) {
+    .byok-tutorial { padding: 0; }
+    .byok-tutorial__shell {
+        width: 100%; height: 100vh; height: 100dvh;
+        max-height: 100vh; max-height: 100dvh;
+        border-width: 0; border-radius: 0;
+    }
+    .byok-tutorial__head { padding: 15px 16px 13px; }
+    .byok-tutorial__close { width: 36px; height: 36px; }
+    .byok-tutorial__body { padding: 15px 16px 20px; }
+    .byok-warning { gap: 11px; padding: 14px 13px; border-radius: 14px; }
+    .byok-warning__icon { width: 38px; height: 38px; border-radius: 11px; }
+    .byok-warning__icon .icon { width: 21px; height: 21px; }
+    .byok-warning h3 { font-size: 17px; }
+    .byok-warning p { font-size: 13px; line-height: 1.75; }
+    .byok-step { margin-top: 20px; padding-top: 19px; }
+    .byok-step__num { width: 34px; height: 34px; border-radius: 10px; }
+    .byok-step__head h3 { font-size: 16px; }
+    .byok-step__text { font-size: 13px; }
+    .byok-platform { padding: 11px; gap: 10px; }
+    .byok-platform__mark { width: 36px; height: 36px; border-radius: 10px; font-size: 13px; }
+    .byok-platform__title { font-size: 12.5px; }
+    .byok-platform__desc { font-size: 10.5px; }
+    .byok-key-mock__body { grid-template-columns: 1fr; }
+    .byok-key-mock__side { display: none; }
+    .byok-key-mock__main { padding: 11px 12px; }
+    .byok-security { padding: 13px; gap: 11px; }
+    .byok-security__icon { width: 36px; height: 36px; border-radius: 11px; }
+    .byok-security h3 { font-size: 14px; }
+    .byok-security p { font-size: 12px; }
+    .byok-tutorial__foot { flex-wrap: wrap; gap: 9px; padding: 11px 16px calc(11px + env(safe-area-inset-bottom)); }
+    .byok-tutorial__foot-note { flex-basis: 100%; }
+    .byok-tutorial__actions { width: 100%; }
+    .byok-tutorial__actions .btn { flex: 1 1 auto; justify-content: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .byok-tutorial, .byok-tutorial__shell { animation: none; }
+    .byok-platform, .byok-tutorial__close { transition: none; }
+}

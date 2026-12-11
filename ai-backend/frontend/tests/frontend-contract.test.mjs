@@ -618,3 +618,65 @@ test('右键菜单开关：设置中心、localStorage 键与 answer-guard 联�
   assert.match(menuJs, /if \(!customEnabled\)/);
   assert.match(menuJs, /if \(touchRecent\) event\.preventDefault\(\)/);
 });
+
+// ---------- BYOK 保姆级申请教程 ----------
+test('BYOK 教程：入口、置顶警告、官方链接与弹窗交互契约', () => {
+  const settingsHtml = read('settings.html');
+  const settingsJs = read('settings.js');
+  const settingsCss = read('settings.css');
+
+  // API Key 输入框右上角入口
+  assert.match(settingsHtml, /id="byokTutorialBtn"[\s\S]*?aria-haspopup="dialog"[\s\S]*?aria-controls="byokTutorial"/);
+  assert.match(settingsHtml, /不知道怎么申请？点我看教程/);
+  assert.match(settingsHtml, /<label class="byok-label" for="byokKey">API Key<\/label>/);
+
+  // 弹窗语义
+  assert.match(settingsHtml, /id="byokTutorial"[\s\S]*?role="dialog"[\s\S]*?aria-modal="true"/);
+  assert.match(settingsHtml, /id="byokTutorialTitle"/);
+  assert.match(settingsHtml, /id="byokTutorialWarning"/);
+  assert.match(settingsHtml, /id="byokTutorialWarningText"/);
+
+  // 警告必须是正文第一块
+  const warningAt = settingsHtml.indexOf('class="byok-warning"');
+  const step1At = settingsHtml.indexOf('Step 1');
+  const step2At = settingsHtml.indexOf('Step 2');
+  const step3At = settingsHtml.indexOf('Step 3');
+  const step4At = settingsHtml.indexOf('Step 4');
+  const securityAt = settingsHtml.indexOf('防骗防盗最后防线');
+  assert.ok(warningAt > -1 && warningAt < step1At, '置顶警告必须在 Step 1 之前');
+  assert.ok(step1At < step2At && step2At < step3At && step3At < step4At && step4At < securityAt, '内容顺序必须为 Step 1-4 + 防骗提示');
+  assert.match(settingsHtml, /智枢网站本身的免费额度永不关停/);
+  assert.match(settingsHtml, /这需要你自己的真金白银（通常充值 1 块钱就能聊很久）/);
+  assert.match(settingsHtml, /智枢平台不会为你承担这笔费用/);
+  assert.match(settingsHtml, /API Key 就像你的银行卡密码/);
+
+  // 真实官网 + 新标签页安全属性
+  [
+    ['https://open.bigmodel.cn/', '智谱 AI 开放平台'],
+    ['https://cloud.siliconflow.cn/', '硅基流动 SiliconFlow'],
+    ['https://platform.deepseek.com/', 'DeepSeek 开放平台'],
+  ].forEach(([url, name]) => {
+    const at = settingsHtml.indexOf('href="' + url + '"');
+    assert.ok(at > -1, name + ' 链接必须存在');
+    const tag = settingsHtml.slice(at, settingsHtml.indexOf('>', settingsHtml.indexOf('</a>', at)));
+    assert.match(tag, /target="_blank"/, name + ' 必须新标签页打开');
+    assert.match(tag, /rel="noopener noreferrer"/, name + ' 必须带 noopener noreferrer');
+  });
+
+  // JS：开合、锁滚动、Esc、焦点归还与焦点陷阱
+  assert.match(settingsJs, /function openByokTutorial\(\)/);
+  assert.match(settingsJs, /function closeByokTutorial\(restoreFocus\)/);
+  assert.match(settingsJs, /classList\.add\('byok-tutorial-open'\)/);
+  assert.match(settingsJs, /event\.key === 'Escape'/);
+  assert.match(settingsJs, /tutorial\.querySelector\('\.byok-tutorial__close'\)/);
+  assert.match(settingsJs, /close\.focus\(\{ preventScroll: true \}\)/);
+  assert.match(settingsJs, /event\.key !== 'Tab'/);
+  assert.match(settingsJs, /byokKeyInput\.focus\(\)/);
+
+  // CSS：全屏遮罩、顶部不滚动、中间滚动、醒目警告
+  assert.match(settingsCss, /\.byok-tutorial\s*\{[\s\S]*?position: fixed; inset: 0;[\s\S]*?backdrop-filter: blur/);
+  assert.match(settingsCss, /\.byok-tutorial__shell\s*\{[\s\S]*?display: flex; flex-direction: column;[\s\S]*?overflow: hidden/);
+  assert.match(settingsCss, /\.byok-tutorial__body\s*\{[\s\S]*?overflow-y: auto/);
+  assert.match(settingsCss, /\.byok-warning\s*\{[\s\S]*?border-left: 5px solid #ff4d4d/);
+  assert.match(settingsCss, /\.byok-warning__tag/);
+});
