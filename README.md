@@ -231,5 +231,6 @@ python scripts/release_check.py
 ---
 
 <p align="center">
-  <strong>本项目由「宸华科技」（一人公司）倾力打造。</strong>
+  <strong>本项目由「宸华科技」（个人工作室）倾力打造。</strong><br>
+  <sub>由个人开发者主导、与 AI 协作完成全栈开发 —— 从架构设计、前后端实现到测试与文档，均由一人 + AI 共同产出。</sub>
 </p>

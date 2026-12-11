@@ -19,7 +19,7 @@ const errorJs = read('app-error.js');
 test('SEO Meta：description / keywords / canonical 齐备', () => {
   assert.match(index, /<meta name="description" content="[^"]+">/);
   assert.match(index, /<meta name="keywords" content="[^"]+">/);
-  assert.match(index, /<meta name="author" content="宸华科技">/);
+  assert.match(index, /<meta name="author" content="宸华科技（个人工作室）">/);
   assert.match(index, /<link rel="canonical" href="https:\/\/zhishu\.owo\.lat\/">/);
 });
 

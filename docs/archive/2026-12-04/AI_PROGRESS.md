@@ -94,9 +94,9 @@ C:\Users\Cars\AppData\Local\Programs\Python\Python312\python.exe -m pytest tests
 | A2 | 全站安全性提升 | ⬜ 待处理 | 待评估（鉴权/输入校验/密钥/限流等） |
 | A3 | 优化性能 | ⬜ 待处理 | 待评估（DB 查询/缓存/并发等） |
 | A4 | 自己测试 Bug 调优 | ⬜ 待处理 | 基于现有 502 测试 + 代码审查 |
-| A5 | 前端页脚版权 | ✅ 已完成 | ©2026 宸华科技　©2026 Chenhua Technology（已加入 3 个前端页脚） |
+| A5 | 前端页脚版权 | ✅ 已完成 | ©2026 宸华科技（个人工作室）　©2026 Chenhua Technology（已加入 3 个前端页脚） |
 | A6 | 战狼特训团招新全套文案 | ✅ 已完成 | 已生成 战狼特训团招新文案.md（5 阶段/12 部门/27 人/口号/URL/版权） |
 
 ### 附加任务完成记录
-- A5 前端页脚版权：在 `ai-backend/frontend/index.html`（`.modes-footer` 追加一行公司版权）、`WolfPack Hub/index.html`（`.footer-copy` 在保留 `currentYear` 的前提下追加公司版权）、`login-gateway/index.html`（`.footer` 段落首行追加版权）三处公共前端页脚加入「©2026 宸华科技　©2026 Chenhua Technology」。admin-console 为内部 React 构建产物未改动（如需补加请告知）。
+- A5 前端页脚版权：在 `ai-backend/frontend/index.html`（`.modes-footer` 追加一行公司版权）、`WolfPack Hub/index.html`（`.footer-copy` 在保留 `currentYear` 的前提下追加公司版权）、`login-gateway/index.html`（`.footer` 段落首行追加版权）三处公共前端页脚加入「©2026 宸华科技（个人工作室）　©2026 Chenhua Technology」。admin-console 为内部 React 构建产物未改动（如需补加请告知）。
 - A6 招新文案：生成 `战狼特训团招新文案.md`，含品牌主张/Slogan 库、五大招新阶段流程、十二大部门架构、二十七人核心编制总览、落地页文案与项目入口/版权说明。部门名、人员昵称、项目 URL 为结构化模板，可按实际替换。

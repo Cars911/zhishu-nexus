@@ -24,7 +24,7 @@
   - [x] 4.4 深色/浅色主题 background-color/color 0.4s ease 平滑过渡
   - [x] 4.5 全量 pytest --cov + 前端 node 回归，摘要见 docs/DAY4_TEST_REPORT.md
 - [x] Day 5：开源封版（README/MIT、Docker 化、发布体检、路演大纲）
-  - [x] 5.1 README：Slogan / 核心特性（多模型容灾·Agent 审批·BYOK 免绑卡·数据合规）/ Python·FastAPI·JS 徽章 / 快速启动 / MIT，强调宸华科技
+  - [x] 5.1 README：Slogan / 核心特性（多模型容灾·Agent 审批·BYOK 免绑卡·数据合规）/ Python·FastAPI·JS 徽章 / 快速启动 / MIT，强调宸华科技（个人工作室）
   - [x] 5.2 Dockerfile（python:3.12-slim）+ docker-compose.yml（挂载 data/、映射 8000）+ .dockerignore 排除 .env/data/__pycache__/密钥
   - [x] 5.3 .gitignore 敏感项复核、全量测试 100% 通过、Git v1.0.0 发布指引
   - [x] 5.4 docs/PITCH.md 10 页路演大纲（痛点/方案/亮点/架构/商业模式/未来规划）
@@ -64,7 +64,7 @@
   - 测试：后端全量 pytest `--cov` **2506 passed / 32 subtests passed**，语句覆盖率 **92.03%**（12016/13057，未覆盖 1041，排除 93）；前端 node **153 passed**；覆盖率明细见 `docs/DAY4_TEST_REPORT.md`。
 
 - 2026-12-07 Day 5 完成：
-  - 5.1 README 补强：保留 Slogan「一处入口，接管你的全栈智能」；核心特性补齐多模型容灾、全站 Agent 审批、BYOK 免绑卡、数据合规；徽章新增 JavaScript；新增 MIT License 小节；根目录新增 `LICENSE`（Copyright 2026 宸华科技）；底部保留「本项目由宸华科技（一人公司）倾力打造」。
+  - 5.1 README 补强：保留 Slogan「一处入口，接管你的全栈智能」；核心特性补齐多模型容灾、全站 Agent 审批、BYOK 免绑卡、数据合规；徽章新增 JavaScript；新增 MIT License 小节；根目录新增 `LICENSE`（Copyright 2026 宸华科技（个人工作室））；底部保留「本项目由宸华科技（个人工作室）倾力打造」。
   - 5.2 Docker 化：既有 Dockerfile 复核（python:3.12-slim、装 requirements、EXPOSE 8000、entrypoint exec uvicorn）；SQLAlchemy 硬依赖并入 `requirements.txt`，移除镜像层重复补装；新增 `ai-backend/main.py` 作为 `main:app` 别名转发到 `api_gateway:app`，entrypoint 启动命令改为 `uvicorn main:app`；新增 `docker-compose.yml`（构建上下文根目录、`./ai-backend/data:/app/data` 持久化、`8000:8000` 映射、可选 env_file）；`.dockerignore` 补 `*.key/*.pem/*.crt/*.p12/*.pfx` 与 compose override 排除。
   - 5.3 体检：`.gitignore` 补证书/私钥/override 编排排除；后端 pytest **2506 passed / 32 subtests**，前端 node **153 passed**，全绿；compose YAML 校验通过。ASGI 真实定义在 `api_gateway.py`，`main.py` 为别名转发，`main:app` 与 `api_gateway:app` 等价。
   - 5.4 新增 `docs/PITCH.md`：10 页路演大纲（封面 → 痛点 → 解决方案 → 容灾 → 安全审批 → BYOK → 技术架构 → 商业模式 → 未来规划 → 行动号召）。

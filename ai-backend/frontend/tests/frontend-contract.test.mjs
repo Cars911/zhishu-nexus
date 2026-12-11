@@ -272,7 +272,7 @@ test('统一登录网关：未勾选时提交和微信按钮禁用', () => {
 });
 
 test('页脚统一出现备案与协议链接行', () => {
-  const line = /© 2026 宸华科技 \| <a href="\/terms\.html">用户协议<\/a> \| <a href="\/privacy-policy\.html">隐私政策<\/a> \| <a href="\/children-policy\.html">儿童隐私政策<\/a>/;
+  const line = /© 2026 宸华科技（个人工作室） \| <a href="\/terms\.html">用户协议<\/a> \| <a href="\/privacy-policy\.html">隐私政策<\/a> \| <a href="\/children-policy\.html">儿童隐私政策<\/a>/;
   [privacyHtml, childrenHtml, termsHtml, indexHtml, gwHtml].forEach((html) => {
     assert.match(html, line);
   });
