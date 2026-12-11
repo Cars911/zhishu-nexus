@@ -313,10 +313,10 @@ test('聊天入口对已 Toast 的错误撤掉占位气泡并还原输入', () =
 test('sendMessage 的 SSE 解析改走 UxGuard，且流结束会 flush 尾帧', () => {
   // 只检查聊天发送函数：广播订阅流另有独立解析器，不在本次改动范围
   const body = appJs.slice(
-    appJs.indexOf('async function sendMessage()'),
+    appJs.indexOf('async function runChatStream'),
     appJs.indexOf('function collectMessages()')
   );
-  assert.ok(body.length > 100, '未能定位 sendMessage 函数体');
+  assert.ok(body.length > 100, '未能定位聊天流式函数体');
   assert.match(body, /ux\.createSseState\(\)/);
   assert.match(body, /ux\.parseSseChunk\(decoder\.decode/);
   assert.match(body, /ux\.finalizeSse\(sseState\)/);
@@ -560,4 +560,36 @@ test('双向语音：麦克风入口、朗读按钮、模块顺序与安全防�
   assert.match(appJs, /window\.NexusToast = showToast/);
   assert.match(voice, /function stopPlayback/);
   assert.match(voice, /session \+= 1/);
+});
+
+// ---------- 气泡长按 / 右键菜单 ----------
+test('气泡菜单：加载顺序、图标、长按与定位契约', () => {
+  const menu = read(join(frontend, 'msg-menu.js'));
+  const css = read(join(frontend, 'msg-menu.css'));
+
+  assert.match(indexHtml, /href="msg-menu\.css/);
+  const menuAt = indexHtml.indexOf('src="msg-menu.js');
+  const appAt = indexHtml.indexOf('src="app.js');
+  assert.ok(menuAt > appAt, 'msg-menu.js 必须在 app.js 之后加载');
+
+  ['i-text-select', 'i-thumb-up', 'i-thumb-down', 'i-share'].forEach(name => {
+    assert.match(indexHtml, new RegExp('<symbol id="' + name + '"'));
+  });
+
+  assert.match(menu, /LONG_PRESS = 500/);
+  assert.match(menu, /'contextmenu'/);
+  assert.match(menu, /'touchstart'/);
+  assert.match(menu, /'touchend'/);
+  assert.match(menu, /computePlacement/);
+  assert.match(menu, /navigator\.clipboard\.writeText/);
+  assert.match(menu, /createRange/);
+  assert.match(menu, /navigator\.share/);
+
+  assert.match(appJs, /window\.NexusChat = \{/);
+  assert.match(appJs, /function regenerateMessage/);
+  assert.match(appJs, /\/v1\/user\/feedback/);
+
+  assert.match(css, /background: #333333/);
+  assert.match(css, /\.msg-menu-item\.is-playing/);
+  assert.match(css, /backdrop-filter/);
 });

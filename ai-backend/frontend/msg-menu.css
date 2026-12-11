@@ -1,0 +1,113 @@
+/* 智枢 · 消息气泡长按 / 右键菜单 */
+.msg-menu {
+    position: fixed;
+    z-index: 1400;
+    width: 186px;
+    padding: 6px;
+    background: #333333;
+    color: #f7f7f8;
+    border: 1px solid rgba(255, 255, 255, .08);
+    border-radius: 14px;
+    box-shadow:
+        0 18px 46px rgba(0, 0, 0, .36),
+        0 2px 10px rgba(0, 0, 0, .28);
+    opacity: 0;
+    transform: scale(.94) translateY(6px);
+    transform-origin: left top;
+    transition: opacity .14s ease, transform .16s cubic-bezier(.2, .8, .2, 1);
+    will-change: opacity, transform;
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-tap-highlight-color: transparent;
+}
+
+.msg-menu[hidden] { display: none; }
+
+.msg-menu.is-open {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+}
+
+.msg-menu.is-closing {
+    opacity: 0;
+    transform: scale(.96) translateY(2px);
+    transition-duration: .1s;
+}
+
+.msg-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    height: 38px;
+    padding: 0 10px;
+    margin: 0;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 13.5px;
+    line-height: 1;
+    text-align: left;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color .12s ease, color .12s ease;
+}
+
+.msg-menu-item + .msg-menu-item { margin-top: 2px; }
+
+.msg-menu-item:hover,
+.msg-menu-item:focus-visible {
+    background: rgba(255, 255, 255, .09);
+    outline: none;
+}
+
+.msg-menu-item:active { background: rgba(255, 255, 255, .14); }
+
+.msg-menu-item .icon {
+    width: 17px;
+    height: 17px;
+    flex: none;
+    color: rgba(255, 255, 255, .72);
+}
+
+.msg-menu-item.is-playing {
+    background: rgba(99, 102, 241, .26);
+    color: #ffffff;
+}
+
+.msg-menu-item.is-playing .icon { color: var(--brand, #818cf8); }
+
+@media (prefers-reduced-motion: reduce) {
+    .msg-menu,
+    .msg-menu.is-closing {
+        transition: none;
+        transform: none;
+    }
+}
+
+/* 答案区默认受 answer-guard 防爬保护；点“选择文本”时临时解锁该气泡 */
+.msg.ai .bubble.is-selecting,
+.msg .bubble.is-selecting {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+}
+
+/* 移动端：长按由菜单接管，关闭原生放大镜 / 选中 / 气泡菜单 */
+@media (max-width: 820px), (pointer: coarse) {
+    .msg .bubble {
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+        user-select: none;
+    }
+
+    .msg .bubble.is-selecting {
+        -webkit-user-select: text;
+        user-select: text;
+    }
+}

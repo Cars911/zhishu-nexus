@@ -516,6 +516,7 @@
     var api = {
         speak: function (text, btn) { return speak(text, btn, false); },
         speakManual: function (text, btn) { return speak(text, btn, true); },
+        playTTS: function (text, btn) { return speak(text, btn, true); },
         stop: stopPlayback,
         extractSpeakable: extractSpeakable,
         micSupported: micSupported,

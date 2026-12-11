@@ -20,7 +20,7 @@ const highlightJs = read('vendor/highlight.min.js');
 const highlightCss = read('vendor/highlight-github-dark.min.css');
 
 const sendBody = appJs.slice(
-  appJs.indexOf('async function sendMessage()'),
+  appJs.indexOf('async function runChatStream'),
   appJs.indexOf('function collectMessages()')
 );
 

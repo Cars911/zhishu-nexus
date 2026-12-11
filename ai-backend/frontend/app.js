@@ -2088,29 +2088,22 @@
             return msg;
         }
 
-        // 流式发送
-        async function sendMessage() {
+        // 流式请求核心：把 text 的回复写进已存在的 aiMsg（首次发送与重新生成共用）
+        async function runChatStream(text, aiMsg, options = {}) {
             if (chatBusy) return;
-            const input = $('promptInput');
-            const text = input.value.trim();
-            if (!text) return;
             chatBusy = true;
+            const input = $('promptInput');
             const sendBtn = $('sendBtn');
             sendBtn.disabled = true;
             sendBtn.setAttribute('aria-busy', 'true');
-            input.value = '';
-            input.style.height = 'auto';
 
-            scrollMessages(true);
-            addMessage('user', text);
-
-            // 创建 AI 消息占位；点赞动作等正文完成后再出现
-            const aiMsg = addMessage('ai', '', { actions: false });
             const bubble = aiMsg.querySelector('.bubble');
             const bubbleWrap = aiMsg.querySelector('.bubble-wrap');
             if (bubble) {
-                bubble.setAttribute('aria-busy', 'true');
+                bubble.className = 'bubble';
+                bubble.removeAttribute('aria-busy');
                 bubble.innerHTML = '<div class="nx-skeleton-group" style="gap:10px" aria-label="正在加载"><div class="nx-skeleton nx-skeleton-line w-80"></div><div class="nx-skeleton nx-skeleton-line w-60"></div><div class="nx-skeleton nx-skeleton-line w-40"></div></div>';
+                bubble.setAttribute('aria-busy', 'true');
             }
             let aiActions = null;
             let thinkBox = null, thinkContent = null;
@@ -2196,10 +2189,16 @@
 
                 if (!resp.ok) {
                     if (wasApiToastHandled(resp)) {
-                        // 429 / 400 已由全局 Toast 说明原因：撤掉空的 AI 占位气泡并还原输入，
-                        // 用户改完可直接重发，界面不留下红色错误块。
-                        aiMsg.remove();
-                        input.value = text;
+                        // 429 / 400 已由全局 Toast 说明原因：首次发送撤掉空的 AI 占位气泡并还原输入，
+                        // 用户改完可直接重发；重新生成时保留原气泡位置并给出可读提示。
+                        if (options.keepOnHandled) {
+                            bubble.classList.add('bubble-error');
+                            bubble.textContent = '请求未完成，请稍后重试';
+                        } else {
+                            aiMsg.remove();
+                            input.value = text;
+                            input.dispatchEvent(new Event('input'));
+                        }
                         return;
                     }
                     let detail = `请求失败（${resp.status}）`;
@@ -2334,6 +2333,99 @@
                 if (input === document.activeElement) focusOnDesktop(input);
             }
         }
+
+        // 首次发送：先落用户气泡，再交给 runChatStream 渲染 AI 回复
+        async function sendMessage() {
+            if (chatBusy) return;
+            const input = $('promptInput');
+            const text = input.value.trim();
+            if (!text) return;
+            input.value = '';
+            input.style.height = 'auto';
+
+            scrollMessages(true);
+            addMessage('user', text);
+            const aiMsg = addMessage('ai', '', { actions: false });
+            await runChatStream(text, aiMsg);
+        }
+
+        function previousUserText(aiMsg) {
+            let node = aiMsg && aiMsg.previousElementSibling;
+            while (node) {
+                if (node.classList && node.classList.contains('msg') && node.classList.contains('user')) {
+                    const bubble = node.querySelector('.bubble');
+                    return bubble ? bubble.innerText.trim() : '';
+                }
+                node = node.previousElementSibling;
+            }
+            return '';
+        }
+
+        function resetAiMessage(aiMsg) {
+            if (!aiMsg) return;
+            aiMsg.querySelectorAll('.think-box, .tool-action, .system-notice, .web-results, .msg-actions, .bubble-error-note').forEach(node => node.remove());
+            const bubble = aiMsg.querySelector('.bubble');
+            if (bubble) {
+                bubble.className = 'bubble';
+                bubble.innerHTML = '';
+            }
+        }
+
+        async function regenerateMessage(aiMsg) {
+            if (!aiMsg || !aiMsg.classList.contains('ai')) return false;
+            if (chatBusy) {
+                showToast('正在生成回答，请稍候', 'info');
+                return false;
+            }
+            const text = previousUserText(aiMsg);
+            if (!text) {
+                showToast('没有找到对应的提问，无法重新生成', 'warning');
+                return false;
+            }
+            resetAiMessage(aiMsg);
+            scrollMessages();
+            await runChatStream(text, aiMsg, { keepOnHandled: true });
+            return true;
+        }
+
+        // 反馈先打真实接口；仓库暂未提供 /v1/user/feedback 时落本地 Mock，交互不报错。
+        async function sendMessageFeedback(aiMsg, kind) {
+            const bubble = aiMsg && aiMsg.querySelector('.bubble');
+            const content = bubble ? bubble.innerText.trim() : '';
+            const payload = {
+                kind: kind === 'dislike' ? 'dislike' : 'like',
+                question: previousUserText(aiMsg).slice(0, 1000),
+                answer: content.slice(0, 2000),
+                page: location.pathname,
+                created_at: new Date().toISOString(),
+            };
+            let delivered = false;
+            try {
+                const resp = await api('/v1/user/feedback', {
+                    method: 'POST',
+                    body: JSON.stringify(payload),
+                });
+                delivered = resp.ok;
+            } catch (e) { /* 网络不可用时走本地 Mock */ }
+
+            if (!delivered) {
+                try {
+                    const key = 'nexus.feedback.mock';
+                    const list = JSON.parse(localStorage.getItem(key) || '[]');
+                    list.push(payload);
+                    localStorage.setItem(key, JSON.stringify(list.slice(-200)));
+                } catch (e) { /* 隐私模式下 localStorage 不可写，忽略 */ }
+            }
+            const word = payload.kind === 'like' ? '感谢你的认可' : '已记录，我们会继续改进';
+            showToast(delivered ? word : word + '（已本地记录）', 'success');
+            return true;
+        }
+
+        window.NexusChat = {
+            regenerate: regenerateMessage,
+            feedback: sendMessageFeedback,
+            previousUserText
+        };
 
         $('sendBtn').onclick = sendMessage;
         installImeEnterGuard($('promptInput'), sendMessage);
