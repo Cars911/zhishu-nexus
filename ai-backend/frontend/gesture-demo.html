@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>手势控制 · 智枢</title>
+<meta name="robots" content="noindex" />
+<style>
+  :root {
+    --bg: #070a12;
+    --panel: rgba(16, 22, 36, 0.78);
+    --line: rgba(120, 170, 255, 0.18);
+    --text: #e8f0ff;
+    --muted: #8fa3c4;
+    --neon: #6ee7ff;
+    --neon2: #a78bfa;
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --err: #f87171;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(1100px 700px at 12% -10%, rgba(110, 231, 255, 0.16), transparent 60%),
+      radial-gradient(900px 600px at 92% 8%, rgba(167, 139, 250, 0.18), transparent 62%),
+      var(--bg);
+    padding: 20px 20px 40px;
+  }
+  a { color: var(--neon); }
+  .top {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .top .back {
+    display: inline-flex; align-items: center; gap: 6px;    padding: 8px 12px; border-radius: 10px;
+    border: 1px solid var(--line); background: rgba(255, 255, 255, 0.03);
+    color: var(--text); text-decoration: none; font-size: 13px;
+  }
+  .inline-icon { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+  h1 { font-size: 18px; margin: 0; letter-spacing: 0.6px; }
+  .badge {
+    font-size: 12px; padding: 4px 10px; border-radius: 999px;
+    border: 1px solid var(--line); color: var(--muted);
+  }
+  .layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr); gap: 18px; }
+  @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+
+  .card {
+    border: 1px solid var(--line); border-radius: 18px;
+    background: var(--panel); backdrop-filter: blur(14px);
+    padding: 16px;
+  }
+  .stage { position: relative; border-radius: 14px; overflow: hidden; background: #05070d; }
+  .stage video { display: none; }
+  .stage canvas { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; }
+  .stage .hint {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    text-align: center; color: var(--muted); font-size: 13px; line-height: 1.9;
+    padding: 24px; pointer-events: none;
+  }
+  .stage.live .hint { display: none; }
+  .stage .scanline {
+    position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    background: linear-gradient(180deg, transparent 0%, rgba(110, 231, 255, 0.14) 48%, transparent 100%);
+  }
+  .stage.live .scanline { opacity: 1; animation: scan 3.6s linear infinite; }
+  @keyframes scan { from { transform: translateY(-40%); } to { transform: translateY(40%); } }
+
+  .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  button {
+    font: inherit; cursor: pointer; border-radius: 12px; padding: 10px 16px;
+    border: 1px solid var(--line); background: rgba(255, 255, 255, 0.04); color: var(--text);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+  }
+  button:hover { transform: translateY(-1px); }
+  button.primary {
+    border: none; color: #04121c; font-weight: 700;
+    background: linear-gradient(120deg, var(--neon), var(--neon2));
+    box-shadow: 0 10px 26px rgba(110, 231, 255, 0.25);
+  }
+  button.danger {
+    border-color: rgba(248, 113, 113, 0.45); color: #ffd9d9;
+    background: rgba(248, 113, 113, 0.12);
+  }
+  button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+  .status { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #475569; }
+  .dot.live { background: var(--ok); box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.16); animation: pulse 1.6s ease-in-out infinite; }
+  .dot.err { background: var(--err); }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 8px rgba(52, 211, 153, 0.05); } }
+  .privacy { font-size: 12px; color: var(--muted); line-height: 1.8; margin: 10px 0 0; }
+  .privacy b { color: var(--text); }
+
+  .log { list-style: none; margin: 12px 0 0; padding: 0; max-height: 220px; overflow: auto; font-size: 12.5px; }
+  .log li {
+    display: flex; gap: 8px; padding: 7px 0; border-bottom: 1px dashed rgba(120, 170, 255, 0.12);
+    color: var(--muted);
+  }
+  .log li time { color: #6b7f9e; font-variant-numeric: tabular-nums; }
+  .log li b { color: var(--text); font-weight: 600; }
+
+  /* 翻页演示区 */
+  .pager { margin-top: 18px; }
+  .slides {
+    position: relative; height: 168px; border-radius: 14px; overflow: hidden;
+    border: 1px solid var(--line); background: rgba(6, 10, 20, 0.7);
+  }
+  .slide {
+    position: absolute; inset: 0; display: grid; place-items: center; gap: 6px;
+    opacity: 0; transform: translateX(24px); transition: opacity 0.28s ease, transform 0.28s ease;
+    text-align: center; padding: 20px;
+  }
+  .slide.active { opacity: 1; transform: none; }
+  .slide h3 { margin: 0; font-size: 20px; }
+  .slide p { margin: 0; color: var(--muted); font-size: 13px; }
+  .pager-bar { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; gap: 10px; }
+  .pager-bar .idx { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  kbd {
+    font-family: inherit; font-size: 12px; padding: 2px 6px; border-radius: 6px;
+    border: 1px solid var(--line); background: rgba(255, 255, 255, 0.05);
+  }
+  .legend { font-size: 12px; color: var(--muted); line-height: 1.9; margin-top: 10px; }
+  .legend code { color: var(--neon); }
+</style>
+</head>
+<body>
+  <div class="top">
+    <a class="back" href="/settings"><svg class="inline-icon" data-lucide="arrow-left" aria-hidden="true"></svg> 设置中心</a>
+    <h1>手势控制 · 实验性</h1>
+    <span class="badge">纯前端 · 视频不上传</span>
+    <span class="badge" id="modelBadge">模型未加载</span>
+  </div>
+
+  <div class="layout">
+    <section class="card">
+      <div class="stage" id="stage">
+        <video id="cam" playsinline muted></video>
+        <canvas id="overlay" width="640" height="480"></canvas>
+        <div class="scanline"></div>
+        <div class="hint" id="stageHint">
+          点下面的按钮才会开启摄像头<br />
+          画面只在本机处理，不会上传服务器
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="primary" id="startBtn">开启手势控制</button>
+        <button class="danger" id="stopBtn" disabled>关闭并释放摄像头</button>
+        <span class="status"><span class="dot" id="dot"></span><span id="stateText">未开启</span></span>
+      </div>
+
+      <p class="privacy">
+        <b>隐私</b>：视频帧由 MediaPipe 在浏览器内推理（模型从 CDN 下载，之后只在本机跑）。
+        <b>关闭或离开本页会立即 stop 掉摄像头轨道</b>，不会在后台继续采集。
+      </p>
+
+      <div class="legend">
+        判定规则：手掌基部在 <code>500ms</code> 内向一侧移动超过画面宽度的 <code>1/3</code>
+        → 触发一次滑动；触发后 <code>2 秒</code> 冷却。向左滑 = 下一页，向右滑 = 上一页。
+      </div>
+    </section>
+
+    <aside class="card">
+      <div class="status" style="justify-content: space-between">
+        <span>识别日志</span>
+        <button id="clearLog" style="min-height: 36px; padding: 6px 14px; font-size: 12px">清空</button>
+      </div>
+      <ul class="log" id="log"></ul>
+      <div class="pager">
+        <div class="slides" id="slides"></div>
+        <div class="pager-bar">
+          <button id="prevBtn"><svg class="inline-icon" data-lucide="chevron-left" aria-hidden="true"></svg> 上一页</button>
+          <span class="idx" id="idx">1 / 5</span>
+          <button id="nextBtn">下一页 <svg class="inline-icon" data-lucide="chevron-right" aria-hidden="true"></svg></button>
+        </div>
+        <div class="privacy">
+          演示用的是「翻页」动作；接进相册、PPT 这类页面时，把 <code>onSwipe</code>
+          换成自己的翻页函数即可。在支持前进/后退的页面里也可以调
+          <code>history.back()</code> / <code>history.forward()</code>。
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script src="/lucide-icons.js?v=1"></script>
+  <script src="/gesture.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      var video = document.getElementById('cam');
+      var canvas = document.getElementById('overlay');
+      var stage = document.getElementById('stage');
+      var startBtn = document.getElementById('startBtn');
+      var stopBtn = document.getElementById('stopBtn');
+      var dot = document.getElementById('dot');
+      var stateText = document.getElementById('stateText');
+      var logList = document.getElementById('log');
+      var modelBadge = document.getElementById('modelBadge');
+      var slidesBox = document.getElementById('slides');
+      var idxEl = document.getElementById('idx');
+
+      var SLIDES = [
+        { t: '手势控制', d: '对着摄像头，手掌向左快速一挥 → 下一页' },
+        { t: '站远一点', d: '让手肘以下完整进画面，识别更稳' },
+        { t: '光线', d: '背光会丢关键点，面光或侧光更好' },
+        { t: '冷却', d: '每次触发后 2 秒内不会再触发，避免误翻' },
+        { t: '随时关掉', d: '点「关闭并释放摄像头」，硬件立刻停' },
+      ];
+      var current = 0;
+
+      SLIDES.forEach(function (s, i) {
+        var el = document.createElement('div');
+        el.className = 'slide' + (i === 0 ? ' active' : '');
+        el.innerHTML = '<div><h3></h3><p></p></div>';
+        el.querySelector('h3').textContent = s.t;
+        el.querySelector('p').textContent = s.d;
+        slidesBox.appendChild(el);
+      });
+
+      function renderPager() {
+        var nodes = slidesBox.children;
+        for (var i = 0; i < nodes.length; i += 1) nodes[i].classList.toggle('active', i === current);
+        idxEl.textContent = (current + 1) + ' / ' + SLIDES.length;
+      }
+
+      function log(what, detail) {
+        var li = document.createElement('li');
+        var time = document.createElement('time');
+        var d = new Date();
+        time.textContent = [d.getHours(), d.getMinutes(), d.getSeconds()]
+          .map(function (n) { return String(n).padStart(2, '0'); })
+          .join(':');
+        var span = document.createElement('span');
+        var b = document.createElement('b');
+        b.textContent = what;
+        span.appendChild(b);
+        if (detail) span.appendChild(document.createTextNode(' ' + detail));
+        li.appendChild(time);
+        li.appendChild(span);
+        logList.insertBefore(li, logList.firstChild);
+        while (logList.children.length > 60) logList.removeChild(logList.lastChild);
+      }
+
+      function setState(state, message) {
+        stateText.textContent = message || {
+          idle: '未开启', starting: '正在申请摄像头…', active: '摄像头使用中', error: '出错了',
+        }[state] || state;
+        dot.className = 'dot' + (state === 'active' ? ' live' : state === 'error' ? ' err' : '');
+        stage.classList.toggle('live', state === 'active');
+        startBtn.disabled = state === 'active' || state === 'starting';
+        stopBtn.disabled = state !== 'active';
+      }
+
+      function go(delta) {
+        if (delta > 0) {
+          if (current >= SLIDES.length - 1) {
+            log('已到最后一页', '（真实页面里这里可以 history.forward()）');
+            return;
+          }
+          current += 1;
+        } else {
+          if (current <= 0) {
+            log('已经是第一页', '（真实页面里这里可以 history.back()）');
+            return;
+          }
+          current -= 1;
+        }
+        renderPager();
+        log(delta > 0 ? '下一页' : '上一页', '→ ' + (current + 1) + ' / ' + SLIDES.length);
+      }
+
+      var controller = new NexusGesture.GestureController({
+        video: video,
+        canvas: canvas,
+        onState: function (state, detail) {
+          setState(state);
+          if (state === 'active') { modelBadge.textContent = '模型已加载'; log('摄像头已开启'); }
+          if (state === 'error') log('错误', (detail && detail.message) || '');
+        },
+        onError: function (message) { log('摄像头/模型失败', message); },
+        onSwipe: function (hit) {
+          modelBadge.textContent = '模型已加载';
+          log(hit.direction === 'left' ? '识别到「向左划」' : '识别到「向右划」',
+            hit.duration + 'ms · ' + Math.round(hit.ratio * 100) + '% 画面宽');
+          go(hit.direction === 'left' ? 1 : -1);
+        },
+      });
+
+      startBtn.addEventListener('click', function () {
+        log('请求摄像头权限');
+        controller.start();
+      });
+      stopBtn.addEventListener('click', function () {
+        controller.stop();
+        log('已关闭摄像头并释放硬件');
+      });
+      document.getElementById('clearLog').addEventListener('click', function () {
+        logList.innerHTML = '';
+      });
+      document.getElementById('prevBtn').addEventListener('click', function () { go(-1); });
+      document.getElementById('nextBtn').addEventListener('click', function () { go(1); });
+
+      // 页面切到后台时暂停推理（不释放：用户没点关闭）；回来继续
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) controller.pause(); else controller.resume();
+      });
+      // 离开页面立刻释放摄像头
+      window.addEventListener('pagehide', function () { controller.stop(); });
+
+      renderPager();
+      window.__gesture = controller; // 便于用模拟坐标做端到端自测（不对外暴露任何数据）
+    })();
+  </script>
+</body>
+</html>

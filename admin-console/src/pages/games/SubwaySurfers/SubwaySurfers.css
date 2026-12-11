@@ -1,0 +1,128 @@
+.subway-root {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 820px;
+  height: min(76vh, 660px);
+  margin: 0 auto;
+}
+
+.subway-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 12px;
+}
+
+.subway-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.subway-btn:hover {
+  background: var(--surface-2);
+  color: var(--ink-1, #0f172a);
+}
+
+.subway-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #a78bfa;
+}
+
+.subway-scores {
+  margin-left: auto;
+  display: inline-flex;
+  gap: 16px;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.subway-scores b {
+  color: var(--ink-1, #0f172a);
+  font-size: 15px;
+}
+
+.subway-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #0b1026;
+}
+
+.subway-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.subway-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(8, 10, 28, 0.55);
+  backdrop-filter: blur(2px);
+}
+
+.subway-panel {
+  text-align: center;
+  padding: 26px 30px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+  max-width: 320px;
+}
+
+.subway-panel h2 {
+  margin: 0 0 12px;
+  font-size: 22px;
+  color: #a78bfa;
+}
+
+.subway-panel p {
+  margin: 6px 0;
+  font-size: 13px;
+  color: var(--ink-3);
+  line-height: 1.6;
+}
+
+.subway-panel b {
+  color: var(--ink-1, #0f172a);
+  font-size: 16px;
+}
+
+.subway-play {
+  margin-top: 16px;
+  padding: 10px 26px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #a78bfa, #22d3ee);
+  color: #0b1026;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.subway-play:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+}

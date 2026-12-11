@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="智枢账号安全与快捷登录说明：登录令牌、PIN、指纹/面容 WebAuthn、微信 OAuth 与本地存储如何工作。">
+    <meta name="robots" content="index,follow">
+    <meta name="color-scheme" content="light dark">
+    <title>账号安全与快捷登录说明 · 智枢 Nexus AI</title>
+    <link rel="icon" href="/favicon.ico?v=2" sizes="any">
+    <link rel="stylesheet" href="/policy.css?v=2">
+</head>
+<body>
+<div class="wrap">
+    <header class="topbar">
+        <a class="brand" href="/" aria-label="返回智枢工作台">
+            <span class="brand-mark" aria-hidden="true">N</span>
+            <span>智枢 Nexus AI</span>
+        </a>
+        <nav class="topnav" aria-label="协议导航">
+            <a href="/terms.html">用户协议</a>
+            <a href="/privacy-policy.html">隐私政策</a>
+            <a href="/children-policy.html">儿童隐私政策</a>
+            <a href="/community-guidelines.html">社区公约</a>
+            <a href="/account-security.html" aria-current="page">账号安全</a>
+            <a href="/">返回工作台</a>
+        </nav>
+    </header>
+
+    <main class="paper">
+        <p class="eyebrow">Account Security</p>
+        <h1>账号安全与快捷登录说明</h1>
+        <p class="lead">这一页把智枢的登录方式、浏览器里保存了什么、PIN 和指纹/面容到底怎么工作，尽量用不绕弯的话说明白。</p>
+
+        <div class="meta">
+            <span>生效日期：2026 年 12 月 5 日</span>
+            <span>版本：v1.0</span>
+            <span>适用产品：智枢 Nexus AI 网站及统一登录入口</span>
+        </div>
+
+        <nav class="toc" aria-label="目录">
+            <strong>快速目录</strong>
+            <a href="#login">1. 登录方式</a>
+            <a href="#storage">2. 浏览器里保存了什么</a>
+            <a href="#pin">3. PIN 快速解锁</a>
+            <a href="#webauthn">4. 指纹 / 面容解锁</a>
+            <a href="#wechat">5. 微信登录</a>
+            <a href="#shared">6. 共用设备与退出登录</a>
+            <a href="#manage">7. 管理、注销与异常处理</a>
+            <a href="#contact">8. 联系与更新</a>
+        </nav>
+
+        <section id="login">
+            <h2>1. 登录方式</h2>
+            <ul>
+                <li><strong>账号密码：</strong>通过智枢统一登录服务完成注册和登录，是其他快捷方式失效时的最终入口。</li>
+                <li><strong>微信 OAuth：</strong>在微信客户端内授权后，用微信返回的 OpenID 与你的账号建立关联。</li>
+                <li><strong>PIN 快速解锁：</strong>在已经登录过的这台设备上，用 6 位 PIN 重新获得登录令牌。</li>
+                <li><strong>指纹 / 面容解锁：</strong>通过设备平台的 WebAuthn 认证器完成验证，再把签名交给服务器校验。</li>
+            </ul>
+            <div class="note">快捷解锁只减少“重新输入密码”的步骤，不替代主密码。换设备、清除浏览器数据或凭据被删除后，仍需要用主密码登录。</div>
+            <div class="note">登录和注册会完成一次滑动验证；进入论坛后，发帖、评论、树洞和树洞回复不再逐次要求人机验证，避免同一次会话被反复打断。</div>
+        </section>
+
+        <section id="storage">
+            <h2>2. 浏览器里保存了什么</h2>
+            <p>智枢使用浏览器本地存储维持登录和记住偏好，不使用广告跟踪 Cookie，也不把本地存储卖给第三方。主要键值如下：</p>
+            <ul>
+                <li><strong><code>ai_gateway_token</code>：</strong>登录令牌，用于请求时证明你的会话身份。它只保存在你的浏览器里，退出登录时会被清除。</li>
+                <li><strong><code>ai_gateway_user</code>：</strong>上次登录的用户名，仅作为登录页显示 PIN / 指纹入口的“账号提示”。它不是凭证，退出登录后可能保留，以便下次快捷解锁。</li>
+                <li><strong><code>nexus.device_id</code>：</strong>随机生成的设备标识，用于把 PIN 绑定到这台设备；换设备或清除数据后会重新生成。</li>
+                <li><strong><code>theme</code>、<code>nexus.nickname</code> 等：</strong>界面主题、昵称显示等偏好，用于保持页面体验。</li>
+            </ul>
+            <p>你可以在浏览器设置中清除本站的本地存储。清除后通常需要重新输入密码，已设置的 PIN 和本机指纹入口也会失效；服务端保存的 PIN 记录或公钥记录不会因为清除浏览器而自动删除。</p>
+        </section>
+
+        <section id="pin">
+            <h2>3. PIN 快速解锁</h2>
+            <ul>
+                <li>PIN 是 6 位数字，只用于“已经完整登录过的这台设备”的快速解锁，不是账号主密码。</li>
+                <li>服务端以加盐哈希形式保存 PIN，不保存明文，也不能从哈希反推出你的 PIN。</li>
+                <li>连续输错 5 次会锁定 15 分钟；锁定期内即使输入正确 PIN 也会被拒绝。</li>
+                <li>PIN 绑定当前浏览器的 <code>nexus.device_id</code>。换一台设备、换浏览器配置或清除本地数据后，PIN 入口不会出现。</li>
+                <li>你可以在设置页关闭 PIN，关闭时需要再次验证主密码。</li>
+            </ul>
+        </section>
+
+        <section id="webauthn">
+            <h2>4. 指纹 / 面容解锁</h2>
+            <ul>
+                <li>指纹、面容等生物特征由你的手机或电脑在本地完成比对，<strong>原始生物特征不会上传到智枢服务器</strong>。</li>
+                <li>注册时，设备会生成一对密钥；智枢只保存公钥、凭据 ID、签名计数器等验证所需信息，登录时用签名确认是你本人。</li>
+                <li>浏览器或设备没有可用的平台认证器（例如没有录入指纹、系统不支持 WebAuthn）时，登录页会隐藏指纹 / 面容入口，避免出现“点了只会报错”的按钮。</li>
+                <li>验证失败、取消或系统不支持的，可以退回 PIN 或主密码登录。</li>
+                <li>设置页可以查看和删除已经注册的指纹 / 面容凭据；删除后需要重新注册才能使用。</li>
+            </ul>
+            <div class="note">WebAuthn 的安全性依赖设备系统、浏览器和 HTTPS。不要在不可信设备上注册指纹凭据；共用电脑上使用完请退出登录。</div>
+        </section>
+
+        <section id="wechat">
+            <h2>5. 微信登录</h2>
+            <ul>
+                <li>微信网页授权需要在微信客户端内完成。用手机自带浏览器、桌面浏览器或其他外部浏览器打开时，微信可能提示“请在微信客户端打开链接”，这是微信服务端的限制，不是智枢的登录按钮没有触发。</li>
+                <li>如果页面提供“复制本页链接，到微信里打开”，可以先复制链接，再粘贴到微信聊天或文件传输助手中打开。</li>
+                <li>授权成功后，微信会向智枢返回 OpenID 和你在授权页允许提供的基础资料；我们不会因此获得你的微信密码、通讯录或聊天记录。</li>
+                <li>如果你在微信里取消授权，或解绑了应用，相关登录会失效，请改用账号密码登录。</li>
+            </ul>
+        </section>
+
+        <section id="shared">
+            <h2>6. 共用设备与退出登录</h2>
+            <ul>
+                <li>退出登录会清除 <code>ai_gateway_token</code>，但可能保留 <code>ai_gateway_user</code>，这样下次打开登录页仍能看到“用 PIN / 指纹解锁”的入口；它只是账号提示，不能用来登录。</li>
+                <li>在网吧、学校机房、他人电脑等共用设备上，退出登录后建议同时清除本站浏览器数据，或使用浏览器的无痕 / 访客模式。</li>
+                <li>不要把 PIN、主密码、微信账号或已注册指纹的设备借给他人使用。</li>
+                <li>发现异常登录、令牌泄露或设备丢失时，请先在设置页删除指纹凭据、关闭 PIN，再通过支持页面联系我们。</li>
+            </ul>
+        </section>
+
+        <section id="manage">
+            <h2>7. 管理、注销与异常处理</h2>
+            <ul>
+                <li><strong>关闭 PIN：</strong>设置页“账号与安全”中可以关闭，需验证主密码。</li>
+                <li><strong>删除指纹 / 面容：</strong>设置页的设备凭据列表可以逐条删除。</li>
+                <li><strong>清除本地状态：</strong>清除浏览器数据会删除登录令牌、账号提示、设备标识和主题偏好。</li>
+                <li><strong>注销账号：</strong>按<a href="/privacy-policy.html">《智枢用户隐私协议》</a>和<a href="/terms.html">《智枢用户协议》</a>处理账号信息与对话记录。</li>
+                <li><strong>安全事件：</strong>如果怀疑账号被盗用，请立即修改主密码、删除不认识的指纹凭据，并通过<a href="/support">支持与反馈页面</a>联系我们。</li>
+            </ul>
+        </section>
+
+        <section id="contact">
+            <h2>8. 联系与更新</h2>
+            <p>本说明用于解释账号安全机制，不构成对绝对安全的承诺。互联网没有绝对安全，我们会尽合理努力保护你的账号，也请你妥善保管设备和密码。</p>
+            <p>对本说明有疑问，或需要协助处理账号安全事件，请通过<a href="/support">支持与反馈页面</a>联系我们。我们可能随功能变化更新本说明；重大变化会在网站显著位置提示。</p>
+        </section>
+
+        <div class="contact">
+            <strong>智枢 Nexus AI · 宸华科技</strong><br>
+            账号安全与快捷登录说明 v1.0 · 生效日期 2026 年 12 月 5 日
+        </div>
+    </main>
+
+    <footer>
+        © 2026 宸华科技 | <a href="/terms.html">用户协议</a> | <a href="/privacy-policy.html">隐私政策</a> | <a href="/children-policy.html">儿童隐私政策</a> | <a href="/community-guidelines.html">社区公约</a> | <a href="/account-security.html">账号安全</a>
+    </footer>
+</div>
+</body>
+</html>

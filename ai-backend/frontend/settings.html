@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>设置中心 · 智枢</title>
+    <meta name="robots" content="noindex">
+    <meta name="color-scheme" content="light dark">
+    <link rel="icon" href="/favicon.ico?v=2" sizes="any">
+    <link rel="icon" href="/favicon-32x32.png" sizes="32x32" type="image/png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="stylesheet" href="/settings.css?v=8">
+    <script src="/theme.js?v=3"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M4.8 20c.7-3.6 3.6-5.5 7.2-5.5s6.5 1.9 7.2 5.5"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.2-2.8 7.7-7 9.5-4.2-1.8-7-5.3-7-9.5V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></symbol>
+    <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6"/><path d="M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M14 5h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-4"/><path d="M10 8l-4 4 4 4M6 12h9"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="10" height="10" rx="1.5"/><path d="M15 9V5H5v10h4"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5M8 8l4-3 4 3"/><path d="M5 20h14"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 13h10l1-13"/><path d="M10.5 11v5M13.5 11v5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 20h14"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5.5-5.5 3.5 3.5L16 13l4.5 5"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="10" rx="1.5"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="12" r="3.2"/><path d="M11.2 12H21M17.5 12v3M20 12v2.2"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.2S4.5 16.3 4.5 10.7A4.2 4.2 0 0 1 12 7.4a4.2 4.2 0 0 1 7.5 3.3c0 5.6-7.5 9.5-7.5 9.5z"/></symbol>
+</svg>
+
+<header class="topbar">
+    <a class="btn btn-ghost" href="/" id="backLink">
+        <svg class="icon icon-sm" aria-hidden="true"><use href="#i-back"></use></svg>工作台
+    </a>
+    <div class="brand">
+        <span class="mark"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-settings"></use></svg></span>
+        <span>设置中心</span>
+        <small>SETTINGS</small>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn btn-ghost btn-icon" type="button" data-theme-toggle aria-label="切换主题" aria-pressed="false">
+        <svg class="icon" aria-hidden="true"><use href="#i-sun"></use></svg>
+    </button>
+    <button class="btn btn-ghost" type="button" id="logoutBtn">
+        <svg class="icon icon-sm" aria-hidden="true"><use href="#i-logout"></use></svg>退出
+    </button>
+</header>
+
+<div class="layout">
+    <nav class="rail" aria-label="设置分区">
+        <div class="rail-title">SETTINGS</div>
+        <a href="#profile" data-section="profile" class="active">
+            <svg class="icon icon-sm" aria-hidden="true"><use href="#i-user"></use></svg>个人资料
+        </a>
+        <a href="#security" data-section="security">
+            <svg class="icon icon-sm" aria-hidden="true"><use href="#i-shield"></use></svg>账号与安全
+        </a>
+        <a href="#ai" data-section="ai">
+            <svg class="icon icon-sm" aria-hidden="true"><use href="#i-spark"></use></svg>AI 偏好
+        </a>
+        <a href="#byok" data-section="byok">
+            <svg class="icon icon-sm" aria-hidden="true"><use href="#i-key"></use></svg>自带 API Key
+        </a>
+        <a href="#data" data-section="data">
+            <svg class="icon icon-sm" aria-hidden="true"><use href="#i-database"></use></svg>交互与数据
+        </a>
+    </nav>
+
+    <main>
+        <section class="panel" id="profile">
+            <h2><svg class="icon icon-sm" aria-hidden="true"><use href="#i-user"></use></svg>个人资料</h2>
+            <p class="hint">头像和昵称只影响你自己的界面与树洞署名，登录账号（用户名）不可更改。</p>
+
+            <div class="avatar-edit">
+                <div class="avatar-preview" id="avatarPreview" aria-live="polite">U</div>
+                <div class="avatar-actions">
+                    <input type="file" id="avatarInput" accept="image/png,image/jpeg,image/webp" class="sr-only">
+                    <label class="btn" for="avatarInput">
+                        <svg class="icon icon-sm" aria-hidden="true"><use href="#i-image"></use></svg>
+                        <span id="avatarPickLabel">选择图片</span>
+                    </label>
+                    <button class="btn btn-primary" type="button" id="avatarSave">
+                        <svg class="icon icon-sm" aria-hidden="true"><use href="#i-upload"></use></svg>保存头像
+                    </button>
+                    <span class="file-note">PNG / JPEG / WebP，2MB 以内；服务端会裁成 256×256 再存。</span>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="row-main">
+                    <div class="row-title">展示昵称</div>
+                    <div class="row-desc">2–24 个字符，不能包含尖括号与不可见字符；留空则显示用户名。</div>
+                </div>
+                <input type="text" id="nicknameInput" maxlength="24" placeholder="给自己起个名字" autocomplete="off">
+                <button class="btn" type="button" id="nicknameSave">保存</button>
+            </div>
+
+            <div class="row">
+                <div class="row-main">
+                    <div class="row-title">登录账号</div>
+                    <div class="row-desc">这是你在统一登录网关里的身份，不可修改。</div>
+                </div>
+                <span class="mono" id="usernameLabel">—</span>
+            </div>
+        </section>
+
+        <section class="panel" id="security">
+            <h2><svg class="icon icon-sm" aria-hidden="true"><use href="#i-shield"></use></svg>账号与安全</h2>
+            <p class="hint">NX_ UID 是系统内部身份标识，便于排查问题；分享截图前可以打码。</p>
+
+            <div class="row">
+                <div class="row-main">
+                    <div class="row-title">NX_ UID</div>
+                    <div class="row-desc">注册时生成，全局唯一，不会随昵称变化。</div>
+                </div>
+                <div class="uid-box">
+                    <span class="uid-value" id="uidValue">—</span>
+                    <button class="btn btn-ghost" type="button" id="uidCopy" aria-label="复制 UID">
+                        <svg class="icon icon-sm" aria-hidden="true"><use href="#i-copy"></use></svg>复制
+                    </button>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="row-main">
+                    <div class="row-title">快速解锁（PIN）</div>
+                    <div class="row-desc">
+                        6 位数字，只在<b>这台设备</b>上有效：登录过之后可以不用密码解锁。换设备 / 清缓存后需要重新用密码登录。
+                        连续错 5 次锁 15 分钟。
+                    </div>
+                </div>
+                <div class="row-side">
+                    <span class="badge" id="pinState">未设置</span>
+                </div>
+            </div>
+            <div class="row" id="pinBlock" style="border-top:0; align-items:flex-start">
+                <div style="display:grid; gap:10px; width:100%; max-width:360px">
+                    <input type="password" id="pinValue" inputmode="numeric" maxlength="6"
+                           placeholder="设置 6 位数字 PIN（不要用生日/123456）" autocomplete="off">
+                    <input type="password" id="pinPassword" placeholder="输入主密码确认" autocomplete="current-password">
+                    <div style="display:flex; gap:10px; flex-wrap:wrap">
+                        <button class="btn btn-primary" type="button" id="pinSave">
+                            <svg class="icon icon-sm" aria-hidden="true"><use href="#i-lock"></use></svg>设置 / 更新 PIN
+                        </button>
+                        <button class="btn" type="button" id="pinClear">关闭 PIN</button>
+                    </div>
+                    <p class="hint" id="pinMsg" role="status" aria-live="polite"></p>
+                </div>
+            </div>
+
+            <div class="row" id="bioRow" hidden>
+                <div class="row-main">
+                    <div class="row-title">生物识别（指纹 / 面容）</div>
+                    <div class="row-desc">
+                        用系统自带的 Windows Hello / Touch ID / 安卓指纹代替密码登录。
+                        指纹数据永远留在你的设备里，服务器只保存一把公钥。
+                        <b>凭据与域名绑定</b>：在哪个域名注册的，就只能在这个域名用。
+                    </div>
+                </div>
+                <div class="row-side">
+                    <span class="badge" id="bioState">未注册</span>
+                </div>
+            </div>
+            <div class="row" id="bioBlock" hidden style="border-top:0; align-items:flex-start">
+                <div style="display:grid; gap:10px; width:100%">
+                    <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center">
+                        <input type="text" id="bioLabel" maxlength="24" placeholder="给这台设备起个名字（可选）"
+                               style="max-width:260px" autocomplete="off">
+                        <button class="btn btn-primary" type="button" id="bioAdd">
+                            <svg class="icon icon-sm" aria-hidden="true"><use href="#i-shield"></use></svg>
+                            注册这台设备
+                        </button>
+                    </div>
+                    <ul class="bio-list" id="bioList"></ul>
+                    <p class="hint" id="bioMsg" role="status" aria-live="polite"></p>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="row-main">
+                    <div class="row-title">修改密码</div>
+                    <div class="row-desc">至少 10 位，需同时包含字母和数字。改完所有旧登录态立刻失效，需要重新登录。</div>
+                </div>
+            </div>
+            <div class="row" style="border-top:0; align-items:flex-start">
+                <div style="display:grid; gap:10px; width:100%; max-width:360px">
+                    <input type="password" id="oldPassword" placeholder="当前密码" autocomplete="current-password">
+                    <input type="password" id="newPassword" placeholder="新密码" autocomplete="new-password">
+                    <input type="password" id="confirmPassword" placeholder="再输一次新密码" autocomplete="new-password">
+                    <button class="btn btn-primary" type="button" id="passwordSave">
+                        <svg class="icon icon-sm" aria-hidden="true"><use href="#i-lock"></use></svg>修改密码
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel" id="ai">
+            <h2><svg class="icon icon-sm" aria-hidden="true"><use href="#i-spark"></use></svg>AI 偏好</h2>
+            <p class="hint">改完立刻生效，下一次发消息就会带上这些设置（存在本机 localStorage，不上传）。</p>
+
+            <div class="row">
+                <div class="row-main">
+                    <div class="row-title">默认模型</div>
+                    <div class="row-desc">「自动」会走多线路容灾：LongCat 优先，失败自动切 DeepSeek。</div>
+                </div>
+                <select id="modelSelect" aria-label="默认模型"></select>
+            </div>
+
+            <div class="row">
+                <div class="row-main">
+                    <div class="row-title">深度思考</div>
+                    <div class="row-desc">开启后请求 reasoning 内容，并在气泡上方展示可折叠的思考过程。</div>
+                </div>
+                <label class="switch"><input type="checkbox" id="deepThinkingToggle" aria-label="深度思考"><span></span></label>
+            </div>
+
+            <div class="row">
+                <div class="row-main">
+                    <div class="row-title">语音播报</div>
+                    <div class="row-desc">回答结束后用系统语音朗读（浏览器 TTS，需系统里装了中文语音）。</div>
+                </div>
+                <label class="switch"><input type="checkbox" id="ttsToggle" aria-label="语音播报"><span></span></label>
+            </div>
+        </section>
+
+        <section class="panel" id="byok">
+            <h2><svg class="icon icon-sm" aria-hidden="true"><use href="#i-key"></use></svg>自带 API Key（BYOK）</h2>
+            <p class="hint">
+                填入你自己的 OpenAI 兼容上游，聊天会直接消耗你的 Key，不占用平台免费额度；
+                高峰期也走你自己的通道。Key 用 AES-GCM 加密后只存在本机 localStorage，
+                聊天时通过请求头临时传给智枢后端，仅用于本次上游请求，不写入平台数据库。
+            </p>
+
+            <div class="byok-form">
+                <label class="byok-field" for="byokBase">
+                    <span class="byok-label">API Base URL</span>
+                    <input id="byokBase" type="text" inputmode="url" autocomplete="off" spellcheck="false"
+                           placeholder="https://api.deepseek.com/v1">
+                    <span class="byok-help">必须为 https:// 公网地址；填到 /v1 即可，后端会自动补 /chat/completions。留空则沿用平台默认上游。</span>
+                </label>
+
+                <label class="byok-field" for="byokKey">
+                    <span class="byok-label">API Key</span>
+                    <span class="byok-input-row">
+                        <input id="byokKey" type="password" autocomplete="new-password" spellcheck="false"
+                               placeholder="sk-...（只保存在这台设备）">
+                        <button class="btn byok-reveal" type="button" id="byokReveal" aria-label="显示或隐藏 API Key">显示</button>
+                    </span>
+                    <span class="byok-help">建议使用单独限额的 Key；不要填平台自己的 Key。公共电脑请勿保存。</span>
+                </label>
+
+                <label class="byok-field" for="byokModel">
+                    <span class="byok-label">模型名称（可选）</span>
+                    <input id="byokModel" type="text" autocomplete="off" spellcheck="false"
+                           placeholder="例如 deepseek-chat；留空沿用平台默认模型">
+                    <span class="byok-help">不同上游的模型名不同；如果服务商要求指定模型，请在这里填写。</span>
+                </label>
+
+                <div class="byok-actions">
+                    <button class="btn btn-primary" type="button" id="byokSave">
+                        <svg class="icon icon-sm" aria-hidden="true"><use href="#i-lock"></use></svg>加密保存到本机
+                    </button>
+                    <button class="btn" type="button" id="byokClear">
+                        <svg class="icon icon-sm" aria-hidden="true"><use href="#i-trash"></use></svg>清除本机 Key
+                    </button>
+                    <span class="byok-state" id="byokState" role="status" aria-live="polite">未配置</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel" id="data">
+            <h2><svg class="icon icon-sm" aria-hidden="true"><use href="#i-database"></use></svg>交互与数据</h2>
+            <p class="hint">偏好类操作只影响本机浏览器；「导出服务器数据」会读取当前账号在服务器上的记录，只读不删。</p>
+
+            <div class="row">
+                <div class="row-main">
+                    <div class="row-title">手势控制</div>
+                    <div class="row-desc">挥手翻页（实验性）：开关只记偏好，摄像头只在你打开演示页并同意后才会启动。</div>
+                </div>
+                <div class="row-side">
+                    <a class="link-btn" href="/gesture-demo.html" target="_blank" rel="noopener">打开手势演示</a>
+                    <label class="switch"><input type="checkbox" id="gestureToggle" aria-label="手势控制"><span></span></label>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="row-main">
+                    <div class="row-title">在线虚拟机 <span class="risk-pill">高风险 · 实验性</span></div>
+                    <div class="row-desc">开启「实验性虚拟机模块」后，浏览器可申请启动隔离的云端桌面。该模块会占用服务器算力与网络资源，可能影响其他用户，且存在数据隔离与会话残留风险。</div>
+                </div>
+                <div class="row-side">
+                    <span class="vm-state" id="vmState">未开启</span>
+                    <label class="switch"><input type="checkbox" id="vmToggle" aria-label="实验性虚拟机模块"><span></span></label>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="row-main">
+                    <div class="row-title">导出偏好</div>
+                    <div class="row-desc">把当前偏好导出成 JSON 文件，换设备时可以对照着重设。</div>
+                </div>
+                <button class="btn" type="button" id="exportPrefs">
+                    <svg class="icon icon-sm" aria-hidden="true"><use href="#i-download"></use></svg>导出 JSON
+                </button>
+            </div>
+
+            <div class="row">
+                <div class="row-main">
+                    <div class="row-title">导出服务器数据</div>
+                    <div class="row-desc">把你在服务器上的对话记录、长期记忆和人设状态打包成一个 JSON 文件；只导出当前账号，不会包含其他用户的数据。</div>
+                </div>
+                <button class="btn" type="button" id="exportData">
+                    <svg class="icon icon-sm" aria-hidden="true"><use href="#i-download"></use></svg>导出我的数据
+                </button>
+            </div>
+
+            <div class="row">
+                <div class="row-main">
+                    <div class="row-title">清理本地缓存</div>
+                    <div class="row-desc">清理本机浏览器里的引导标记和旧版聊天缓存；服务器数据不受影响。</div>
+                </div>
+                <button class="btn" type="button" id="clearChats">
+                    <svg class="icon icon-sm" aria-hidden="true"><use href="#i-trash"></use></svg>清理
+                </button>
+            </div>
+
+            <div class="row">
+                <div class="row-main">
+                    <div class="row-title">重置全部偏好</div>
+                    <div class="row-desc">把模型、深度思考、语音播报恢复成默认值。</div>
+                </div>
+                <button class="btn" type="button" id="resetPrefs">恢复默认</button>
+            </div>
+        </section>
+    </main>
+</div>
+
+<div class="vm-gate" id="vmGate" role="dialog" aria-modal="true" aria-labelledby="vmGateTitle" aria-describedby="vmGateDesc" hidden>
+    <div class="vm-gate-panel">
+        <button class="vm-gate-close" id="vmGateClose" type="button" aria-label="关闭警告">
+            <svg data-lucide="x" aria-hidden="true"></svg>
+        </button>
+        <div class="vm-gate-icon" aria-hidden="true"><svg data-lucide="server"></svg></div>
+        <p class="vm-gate-kicker">DANGER ZONE · 高危操作</p>
+        <h2 id="vmGateTitle">确认开启在线虚拟机？</h2>
+        <p class="vm-gate-desc" id="vmGateDesc">「实验性虚拟机模块」不是普通开关。开启后，云端会为你的会话分配隔离桌面，可能产生真实算力成本与安全风险。</p>
+        <ul class="vm-gate-risks">
+            <li><strong>资源占用：</strong>虚拟机持续消耗 CPU、内存与带宽，高峰期可能拖慢其他用户。</li>
+            <li><strong>数据边界：</strong>请勿在虚拟机内输入密码、支付信息或他人隐私数据。</li>
+            <li><strong>会话残留：</strong>异常退出时，临时桌面可能短暂保留；请主动结束会话。</li>
+        </ul>
+        <p class="vm-gate-note">该模块默认关闭，必须阅读警告、勾选同意并等待 5 秒倒计时结束后才能开启。</p>
+        <label class="vm-consent">
+            <input type="checkbox" id="vmConsent">
+            <span><strong>我同意</strong>：我已阅读上述风险，并自行承担开启实验性虚拟机模块可能带来的后果。</span>
+        </label>
+        <div class="vm-gate-actions">
+            <button class="btn vm-gate-cancel" id="vmGateCancel" type="button">暂不开启</button>
+            <button class="btn vm-gate-confirm" id="vmGateConfirm" type="button" disabled>确认开启（5s）</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/prefs.js?v=2"></script>
+<script src="/byok.js?v=1"></script>
+<script src="/lucide-icons.js?v=1"></script>
+<script src="/settings.js?v=8"></script>
+</body>
+</html>

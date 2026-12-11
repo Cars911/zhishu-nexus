@@ -1,0 +1,30 @@
+# 智枢 Nexus AI · 一键编排
+# 用法（仓库根目录）：
+#   cp ai-backend/.env.example ai-backend/.env   # 首次：按需填写密钥
+#   docker compose up -d --build
+# 停止 / 查看日志：
+#   docker compose down
+#   docker compose logs -f
+services:
+  zhishu-nexus:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: zhishu-nexus
+    restart: unless-stopped
+    ports:
+      # 宿主机 8000 -> 容器 8000
+      - "8000:8000"
+    volumes:
+      # 持久化 SQLite 用户库 / 记忆库 / 运行密钥，容器重建不丢数据
+      - ./ai-backend/data:/app/data
+    env_file:
+      # 首次克隆后可能不存在；Compose 较新版本允许可选文件，缺失时仅用环境变量。
+      # 需要 Compose v2.24+；本机实测 v5.7.0 可直接用。
+      # 旧版本可改成一行 `- ai-backend/.env`，但务必先 `cp ai-backend/.env.example ai-backend/.env`。
+      - path: ai-backend/.env
+        required: false
+    environment:
+      - GATEWAY_PORT=8000
+    expose:
+      - "8000"

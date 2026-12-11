@@ -1,0 +1,1393 @@
+/* ============================================================================
+   motion.css — 智枢零依赖动效层（纯 CSS，无外部资源）
+   ----------------------------------------------------------------------------
+   设计约定：
+   · 只增强，不重排既有布局；动画只使用 transform / opacity / CSS 变量；
+   · 颜色全部取自 index.html 的设计令牌（--brand / --ink / --surface ...）；
+   · 所有类名以 dsh- 前缀或明确的 .is-* 状态命名，关键帧统一 dsh-*；
+   · 由 motion.js 负责加类、驱动弹簧与清理，缺 JS 时页面保持原样。
+   ========================================================================== */
+
+/* ---------- 0. 动效令牌 ---------- */
+:root {
+    --dsh-ease-out: cubic-bezier(.22, 1, .36, 1);
+    --dsh-ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+    --dsh-fast: .12s;
+    --dsh-mid: .24s;
+    --dsh-slow: .44s;
+    --dsh-blur: 10px;
+    --dsh-hover-y: 0px;
+    --dsh-press: .96;
+    --dsh-ring: var(--brand-ring, rgba(59, 130, 246, .3));
+    --dsh-tint: var(--brand-soft, rgba(59, 130, 246, .1));
+}
+
+/* ---------- 1. 字体排列 / 光学对齐 ---------- */
+.dsh-tabular,
+#tetrisScore,
+#tetrisLines,
+#essayLengthValue,
+.mode-index,
+.game-score b,
+.essay-length strong,
+.essay-result-heading span,
+.draw-meta,
+.draw-timer,
+.calc-result,
+.calc-expr {
+    font-variant-numeric: tabular-nums lining-nums;
+    font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+.dsh-balanced,
+.modes-header h1,
+.login-title,
+.auth-headline,
+.modal-title,
+.persona-setup h2,
+.feature-panel h2,
+.python-editor-panel h2,
+.game-panel h2,
+.essay-result-heading h2 {
+    text-wrap: balance;
+    font-optical-sizing: auto;
+}
+
+.dsh-pretty,
+.modes-header p,
+.login-sub,
+.auth-note,
+.persona-setup .sub,
+.feature-panel p,
+.essay-output p,
+.bubble p {
+    text-wrap: pretty;
+}
+
+/* 变量字重：仅在浏览器支持可变字重时启用，避免系统字体回退抖动 */
+@supports (font-variation-settings: normal) {
+    .dsh-vf {
+        font-optical-sizing: auto;
+        font-variation-settings: "wght" 580;
+        transition: font-variation-settings var(--dsh-slow) var(--ease, ease),
+                    font-weight var(--dsh-slow) var(--ease, ease);
+    }
+    .dsh-vf.dsh-vf-in {
+        animation: dsh-weight-in .82s var(--dsh-ease-out) both;
+    }
+}
+
+@keyframes dsh-weight-in {
+    0%   { font-weight: 470; font-variation-settings: "wght" 470; }
+    62%  { font-weight: 610; font-variation-settings: "wght" 610; }
+    100% { font-weight: 600; font-variation-settings: "wght" 580; }
+}
+
+/* ---------- 2. 微交互：悬停抬升 / 按压 / 焦点环 / 图标轻推 ---------- */
+.btn-primary,
+.btn-ghost,
+.send-btn,
+.python-ai-send,
+.mode-card,
+.quick-link,
+.toggle-btn,
+.modal-btn {
+    transition-property: background-color, border-color, color, box-shadow, opacity, translate;
+    transition-duration: var(--dsh-mid);
+    transition-timing-function: var(--ease, ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .btn-primary,
+    .btn-ghost,
+    .send-btn,
+    .python-ai-send,
+    .quick-link,
+    .toggle-btn,
+    .mode-card {
+        translate: 0 var(--dsh-hover-y);
+        will-change: auto;
+    }
+    .btn-primary:hover,
+    .btn-ghost:hover,
+    .quick-link:hover,
+    .toggle-btn:hover,
+        --dsh-hover-y: -1px;
+    }
+    .mode-card:hover {
+        --dsh-hover-y: -2px;
+    }
+    .btn-primary:active,
+    .btn-ghost:active,
+    .send-btn:active,
+    .quick-link:active,
+    .toggle-btn:active,
+    .mode-card:active {
+        --dsh-hover-y: 0px;
+    }
+    .btn-primary:hover > .icon,
+    .btn-ghost:hover > .icon,
+    .python-ai-send:hover .icon {
+        transform: translateX(2px);
+    }
+    .btn-icon:hover > .icon {
+        transform: rotate(-6deg) scale(1.06);
+    }
+    .mode-card:hover .mode-icon {
+        transform: translateY(-1px) translateZ(12px);
+    }
+    .mode-card:hover .mode-index {
+        color: var(--brand);
+    }
+}
+
+.btn-primary > .icon,
+.btn-ghost > .icon,
+.btn-icon > .icon,
+.mode-icon,
+.mode-index {
+    transition: transform var(--dsh-mid) var(--dsh-ease-spring),
+                color var(--dsh-mid) var(--ease, ease),
+                border-color var(--dsh-mid) var(--ease, ease);
+}
+
+.btn-primary:focus-visible,
+.btn-ghost:focus-visible,
+.send-btn:focus-visible,
+.python-ai-send:focus-visible,
+.modal-btn:focus-visible,
+.quick-link:focus-visible,
+.toggle-btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--surface), 0 0 0 5px var(--dsh-ring);
+}
+
+/* 触屏点按的微缩脉冲（1 → .985 → 1，120ms） */
+.dsh-tap {
+    animation: dsh-tap-pulse .12s var(--ease, ease) both;
+}
+
+@keyframes dsh-tap-pulse {
+    0%, 100% { scale: 1; }
+    42%      { scale: .985; }
+}
+
+/* ---------- 3. 渐进模糊：滚动中的页眉 / 底栏 ---------- */
+.top-bar,
+.chat-header,
+.input-area {
+    position: relative;
+}
+
+.top-bar::after,
+.chat-header::after,
+.input-area::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 20px;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(to bottom,
+        color-mix(in srgb, var(--surface) 34%, transparent),
+        transparent);
+    -webkit-backdrop-filter: blur(var(--dsh-blur)) saturate(1.15);
+    backdrop-filter: blur(var(--dsh-blur)) saturate(1.15);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+    transition: opacity var(--dsh-mid) var(--ease, ease);
+}
+
+.top-bar::after,
+.chat-header::after {
+    bottom: -20px;
+}
+
+.input-area::before {
+    top: -20px;
+    background: linear-gradient(to top,
+        color-mix(in srgb, var(--surface) 34%, transparent),
+        transparent);
+    -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 100%);
+    mask-image: linear-gradient(to top, #000 0%, transparent 100%);
+}
+
+.top-bar.is-scrolled::after,
+.chat-header.is-scrolled::after,
+.input-area.is-scrolled::before {
+    opacity: 1;
+}
+
+.top-bar.is-scrolled,
+.chat-header.is-scrolled {
+    box-shadow: 0 10px 24px -20px color-mix(in srgb, var(--ink) 40%, transparent);
+}
+
+.top-bar.is-scrolled,
+.chat-header.is-scrolled,
+.input-area.is-scrolled {
+    border-color: color-mix(in srgb, var(--border) 70%, var(--brand) 30%);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .top-bar::after,
+    .chat-header::after,
+    .input-area::before {
+        display: none;
+    }
+}
+
+/* ---------- 4. 视图进入 / 退出 ---------- */
+.app {
+    position: relative;
+    isolation: isolate;
+}
+
+.view.dsh-view-enter {
+    animation: dsh-view-in var(--dsh-slow) var(--dsh-ease-out) backwards;
+    will-change: opacity, transform;
+}
+
+.dsh-view-leave {
+    display: flex !important;
+    position: absolute !important;
+    inset: 0;
+    z-index: 30;
+    pointer-events: none;
+    background: var(--bg);
+    animation: dsh-view-out .2s ease-in both;
+}
+
+@keyframes dsh-view-in {
+    from {
+        opacity: 0;
+        transform: translate3d(var(--dsh-enter-x, 0px), 10px, 0) scale(.995);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes dsh-view-out {
+    from {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: translate3d(var(--dsh-exit-x, 0px), 6px, 0) scale(.997);
+    }
+}
+
+/* ---------- 5. 滚动聚焦 ---------- */
+.dsh-focusable {
+    transition: scale var(--dsh-slow) var(--dsh-ease-out),
+                opacity var(--dsh-slow) var(--dsh-ease-out);
+}
+
+.dsh-focusable.in-focus {
+    scale: 1.008;
+}
+
+.dsh-focus-group:has(.dsh-focusable.in-focus) .dsh-focusable:not(.in-focus) {
+    scale: .993;
+    opacity: .88;
+}
+
+/* ---------- 6. 交错入场（网格 / 列表） ---------- */
+.dsh-reveal {
+    visibility: hidden;
+}
+
+.dsh-reveal.dsh-in {
+    visibility: visible;
+    animation: dsh-rise .52s var(--dsh-ease-out) backwards;
+    animation-delay: calc(var(--dsh-i, 0) * 42ms);
+}
+
+@keyframes dsh-rise {
+    from {
+        opacity: 0;
+        translate: 0 14px;
+        scale: .985;
+    }
+    to {
+        opacity: 1;
+        translate: 0 0;
+        scale: 1;
+    }
+}
+
+/* ---------- 7. 磁吸 / 3D 视差 / 按压回弹 ---------- */
+.mode-card,
+.dsh-tilt,
+.dsh-magnetic {
+    transform-style: preserve-3d;
+}
+
+.modes-grid,
+.feature-grid {
+    perspective: 1400px;
+}
+
+.mode-card .mode-icon,
+.mode-card .mode-index {
+    transform: translateZ(0.01px);
+}
+
+.mode-card .mode-icon {
+    transform: translateZ(12px);
+}
+
+.mode-card .mode-index {
+    transform: translateZ(6px);
+}
+
+.dsh-surface-active {
+    will-change: transform;
+    z-index: 3;
+}
+
+.dsh-moving {
+    will-change: transform;
+}
+
+/* ---------- 8. 点击水波 / 爆散粒子 ---------- */
+.dsh-ripple-host {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+/* 翻面卡片需要保留 3D，不能被水波的 overflow 压平 */
+.dsh-flip.dsh-ripple-host {
+    overflow: visible;
+}
+
+.dsh-ripple {
+    position: absolute;
+    left: 0;
+    top: 0;
+    border-radius: 50%;
+    pointer-events: none;
+    background: currentColor;
+    opacity: .2;
+    transform: translate(-50%, -50%) scale(0);
+    animation: dsh-ripple-out .56s ease-out forwards;
+}
+
+.mode-card .dsh-ripple {
+    opacity: .08;
+}
+
+.btn-primary .dsh-ripple,
+.send-btn .dsh-ripple,
+.python-ai-send .dsh-ripple {
+    opacity: .28;
+}
+
+@keyframes dsh-ripple-out {
+    to {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 0;
+    }
+}
+
+.dsh-particle {
+    position: fixed;
+    z-index: 9999;
+    width: 5px;
+    height: 5px;
+    margin: -2.5px 0 0 -2.5px;
+    border-radius: 50%;
+    pointer-events: none;
+    background: var(--brand);
+    animation: dsh-burst .64s cubic-bezier(.16, .8, .3, 1) forwards;
+}
+
+@keyframes dsh-burst {
+    0% {
+        transform: translate(0, 0) scale(1);
+        opacity: .95;
+    }
+    100% {
+        transform: translate(var(--dsh-dx, 0px), var(--dsh-dy, 0px)) scale(.2);
+        opacity: 0;
+    }
+}
+
+/* ---------- 9. 成功勾选 ---------- */
+.dsh-success-mark {
+    display: inline-flex;
+    width: 1.05em;
+    height: 1.05em;
+    margin-left: .45em;
+    vertical-align: -.16em;
+    color: var(--success);
+    transition: opacity .3s var(--ease, ease);
+}
+
+.dsh-success-mark svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.dsh-success-mark .dsh-check {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 24;
+    stroke-dashoffset: 24;
+    animation: dsh-check-draw .46s var(--dsh-ease-out) .05s forwards;
+}
+
+.dsh-success-mark.dsh-no-anim .dsh-check {
+    animation: none;
+    stroke-dashoffset: 0;
+}
+
+.dsh-success-mark.is-fading {
+    opacity: 0;
+}
+
+@keyframes dsh-check-draw {
+    to { stroke-dashoffset: 0; }
+}
+
+/* ---------- 10. 液态形变（按钮 / 头像后的缓慢有机体） ---------- */
+.dsh-liquid {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+}
+
+.dsh-liquid-blob {
+    position: absolute;
+    z-index: -1;
+    inset: -38%;
+    pointer-events: none;
+    opacity: .5;
+    background: radial-gradient(circle at 42% 38%,
+        rgba(255, 255, 255, .34),
+        transparent 62%);
+    border-radius: 42% 58% 63% 37% / 45% 42% 58% 55%;
+    filter: blur(6px);
+    animation: dsh-blob-morph 13s ease-in-out infinite;
+}
+
+.avatar .dsh-liquid-blob {
+    inset: -16%;
+    opacity: .55;
+    background: radial-gradient(circle at 38% 34%,
+        color-mix(in srgb, var(--brand) 48%, transparent),
+        transparent 64%);
+    filter: blur(3px);
+    animation-duration: 9s;
+}
+
+@keyframes dsh-blob-morph {
+    0%, 100% {
+        border-radius: 42% 58% 63% 37% / 45% 42% 58% 55%;
+        transform: rotate(0deg) scale(1);
+    }
+    34% {
+        border-radius: 61% 39% 44% 56% / 55% 61% 39% 45%;
+        transform: rotate(24deg) scale(1.06);
+    }
+    67% {
+        border-radius: 38% 62% 56% 44% / 39% 47% 53% 61%;
+        transform: rotate(-18deg) scale(.96);
+    }
+}
+
+/* ---------- 11. 骨架屏 / 网络慢请求 ---------- */
+.is-skeleton {
+    position: relative !important;
+    overflow: hidden;
+    color: transparent !important;
+    pointer-events: none;
+    min-height: 1.2em;
+}
+
+.is-skeleton > * {
+    visibility: hidden !important;
+}
+
+.is-skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(100deg,
+        var(--surface-2) 22%,
+        var(--surface) 38%,
+        var(--surface-2) 54%);
+    background-size: 220% 100%;
+    animation: dsh-shimmer 1.35s linear infinite;
+}
+
+@keyframes dsh-shimmer {
+    from { background-position: 120% 0; }
+    to   { background-position: -120% 0; }
+}
+
+#dsh-fetch-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    z-index: 10000;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--dsh-mid) var(--ease, ease);
+}
+
+#dsh-fetch-bar::before {
+    content: "";
+    display: block;
+    width: 42%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, var(--brand), transparent);
+    animation: dsh-fetch-slide 1.1s ease-in-out infinite;
+}
+
+body.dsh-fetching #dsh-fetch-bar {
+    opacity: 1;
+}
+
+@keyframes dsh-fetch-slide {
+    from { transform: translateX(-110%); }
+    to   { transform: translateX(260%); }
+}
+
+/* ---------- 12. 液态 Tab 指示器（FLIP） ---------- */
+.dsh-tabs {
+    position: relative;
+}
+
+.dsh-tab-indicator {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 1px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--brand);
+    opacity: 0;
+    pointer-events: none;
+    transform-origin: left center;
+    will-change: transform;
+}
+
+/* ---------- 13. 液态滑块 ---------- */
+input[type="range"].dsh-range {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 24px;
+    background: transparent;
+    cursor: pointer;
+}
+
+input[type="range"].dsh-range::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(to right,
+        var(--brand) 0%,
+        var(--brand) var(--dsh-range, 50%),
+        var(--surface-2) var(--dsh-range, 50%),
+        var(--surface-2) 100%);
+}
+
+input[type="range"].dsh-range::-moz-range-track {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--surface-2);
+}
+
+input[type="range"].dsh-range::-moz-range-progress {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--brand);
+}
+
+input[type="range"].dsh-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    margin-top: -6px;
+    border: 2px solid var(--brand);
+    border-radius: 50%;
+    background: var(--surface);
+    box-shadow: 0 1px 4px color-mix(in srgb, var(--ink) 18%, transparent);
+    transition: transform var(--dsh-fast) var(--dsh-ease-spring),
+                box-shadow var(--dsh-fast) var(--ease, ease);
+}
+
+input[type="range"].dsh-range:active::-webkit-slider-thumb {
+    transform: scale(1.16);
+    box-shadow: 0 0 0 5px var(--brand-soft);
+}
+
+input[type="range"].dsh-range::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--brand);
+    border-radius: 50%;
+    background: var(--surface);
+    transition: transform var(--dsh-fast) var(--dsh-ease-spring);
+}
+
+input[type="range"].dsh-range:active::-moz-range-thumb {
+    transform: scale(1.16);
+}
+
+/* ---------- 14. 弹性开关（.switch / .toggle 内的 checkbox） ---------- */
+.dsh-switch-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.dsh-switch-track {
+    display: inline-flex;
+    align-items: center;
+    width: 42px;
+    height: 24px;
+    flex: 0 0 auto;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface-2);
+    vertical-align: middle;
+    transition: background-color var(--dsh-mid) var(--ease, ease),
+                border-color var(--dsh-mid) var(--ease, ease);
+}
+
+.dsh-switch-knob {
+    width: 18px;
+    height: 18px;
+    margin: 2px;
+    border-radius: 50%;
+    background: var(--surface);
+    box-shadow: 0 1px 3px color-mix(in srgb, var(--ink) 22%, transparent);
+    transition: transform .38s var(--dsh-ease-spring),
+                background-color var(--dsh-mid) var(--ease, ease);
+}
+
+.dsh-switch-input:checked + .dsh-switch-track {
+    background: var(--brand);
+    border-color: var(--brand);
+}
+
+.dsh-switch-input:checked + .dsh-switch-track .dsh-switch-knob {
+    transform: translateX(18px);
+    background: var(--surface);
+}
+
+.dsh-switch-input:focus-visible + .dsh-switch-track {
+    box-shadow: 0 0 0 4px var(--dsh-ring);
+}
+
+/* ---------- 15. 汉堡变叉 ---------- */
+#navMenuBtn.dsh-has-burger > svg {
+    display: none;
+}
+
+.dsh-burger {
+    position: relative;
+    display: inline-flex;
+    width: 18px;
+    height: 18px;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 4px;
+    pointer-events: none;
+}
+
+.dsh-burger span {
+    display: block;
+    width: 100%;
+    height: 1.7px;
+    border-radius: 2px;
+    background: currentColor;
+    transform-origin: center;
+    transition: transform .34s var(--dsh-ease-spring),
+                opacity .2s var(--ease, ease);
+}
+
+#navMenuBtn.is-open .dsh-burger span:nth-child(1),
+body.is-open #navMenuBtn .dsh-burger span:nth-child(1) {
+    transform: translateY(5.7px) rotate(45deg);
+}
+
+#navMenuBtn.is-open .dsh-burger span:nth-child(2),
+body.is-open #navMenuBtn .dsh-burger span:nth-child(2) {
+    opacity: 0;
+    transform: scaleX(.15);
+}
+
+#navMenuBtn.is-open .dsh-burger span:nth-child(3),
+body.is-open #navMenuBtn .dsh-burger span:nth-child(3) {
+    transform: translateY(-5.7px) rotate(-45deg);
+}
+
+/* ---------- 16. 底部抽屉（仅移动端；保留原 data-open 逻辑） ---------- */
+.dsh-sheet-grip {
+    display: none;
+}
+
+@media (max-width: 900px) {
+    .app-drawer {
+        top: auto;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 86vh;
+        height: min(86dvh, 720px);
+        padding-top: 0;
+        border-top: 1px solid var(--border);
+        border-left: 0;
+        border-radius: 18px 18px 0 0;
+        box-shadow: 0 -18px 48px color-mix(in srgb, var(--ink) 18%, transparent);
+        overflow: hidden;
+        transform: translate3d(0, 102%, 0);
+        visibility: hidden;
+        transition: transform .3s var(--dsh-ease-out), visibility 0s linear .3s;
+    }
+
+    .app-drawer[data-open="true"] {
+        transform: translate3d(0, var(--dsh-sheet-y, 0px), 0);
+        visibility: visible;
+        transition: transform .3s var(--dsh-ease-out), visibility 0s;
+    }
+
+    .app-drawer.dsh-dragging {
+        transition: none !important;
+    }
+
+    .dsh-sheet-grip {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 22px;
+        flex: 0 0 auto;
+        cursor: grab;
+        touch-action: none;
+    }
+
+    .dsh-sheet-grip::before {
+        content: "";
+        width: 38px;
+        height: 4px;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--ink-4) 72%, transparent);
+    }
+
+    .dsh-sheet-grip:active {
+        cursor: grabbing;
+    }
+
+    .app-drawer-head {
+        touch-action: none;
+    }
+
+    .app-drawer-body {
+        overscroll-behavior: contain;
+    }
+}
+
+/* ---------- 17. 手势：视图切换 / 卡片抽走 ---------- */
+.view.active {
+    touch-action: pan-y pinch-zoom;
+}
+
+.view.dsh-gesture {
+    will-change: transform, opacity;
+}
+
+body.dsh-swiping,
+body.dsh-swiping * {
+    -webkit-user-select: none !important;
+    user-select: none !important;
+}
+
+.dsh-swipeable {
+    touch-action: pan-y;
+}
+
+.toast-item {
+    touch-action: pan-y;
+}
+
+.app-modal.dsh-swipeable {
+    touch-action: none;
+    will-change: transform;
+}
+
+.dsh-swipeable.dsh-dragging,
+.app-modal.dsh-dragging,
+.toast-item.dsh-dragging {
+    transition: none !important;
+}
+
+.dsh-dismissing {
+    opacity: 0 !important;
+}
+
+/* 允许代码块等区域继续横向滚动 */
+.messages pre,
+.python-code,
+.python-output,
+.calc-history,
+.draw-grid {
+    touch-action: auto;
+}
+
+/* ---------- 18. 卡片翻面（[data-flip] 显式开启） ---------- */
+.dsh-flip {
+    perspective: 1000px;
+}
+
+.dsh-flip-inner {
+    position: relative;
+    width: 100%;
+    transform-style: preserve-3d;
+    transition: transform .55s var(--dsh-ease-out);
+}
+
+.dsh-flipped > .dsh-flip-inner {
+    transform: rotateY(180deg);
+}
+
+.dsh-flip-face {
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+}
+
+.dsh-flip-front {
+    display: flex;
+    flex-direction: column;
+    gap: inherit;
+}
+
+.dsh-flip-back {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--s-4, 16px);
+    border-radius: inherit;
+    background: var(--surface-2);
+    color: var(--ink-2);
+    transform: rotateY(180deg);
+}
+
+.dsh-flip-back-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-align: center;
+}
+
+.dsh-flip-back-inner strong {
+    color: var(--ink);
+    font-size: var(--fs-16, 16px);
+    font-weight: 600;
+}
+
+.dsh-flip-back-inner span {
+    color: var(--ink-3);
+    font-size: var(--fs-11, 11px);
+}
+
+/* ---------- 19. 色彩状态过渡（全部来自既有令牌） ---------- */
+.mode-card.is-success,
+.toast-item.is-success { --dsh-state: var(--success); }
+.mode-card.is-error { --dsh-state: var(--danger); }
+
+.mode-card.is-success,
+.mode-card.is-error {
+    box-shadow: inset 3px 0 0 var(--dsh-state, transparent);
+    transition: box-shadow var(--dsh-mid) var(--ease, ease),
+                background-color var(--dsh-mid) var(--ease, ease);
+}
+
+.toggle-btn.active,
+.mode-card:hover,
+.quick-link:hover {
+    background-color: color-mix(in srgb, var(--brand) 5%, var(--surface));
+}
+
+/* ============================================================================
+   19b. 运行时对齐补丁（与 motion.js 实际加类一致；追加式覆盖，不重写原布局）
+   ========================================================================== */
+:root {
+    --dsh-spring: cubic-bezier(.22, 1.2, .36, 1);
+}
+
+/* 光学排版别名 */
+.dsh-num {
+    font-variant-numeric: tabular-nums lining-nums;
+    font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+.dsh-optical {
+    font-optical-sizing: auto;
+    text-wrap: balance;
+}
+
+.dsh-rhythm {
+    line-height: 1.65;
+}
+
+.dsh-vf-wide {
+    letter-spacing: -.015em;
+}
+
+/* 滚动状态加在 .view 上，而不是页眉自身 */
+.view.is-scrolled .top-bar::after,
+.view.is-scrolled .chat-header::after,
+.view.is-scrolled .input-area::before {
+    opacity: 1;
+}
+
+.view.is-scrolled .top-bar,
+.view.is-scrolled .chat-header {
+    box-shadow: 0 10px 24px -20px color-mix(in srgb, var(--ink) 40%, transparent);
+}
+
+.view.is-scrolled .top-bar,
+.view.is-scrolled .chat-header,
+.view.is-scrolled .input-area {
+    border-color: color-mix(in srgb, var(--border) 70%, var(--brand) 30%);
+}
+
+/* 微交互辅助状态 */
+.dsh-pressable {
+    -webkit-tap-highlight-color: transparent;
+}
+
+.dsh-hover {
+    z-index: 3;
+}
+
+/* 视图手势期间关闭过渡，交给指针位移直接跟手 */
+.view.dsh-swiping {
+    transition: none !important;
+    will-change: transform, opacity;
+}
+
+body.dsh-swiping,
+body.dsh-swiping * {
+    cursor: grabbing;
+    -webkit-user-select: none !important;
+    user-select: none !important;
+}
+
+/* 流体 Tab：指示器在组内滑动；JS 以 transform/width/height 驱动 */
+.dsh-tabs .dsh-tab-indicator {
+    top: 0;
+    bottom: auto;
+    z-index: 0;
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--brand) 14%, transparent);
+    opacity: 0;
+    transition: transform .36s var(--dsh-spring),
+                width .3s var(--dsh-ease-out),
+                height .3s var(--dsh-ease-out),
+                opacity .2s var(--ease, ease);
+}
+
+.dsh-tabs.dsh-tab-ready .dsh-tab-indicator {
+    opacity: 1;
+}
+
+.dsh-tabs.dsh-tab-ready .tab,
+.dsh-tabs.dsh-tab-ready [role="tab"] {
+    position: relative;
+    z-index: 1;
+}
+
+/* 弹性开关：原生 checkbox 的轻微过冲脉冲（自定义轨道见第 14 节） */
+input.switch,
+input.toggle,
+.toggle-switch {
+    accent-color: var(--brand);
+}
+
+.dsh-elastic {
+    animation: dsh-elastic-press .28s var(--dsh-spring) both;
+}
+
+@keyframes dsh-elastic-press {
+    0%   { transform: scale(1); }
+    38%  { transform: scale(.94); }
+    72%  { transform: scale(1.025); }
+    100% { transform: scale(1); }
+}
+
+/* 汉堡变叉：用按钮伪元素画三条线，原 SVG 同时隐藏 */
+#navMenuBtn.dsh-has-burger {
+    position: relative;
+}
+
+#navMenuBtn.dsh-has-burger::before,
+#navMenuBtn.dsh-has-burger::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 16px;
+    height: 1.7px;
+    border-radius: 2px;
+    background: currentColor;
+    pointer-events: none;
+    transform-origin: center;
+    transition: transform .34s var(--dsh-spring),
+                box-shadow .2s var(--ease, ease);
+}
+
+#navMenuBtn.dsh-has-burger::before {
+    box-shadow: 0 5px 0 currentColor;
+    transform: translate(-50%, -5px);
+}
+
+#navMenuBtn.dsh-has-burger::after {
+    transform: translate(-50%, 5px);
+}
+
+#navMenuBtn.dsh-has-burger.is-open::before,
+body.is-open #navMenuBtn.dsh-has-burger::before {
+    box-shadow: none;
+    transform: translate(-50%, -50%) rotate(45deg);
+}
+
+#navMenuBtn.dsh-has-burger.is-open::after,
+body.is-open #navMenuBtn.dsh-has-burger::after {
+    transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+/* 底部抽屉：JS 使用 .dsh-sheet-dragging 暂停过渡 */
+@media (max-width: 900px) {
+    .app-drawer.dsh-sheet-dragging {
+        transition: none !important;
+    }
+
+    .app-drawer[data-open="true"] {
+        will-change: transform;
+    }
+}
+
+/* 可抽走行：拖拽期间禁用自身过渡 */
+.web-result-item,
+.calc-history-item,
+[data-dismiss] {
+    touch-action: pan-y;
+}
+
+.web-result-item.dsh-dragging,
+.calc-history-item.dsh-dragging,
+[data-dismiss].dsh-dragging {
+    transition: none !important;
+}
+
+/* 液态 blob：JS 给出 host + blob 两层结构 */
+.dsh-liquid-host {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+}
+
+.dsh-liquid {
+    position: absolute;
+    z-index: -1;
+    inset: -38%;
+    display: block;
+    pointer-events: none;
+    opacity: .55;
+    border-radius: 42% 58% 63% 37% / 45% 42% 58% 55%;
+    background: radial-gradient(circle at 42% 38%,
+        color-mix(in srgb, var(--surface) 38%, transparent),
+        transparent 62%);
+    filter: blur(6px);
+    animation: dsh-blob-morph 13s ease-in-out infinite;
+}
+
+.avatar .dsh-liquid,
+.avatar-lg .dsh-liquid,
+#userAvatar > .dsh-liquid {
+    inset: -16%;
+    opacity: .6;
+    background: radial-gradient(circle at 38% 34%,
+        color-mix(in srgb, var(--brand) 48%, transparent),
+        transparent 64%);
+    filter: blur(3px);
+    animation-duration: 9s;
+}
+
+/* 水波需要显式尺寸；JS 以 --dsh-ripple-size 传入最大边长 */
+.dsh-ripple {
+    width: var(--dsh-ripple-size, 120px);
+    height: var(--dsh-ripple-size, 120px);
+}
+
+/* 点击爆散：10 枚粒子，绝对定位于点击点 */
+.dsh-burst-p {
+    position: absolute;
+    z-index: 5;
+    width: 5px;
+    height: 5px;
+    margin: -2.5px 0 0 -2.5px;
+    border-radius: 50%;
+    pointer-events: none;
+    background: var(--brand);
+    animation: dsh-burst-p .62s cubic-bezier(.16, .8, .3, 1) forwards;
+}
+
+@keyframes dsh-burst-p {
+    0%   { transform: translate(0, 0) scale(1); opacity: .95; }
+    100% { transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(.2); opacity: 0; }
+}
+
+/* 成功勾选：JS 直接把 <svg class="dsh-success-mark"> 插入容器 */
+.dsh-success-mark {
+    display: inline-block;
+    width: 1.05em;
+    height: 1.05em;
+    margin-left: .45em;
+    overflow: visible;
+    vertical-align: -.16em;
+    color: var(--success);
+}
+
+.dsh-success-mark .dsh-success-check {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 24;
+    stroke-dashoffset: 24;
+    animation: dsh-success-draw .46s var(--dsh-ease-out) .05s forwards;
+}
+
+.dsh-success-mark .dsh-success-ring {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    opacity: .55;
+    stroke-dasharray: 64;
+    stroke-dashoffset: 64;
+    animation: dsh-success-ring .55s var(--dsh-ease-out) forwards;
+}
+
+@keyframes dsh-success-draw {
+    to { stroke-dashoffset: 0; }
+}
+
+@keyframes dsh-success-ring {
+    to { stroke-dashoffset: 0; }
+}
+
+/* 慢请求状态条 / 骨架浮层 */
+#dsh-fetch-bar.active,
+body.dsh-fetching #dsh-fetch-bar {
+    opacity: 1;
+}
+
+#dsh-fetch-skeleton.is-skeleton {
+    position: fixed !important;
+    z-index: 9998;
+    top: 14px;
+    left: 50%;
+    width: min(440px, 84vw);
+    height: 58px;
+    margin: 0;
+    border-radius: 14px;
+    transform: translateX(-50%);
+    background: var(--surface);
+    box-shadow: 0 10px 30px -18px color-mix(in srgb, var(--ink) 45%, transparent),
+                0 0 0 1px var(--border);
+    pointer-events: none;
+}
+
+#dsh-fetch-skeleton.is-skeleton::after {
+    background: linear-gradient(100deg,
+        var(--surface-2) 22%,
+        var(--surface) 38%,
+        var(--surface-2) 54%);
+    background-size: 220% 100%;
+    animation: dsh-shimmer 1.35s linear infinite;
+}
+
+/* 卡片翻面：JS 以 rotateY 弹簧驱动 .is-flipped，CSS 只负责面与背面 */
+.mode-card.dsh-flip,
+[data-flip].dsh-flip {
+    position: relative;
+    overflow: visible;
+    transform-style: preserve-3d;
+}
+
+.dsh-flip > :not(.dsh-flip-back) {
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+}
+
+.dsh-flip .dsh-flip-back {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: var(--s-4, 16px);
+    border-radius: inherit;
+    background: var(--surface-2);
+    color: var(--ink-2);
+    text-align: center;
+    box-shadow: inset 0 0 0 1px var(--border);
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    transform: rotateY(180deg);
+    pointer-events: none;
+}
+
+.dsh-flip .dsh-flip-kicker {
+    color: var(--brand);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .12em;
+}
+
+.dsh-flip .dsh-flip-back h4 {
+    margin: 0;
+    color: var(--ink);
+    font-size: var(--fs-16, 16px);
+}
+
+.dsh-flip .dsh-flip-back p {
+    margin: 0;
+    color: var(--ink-3);
+    font-size: var(--fs-12, 12px);
+    line-height: 1.5;
+}
+
+.dsh-flip .dsh-flip-hint {
+    color: var(--ink-4);
+    font-size: 10px;
+}
+
+/* ---------- 20. 减少动态偏好：只保留透明度变化 ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .dsh-view-enter,
+    .dsh-view-leave,
+    .dsh-reveal.dsh-in,
+    .dsh-tap,
+    .dsh-vf.dsh-vf-in {
+        animation: none !important;
+    }
+
+    .dsh-view-leave {
+        display: none !important;
+    }
+
+    .dsh-reveal {
+        visibility: visible !important;
+    }
+
+    .dsh-liquid-blob,
+    .dsh-particle,
+    .dsh-ripple {
+        display: none !important;
+    }
+
+    .dsh-check {
+        animation: none !important;
+        stroke-dashoffset: 0 !important;
+    }
+
+    .dsh-focusable,
+    .dsh-focusable.in-focus,
+    .dsh-focus-group:has(.dsh-focusable.in-focus) .dsh-focusable:not(.in-focus),
+    .dsh-surface-active,
+    .dsh-moving {
+        scale: 1 !important;
+        translate: none !important;
+    }
+
+    .dsh-hover-lift,
+    .btn-primary,
+    .btn-ghost,
+    .send-btn,
+    .python-ai-send,
+    .quick-link,
+    .toggle-btn,
+    .mode-card {
+        translate: none !important;
+    }
+
+    #dsh-fetch-bar::before {
+        animation: none !important;
+        width: 100%;
+        opacity: .5;
+    }
+
+    .dsh-flip-inner,
+    .dsh-switch-knob {
+        transition-duration: .001ms !important;
+    }
+
+    /* 运行时补丁中的新增元素同样只保留透明度 */
+    .dsh-burst-p,
+    .dsh-liquid {
+        display: none !important;
+    }
+
+    .dsh-elastic,
+    .dsh-success-mark .dsh-success-check,
+    .dsh-success-mark .dsh-success-ring,
+    .dsh-tab-indicator,
+    .dsh-view-enter {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .dsh-success-mark .dsh-success-check,
+    .dsh-success-mark .dsh-success-ring {
+        stroke-dashoffset: 0 !important;
+    }
+
+    .dsh-tab-indicator {
+        opacity: 1;
+    }
+
+    #dsh-fetch-skeleton.is-skeleton::after,
+    .is-skeleton::after {
+        animation: none !important;
+        background: var(--surface-2);
+    }
+
+    .app-drawer,
+    #navMenuBtn.dsh-has-burger::before,
+    #navMenuBtn.dsh-has-burger::after,
+    input[type="range"].dsh-range::-webkit-slider-thumb,
+    input[type="range"].dsh-range::-moz-range-thumb {
+        transition: none !important;
+    }
+}

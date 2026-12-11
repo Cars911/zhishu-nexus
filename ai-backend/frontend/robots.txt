@@ -1,0 +1,18 @@
+User-agent: *
+Allow: /
+Allow: /campus-forum/
+Allow: /terms.html
+Allow: /privacy-policy.html
+Allow: /children-policy.html
+Disallow: /settings
+Disallow: /settings/
+Disallow: /login-gateway
+Disallow: /login-gateway/
+Disallow: /pair
+Disallow: /pair/
+Disallow: /docs
+Disallow: /docs/
+Disallow: /openapi.json
+Disallow: /v1/
+
+Sitemap: https://zhishu.owo.lat/sitemap.xml

@@ -1,0 +1,173 @@
+.recruitment-page {
+  gap: 20px;
+}
+
+.recruitment-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.recruitment-stat {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-height: 88px;
+  padding: 18px;
+}
+
+.recruitment-stat-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  color: var(--brand);
+  background: var(--surface-2);
+}
+
+.recruitment-stat-new .recruitment-stat-icon {
+  color: var(--warning);
+}
+
+.recruitment-stat > div {
+  display: grid;
+  gap: 1px;
+}
+
+.recruitment-stat strong {
+  font-size: 24px;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.recruitment-stat > div > span {
+  color: var(--ink-3);
+  font-size: 11px;
+}
+
+.recruitment-error {
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--danger) 38%, transparent);
+  border-radius: 12px;
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
+  font-size: 12px;
+}
+
+.recruitment-panel {
+  overflow: hidden;
+}
+
+.recruitment-list {
+  display: grid;
+}
+
+.recruitment-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  border-top: 1px solid var(--border);
+}
+
+.recruitment-item.is-new {
+  background: color-mix(in srgb, var(--brand) 3%, transparent);
+}
+
+.recruitment-item-main {
+  display: grid;
+  grid-template-columns: minmax(120px, .7fr) minmax(150px, 1fr) minmax(190px, 1fr);
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+  flex: 1;
+}
+
+.recruitment-applicant {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.recruitment-applicant strong {
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+
+.recruitment-status {
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.status-new {
+  color: var(--warning);
+  background: color-mix(in srgb, var(--warning) 12%, transparent);
+}
+
+.status-reviewed {
+  color: var(--ink-3);
+  background: var(--surface-2);
+}
+
+.recruitment-department {
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+.recruitment-time {
+  color: var(--ink-3);
+  font-size: 11px;
+}
+
+.recruitment-review {
+  flex: 0 0 auto;
+}
+
+.recruitment-empty {
+  padding: 44px 20px;
+  color: var(--ink-3);
+  font-size: 13px;
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  .recruitment-summary {
+    gap: 10px;
+  }
+
+  .recruitment-item {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 15px 16px;
+  }
+
+  .recruitment-item-main {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 9px 14px;
+    width: 100%;
+  }
+
+  .recruitment-applicant {
+    grid-column: 1 / -1;
+  }
+
+  .recruitment-time {
+    text-align: right;
+  }
+
+  .recruitment-review {
+    min-height: 36px;
+  }
+}
+
+@media (max-width: 420px) {
+  .recruitment-summary {
+    grid-template-columns: 1fr;
+  }
+}

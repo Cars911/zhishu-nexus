@@ -1,0 +1,26 @@
+# RAG 依赖安装约束：锁定「现有服务已在用」的共享包版本。
+#
+# 目的：安装 chromadb / langchain-text-splitters 时，pip 默认会把
+# pydantic、urllib3、certifi 等共享依赖一并升级到最新版。这些包被
+# 现有 703 个测试间接依赖，升级会带来不必要的回归风险。
+# 用法：python -m pip install -r requirements-rag.txt
+#
+# 如需在别的环境安装，请把下面的版本号改成该环境 `pip freeze` 的实际值。
+anyio==4.14.2
+certifi==2026.7.22
+fastapi==0.141.1
+httpx==0.28.1
+numpy==2.5.2
+onnxruntime==1.30.0
+packaging==26.3
+protobuf==7.36.2
+pydantic==2.13.4
+pydantic_core==2.46.4
+python-dotenv==1.2.2
+python-multipart==0.0.32
+requests==2.34.2
+starlette==1.6.0
+tokenizers==0.23.2
+typing_extensions==4.16.0
+urllib3==2.7.0
+uvicorn==0.52.3

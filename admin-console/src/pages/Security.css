@@ -1,0 +1,160 @@
+/* 网络安全分区样式，沿用 App.css 的设计变量 */
+.security-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* 评分 + 指标面板 */
+.security-score-panel {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.security-gauge {
+  flex: 0 0 auto;
+  width: 116px;
+  height: 116px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 6px solid var(--border-strong);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.security-gauge-value {
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.security-gauge-label {
+  margin-top: 6px;
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.security-gauge.tone-good { border-color: var(--success); }
+.security-gauge.tone-good .security-gauge-value { color: var(--success); }
+.security-gauge.tone-warn { border-color: var(--warning); }
+.security-gauge.tone-warn .security-gauge-value { color: var(--warning); }
+.security-gauge.tone-bad { border-color: var(--danger); }
+.security-gauge.tone-bad .security-gauge-value { color: var(--danger); }
+
+.security-metrics {
+  flex: 1 1 320px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.metric {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.metric-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.metric-value {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.metric-value.good { color: var(--success); }
+.metric-value.warn { color: var(--warning); }
+.metric-value.bad { color: var(--danger); }
+
+/* 检查项网格 */
+.security-checks-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+  padding: 4px;
+}
+
+.security-check-card {
+  border: 1px solid var(--border);
+  border-left-width: 4px;
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  background: var(--surface);
+}
+
+.security-check-card.status-pass { border-left-color: var(--success); }
+.security-check-card.status-warn { border-left-color: var(--warning); }
+.security-check-card.status-fail { border-left-color: var(--danger); }
+
+.security-check-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.security-check-label {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.security-check-detail {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #6b7280;
+}
+
+/* 事件筛选行 */
+.security-filter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.btn-danger-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--danger);
+  color: var(--danger);
+  background: transparent;
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.btn-danger-ghost:hover:not(:disabled) {
+  background: var(--danger-soft);
+}
+
+.btn-danger-ghost:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.security-table .logs-detail {
+  max-width: 360px;
+}

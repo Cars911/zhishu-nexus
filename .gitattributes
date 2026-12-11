@@ -1,0 +1,7 @@
+# Windows 入口脚本必须保持 CRLF，否则 cmd.exe 可能把整行中文当命令执行。
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# 其余文本走自动换行，避免仓库里混入无意义的行尾差异。
+* text=auto

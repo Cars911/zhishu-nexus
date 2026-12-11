@@ -1,0 +1,15 @@
+# RAG 文档知识库底层能力（可选依赖）
+#
+# 安装：python -m pip install -r requirements-rag.txt
+# 未安装时 /v1/knowledge/* 返回 503，其余服务与既有测试完全不受影响。
+#
+# -c 约束文件锁定现有共享依赖版本，避免升级 pydantic / urllib3 / numpy 等。
+# langsmith 固定 0.3.x：0.13+ 会拉入 httpx2，而 starlette 的 TestClient
+# 一旦检测到 httpx2 就切换 HTTP 客户端实现，可能改变既有测试行为。
+# langchain-core 固定 1.4.x：1.2 及以下要求 packaging<26（本机为 26.3），
+# 1.5+ 又要求 langsmith>=0.14（即 httpx2）。1.4.0 是两者都兼容的版本。
+-c constraints-rag.txt
+chromadb==1.5.9
+langchain-text-splitters==0.3.11
+langchain-core==1.4.0
+langsmith==0.3.45

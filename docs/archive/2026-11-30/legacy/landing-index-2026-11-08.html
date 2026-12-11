@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>智枢 Ai Chat · 你的 AI 中枢</title>
+<meta name="description" content="智枢 Ai Chat —— 把多模型对话、多智能体协作、OCR 识别与设备安全配对，收进同一个流畅的入口。" />
+<style>
+  :root{
+    /* 字体：沿用全站统一栈（英文 Inter / 系统无衬线，中文 PingFang·思源·雅黑） */
+    --font-sans: "Inter", "PingFang SC", "Microsoft YaHei", "Source Han Sans SC", "Noto Sans SC", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+    --bg: #070b16;
+    --bg-2: #0b1224;
+    --ink: #eef2fb;
+    --muted: #9aa6c4;
+    --line: rgba(255,255,255,.09);
+
+    /* 科技主色（DeepSeek 极简感） */
+    --brand: #6d8bff;
+    --brand-2: #22d3ee;
+    /* 活力点缀（南孚能量感） */
+    --accent: #ff7a18;
+    --accent-2: #ffb020;
+
+    --grad: linear-gradient(135deg, #6d8bff 0%, #22d3ee 100%);
+    --grad-warm: linear-gradient(135deg, #ff7a18 0%, #ffb020 100%);
+    --radius: 18px;
+    --maxw: 1120px;
+  }
+
+  *{ box-sizing: border-box; }
+  html{ scroll-behavior: smooth; }
+  body{
+    margin:0;
+    font-family: var(--font-sans);
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  a{ color: inherit; text-decoration: none; }
+  h1,h2,h3{ margin:0; line-height:1.15; letter-spacing:-.01em; }
+  .wrap{ width: min(92%, var(--maxw)); margin-inline:auto; }
+
+  /* ===== 动态极光背景 ===== */
+  .bg{ position: fixed; inset:0; z-index:-2; background: var(--bg); }
+  .blob{ position: fixed; border-radius:50%; filter: blur(90px); opacity:.55; z-index:-1; pointer-events:none; }
+  .blob.a{ width:520px; height:520px; background: radial-gradient(circle, #6d8bff, transparent 70%); top:-160px; left:-120px; animation: drift1 22s ease-in-out infinite; }
+  .blob.b{ width:560px; height:560px; background: radial-gradient(circle, #22d3ee, transparent 70%); bottom:-200px; right:-140px; animation: drift2 27s ease-in-out infinite; }
+  .blob.c{ width:380px; height:380px; background: radial-gradient(circle, #ff7a18, transparent 70%); top:42%; left:52%; opacity:.28; animation: drift3 24s ease-in-out infinite; }
+  @keyframes drift1{ 0%,100%{ transform: translate(0,0) scale(1);} 50%{ transform: translate(60px,40px) scale(1.12);} }
+  @keyframes drift2{ 0%,100%{ transform: translate(0,0) scale(1);} 50%{ transform: translate(-50px,-30px) scale(1.1);} }
+  @keyframes drift3{ 0%,100%{ transform: translate(0,0) scale(1);} 50%{ transform: translate(-40px,30px) scale(1.15);} }
+  .grain{ position: fixed; inset:0; z-index:-1; pointer-events:none; opacity:.04;
+    background-image: radial-gradient(rgba(255,255,255,.8) 1px, transparent 1px); background-size: 3px 3px; }
+
+  /* ===== 顶部导航 ===== */
+  .nav{ position: sticky; top:0; z-index:50; backdrop-filter: blur(14px);
+    background: linear-gradient(180deg, rgba(7,11,22,.82), rgba(7,11,22,.35));
+    border-bottom: 1px solid var(--line); }
+  .nav .wrap{ display:flex; align-items:center; justify-content:space-between; height:66px; }
+  .brand{ display:flex; align-items:center; gap:10px; font-weight:700; font-size:18px; letter-spacing:.02em; }
+  .brand .logo{ width:30px; height:30px; }
+  .brand-sub{ color: var(--muted); font-weight:500; font-size:14px; }
+  .nav-links{ display:flex; gap:28px; font-size:14px; color: var(--muted); }
+  .nav-links a{ transition: color .25s; }
+  .nav-links a:hover{ color: var(--ink); }
+  @media (max-width: 760px){ .nav-links{ display:none; } }
+
+  /* ===== 按钮 ===== */
+  .btn{ display:inline-flex; align-items:center; gap:9px; font-weight:600; font-size:15px;
+    padding: 13px 24px; border-radius: 999px; border:1px solid transparent; cursor:pointer; transition: transform .25s, box-shadow .25s, background .25s; }
+  .btn-primary{ color:#06101f; background: var(--grad); box-shadow: 0 10px 30px rgba(109,139,255,.35); }
+  .btn-primary:hover{ transform: translateY(-2px); box-shadow: 0 16px 40px rgba(34,211,238,.45); }
+  .btn-primary .arrow{ transition: transform .25s; }
+  .btn-primary:hover .arrow{ transform: translateX(4px); }
+  .btn-ghost{ color: var(--ink); border-color: var(--line); background: rgba(255,255,255,.03); }
+  .btn-ghost:hover{ border-color: rgba(255,255,255,.28); transform: translateY(-2px); }
+  .btn-lg{ padding:16px 32px; font-size:16px; }
+
+  /* ===== Hero ===== */
+  .hero{ position:relative; padding: 90px 0 70px; }
+  .hero-grid{ display:grid; grid-template-columns: 1.05fr .95fr; gap:48px; align-items:center; }
+  @media (max-width: 920px){ .hero-grid{ grid-template-columns:1fr; gap:40px; text-align:center; } }
+  .eyebrow{ display:inline-flex; align-items:center; gap:8px; font-size:13px; letter-spacing:.14em; text-transform:uppercase;
+    color: var(--brand-2); border:1px solid var(--line); padding:6px 14px; border-radius:999px; background: rgba(34,211,238,.06); }
+  .eyebrow .dot{ width:7px; height:7px; border-radius:50%; background: var(--accent); box-shadow:0 0 12px var(--accent); animation: pulse 1.8s ease-in-out infinite; }
+  @keyframes pulse{ 0%,100%{ opacity:1; transform:scale(1);} 50%{ opacity:.5; transform:scale(.7);} }
+  h1.title{ font-size: clamp(34px, 5.4vw, 60px); font-weight:800; margin:22px 0 0; }
+  .grad-text{ background: var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .warm-text{ background: var(--grad-warm); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .lead{ color: var(--muted); font-size: clamp(15px,1.6vw,18px); margin: 20px 0 0; max-width: 540px; }
+  @media (max-width: 920px){ .lead{ margin-inline:auto; } }
+  .hero-cta{ display:flex; gap:14px; margin-top:32px; flex-wrap:wrap; }
+  @media (max-width: 920px){ .hero-cta{ justify-content:center; } }
+  .scroll-hint{ position:absolute; bottom:-6px; left:50%; transform:translateX(-50%); color:var(--muted); font-size:12px; letter-spacing:.2em; }
+
+  /* ===== AI 核心视觉 ===== */
+  .core-stage{ position:relative; display:grid; place-items:center; min-height: 380px; }
+  .core{ position:relative; width:300px; height:300px; }
+  .core-orb{ position:absolute; inset:78px; border-radius:50%;
+    background: radial-gradient(circle at 32% 30%, #aab8ff, #22d3ee 58%, rgba(34,211,238,0) 76%);
+    box-shadow: 0 0 90px rgba(109,139,255,.55), inset 0 0 40px rgba(255,255,255,.25);
+    animation: float 6s ease-in-out infinite; }
+  @keyframes float{ 0%,100%{ transform: translateY(0);} 50%{ transform: translateY(-14px);} }
+  .ring{ position:absolute; inset:0; border-radius:50%; border:1px solid rgba(255,255,255,.12); }
+  .ring.r1{ animation: spin 20s linear infinite; border-top-color: var(--brand); }
+  .ring.r2{ inset:34px; animation: spin 28s linear infinite reverse; border-left-color: var(--brand-2); }
+  .ring.r3{ inset:68px; animation: spin 15s linear infinite; border-bottom-color: var(--accent); border-bottom-width:2px; }
+  .ring.r4{ inset:104px; animation: spin 11s linear infinite reverse; border-right-color: var(--accent-2); }
+  @keyframes spin{ to{ transform: rotate(360deg); } }
+  .orbit{ position:absolute; inset:0; animation: spin 14s linear infinite; }
+  .orbit .sat{ position:absolute; top:-5px; left:50%; width:11px; height:11px; margin-left:-5.5px; border-radius:50%;
+    background: var(--grad-warm); box-shadow:0 0 16px var(--accent); }
+  .core-glow{ position:absolute; inset:40px; border-radius:50%; background: radial-gradient(circle, rgba(34,211,238,.18), transparent 70%); filter: blur(20px); }
+
+  /* ===== 通用区块 ===== */
+  section.block{ padding: 86px 0; position:relative; }
+  .section-head{ text-align:center; max-width: 680px; margin: 0 auto 52px; }
+  .section-head .kicker{ color: var(--brand-2); font-size:13px; letter-spacing:.16em; text-transform:uppercase; }
+  .section-head h2{ font-size: clamp(26px,3.4vw,40px); font-weight:800; margin-top:12px; }
+  .section-head p{ color: var(--muted); margin-top:14px; font-size:16px; }
+
+  /* ===== 能力卡片 ===== */
+  .cards{ display:grid; grid-template-columns: repeat(3, 1fr); gap:20px; }
+  @media (max-width: 920px){ .cards{ grid-template-columns: repeat(2,1fr); } }
+  @media (max-width: 600px){ .cards{ grid-template-columns:1fr; } }
+  .card{ position:relative; padding:26px; border-radius: var(--radius); border:1px solid var(--line);
+    background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.015));
+    transition: transform .3s, border-color .3s, box-shadow .3s; overflow:hidden; }
+  .card::before{ content:""; position:absolute; inset:0; border-radius:inherit; padding:1px;
+    background: var(--grad); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude; opacity:0; transition: opacity .3s; }
+  .card:hover{ transform: translateY(-6px); box-shadow: 0 20px 50px rgba(0,0,0,.4); }
+  .card:hover::before{ opacity:.9; }
+  .card .ico{ width:46px; height:46px; display:grid; place-items:center; border-radius:13px;
+    background: rgba(109,139,255,.12); color: var(--brand-2); margin-bottom:16px; }
+  .card .ico svg{ width:24px; height:24px; }
+  .card h3{ font-size:18px; font-weight:700; }
+  .card p{ color: var(--muted); font-size:14.5px; margin:10px 0 0; }
+
+  /* ===== 数据条 ===== */
+  .stats{ display:grid; grid-template-columns: repeat(4,1fr); gap:18px; }
+  @media (max-width: 760px){ .stats{ grid-template-columns: repeat(2,1fr); } }
+  .stat{ text-align:center; padding:30px 16px; border-radius: var(--radius); border:1px solid var(--line);
+    background: rgba(255,255,255,.025); }
+  .stat .num{ font-size: clamp(30px,4vw,46px); font-weight:800; background: var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .stat .num .u{ font-size:.5em; margin-left:2px; }
+  .stat .lbl{ color: var(--muted); font-size:14px; margin-top:6px; }
+
+  /* ===== 步骤 ===== */
+  .steps{ display:grid; grid-template-columns: repeat(3,1fr); gap:22px; }
+  @media (max-width: 760px){ .steps{ grid-template-columns:1fr; } }
+  .step{ padding:26px; border-radius: var(--radius); border:1px solid var(--line); background: rgba(255,255,255,.025); position:relative; }
+  .step .n{ font-size:14px; font-weight:800; color: var(--accent); letter-spacing:.1em; }
+  .step h3{ font-size:18px; margin:10px 0 8px; }
+  .step p{ color: var(--muted); font-size:14.5px; margin:0; }
+
+  /* ===== 终曲 CTA ===== */
+  .cta-final{ position:relative; text-align:center; padding: 70px 24px; border-radius: 28px; overflow:hidden;
+    border:1px solid var(--line); background:
+      radial-gradient(80% 120% at 50% 0%, rgba(109,139,255,.18), transparent 60%),
+      linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.01)); }
+  .cta-final h2{ font-size: clamp(26px,3.6vw,42px); font-weight:800; }
+  .cta-final p{ color: var(--muted); margin:14px auto 30px; max-width:520px; }
+
+  /* ===== 页脚 ===== */
+  footer{ border-top:1px solid var(--line); padding: 34px 0; color: var(--muted); font-size:13.5px; }
+  footer .wrap{ display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; align-items:center; }
+
+  /* ===== 滚动揭示动画 ===== */
+  .reveal{ opacity:0; transform: translateY(26px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.in{ opacity:1; transform:none; }
+  .reveal.d1{ transition-delay:.08s; } .reveal.d2{ transition-delay:.16s; }
+  .reveal.d3{ transition-delay:.24s; } .reveal.d4{ transition-delay:.32s; }
+  .reveal.d5{ transition-delay:.40s; } .reveal.d6{ transition-delay:.48s; }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation: none !important; transition: none !important; }
+    .reveal{ opacity:1; transform:none; }
+    html{ scroll-behavior:auto; }
+  }
+</style>
+</head>
+<body>
+  <div class="bg"></div>
+  <div class="blob a"></div><div class="blob b"></div><div class="blob c"></div>
+  <div class="grain"></div>
+
+  <!-- 导航 -->
+  <header class="nav">
+    <div class="wrap">
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <defs><linearGradient id="lg" x1="0" y1="0" x2="32" y2="32">
+            <stop offset="0" stop-color="#6d8bff"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
+          <path d="M16 3l11 6v14l-11 6-11-6V9z" stroke="url(#lg)" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="16" cy="16" r="4" fill="url(#lg)"/>
+        </svg>
+        智枢 <span class="brand-sub">Ai Chat</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#features">核心能力</a>
+        <a href="#stats">数据</a>
+        <a href="#how">怎么用</a>
+      </nav>
+      <a class="btn btn-ghost enter-main" href="https://6i.auxx.cn">进入主站 →</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow reveal"><span class="dot"></span> AI 中枢 · 一个入口</span>
+          <h1 class="title reveal d1">你的 <span class="grad-text">AI 中枢</span>，<br/>从此刻开始<span class="warm-text">运转</span></h1>
+          <p class="lead reveal d2">智枢 Ai Chat 把多模型对话、多智能体协作、OCR 图文识别与设备安全配对，收进同一个流畅的入口。少一点切换，多一点专注。</p>
+          <div class="hero-cta reveal d3">
+            <a class="btn btn-primary btn-lg enter-main" href="https://6i.auxx.cn">进入主站 <span class="arrow">→</span></a>
+            <a class="btn btn-ghost btn-lg" href="#features">看看它能做什么</a>
+          </div>
+        </div>
+
+        <div class="core-stage reveal d2" aria-hidden="true">
+          <div class="core">
+            <div class="core-glow"></div>
+            <div class="ring r1"></div>
+            <div class="ring r2"></div>
+            <div class="ring r3"></div>
+            <div class="ring r4"></div>
+            <div class="orbit"><span class="sat"></span></div>
+            <div class="core-orb"></div>
+          </div>
+        </div>
+      </div>
+      <div class="scroll-hint">SCROLL</div>
+    </section>
+
+    <!-- 核心能力 -->
+    <section class="block" id="features">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div class="kicker">Capabilities</div>
+          <h2>一个面板，搞定所有智能</h2>
+          <p>从对话到协作，从识别到部署——常用能力被打磨成顺手的样子。</p>
+        </div>
+        <div class="cards">
+          <article class="card reveal d1">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3H9l-4 3v-3H4a0 0 0 0 1 0 0V5z"/><path d="M8 9h7M8 12h5"/></svg></div>
+            <h3>多模型对话</h3>
+            <p>一线接入多家大模型，随时切换到此时最合适那一个。</p>
+          </article>
+          <article class="card reveal d2">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="12" cy="18" r="2.4"/><path d="M7.6 7.6 10.6 16M16.4 7.6 13.4 16M8.4 6h7.2"/></svg></div>
+            <h3>多智能体协作</h3>
+            <p>让多个 AI 角色分工配合，复杂任务自动流转、各司其职。</p>
+          </article>
+          <article class="card reveal d3">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h7l4 4v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M13 4v4h4"/><path d="M9 13h6M9 16h4"/></svg></div>
+            <h3>OCR 图文识别</h3>
+            <p>拍图即读，表格、票据、文档秒级结构化，省去手动录入。</p>
+          </article>
+          <article class="card reveal d1">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+            <h3>设备安全配对</h3>
+            <p>基于 ECDH 的端到端加密，跨设备无缝同步，数据只属于你。</p>
+          </article>
+          <article class="card reveal d2">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="9" rx="4"/><path d="M7 12h2M7 12v0M15 11v2M18 12h.01"/><path d="M8 8 7 5M16 8l1-3"/></svg></div>
+            <h3>内置创意工坊</h3>
+            <p>扫雷、2048、贪吃蛇……等待间隙也能松弛一下，灵感不中断。</p>
+          </article>
+          <article class="card reveal d3">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="6" rx="1.5"/><rect x="4" y="14" width="16" height="6" rx="1.5"/><path d="M8 7h.01M8 17h.01"/></svg></div>
+            <h3>私有化可部署</h3>
+            <p>支持自托管与内网穿透，数据留在你手中，合规更安心。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 数据 -->
+    <section class="block" id="stats">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div class="kicker">By the numbers</div>
+          <h2>稳，是默认设置</h2>
+        </div>
+        <div class="stats">
+          <div class="stat reveal d1"><div class="num" data-count="99.9" data-dec="1">0</div><div class="lbl">% 服务可用性</div></div>
+          <div class="stat reveal d2"><div class="num" data-count="6" data-dec="0">0</div><div class="lbl">核心能力模块</div></div>
+          <div class="stat reveal d3"><div class="num" data-count="4" data-dec="0">0</div><div class="lbl">覆盖平台（iOS/Android/Web/桌面）</div></div>
+          <div class="stat reveal d4"><div class="num" data-count="0.4" data-dec="1">0</div><div class="lbl">秒 · 平均响应</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 怎么用 -->
+    <section class="block" id="how">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div class="kicker">How it works</div>
+          <h2>三步，进入状态</h2>
+        </div>
+        <div class="steps">
+          <div class="step reveal d1"><div class="n">STEP 01</div><h3>打开主站</h3><p>浏览器访问，或扫码登录，几秒完成身份校验。</p></div>
+          <div class="step reveal d2"><div class="n">STEP 02</div><h3>选择能力</h3><p>对话、识别、配对、游戏——一个面板全部搞定。</p></div>
+          <div class="step reveal d3"><div class="n">STEP 03</div><h3>专注创作</h3><p>把重复交给智能体，你只管最重要的事。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 终曲 CTA -->
+    <section class="block">
+      <div class="wrap">
+        <div class="cta-final reveal">
+          <h2>准备好了吗？</h2>
+          <p>现在就进入智枢 Ai Chat 主站，把分散的智能收进同一个入口。</p>
+          <a class="btn btn-primary btn-lg enter-main" href="https://6i.auxx.cn">进入主站 <span class="arrow">→</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div>© <span id="year"></span> 智枢 Ai Chat · 你的 AI 中枢</div>
+      <a class="enter-main" href="https://6i.auxx.cn" style="color:var(--brand-2)">进入主站 →</a>
+    </div>
+  </footer>
+
+  <script>
+    // 主站地址集中管理：改这一处即可全站生效
+    var MAIN_SITE = "https://6i.auxx.cn";
+    document.querySelectorAll(".enter-main").forEach(function (a) { a.href = MAIN_SITE; });
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // 滚动揭示
+    var revealEls = document.querySelectorAll(".reveal");
+    if (reduce || !("IntersectionObserver" in window)) {
+      revealEls.forEach(function (el) { el.classList.add("in"); });
+      document.querySelectorAll("[data-count]").forEach(function (el) {
+        el.textContent = parseFloat(el.dataset.count).toFixed(parseInt(el.dataset.dec || "0"));
+      });
+    } else {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          e.target.classList.add("in");
+          if (e.target.hasAttribute("data-count")) countUp(e.target);
+          io.unobserve(e.target);
+        });
+      }, { threshold: 0.2 });
+      revealEls.forEach(function (el) { io.observe(el); });
+    }
+
+    function countUp(el) {
+      var target = parseFloat(el.dataset.count);
+      var dec = parseInt(el.dataset.dec || "0");
+      var dur = 1500, start = null;
+      function tick(now) {
+        if (!start) start = now;
+        var p = Math.min(1, (now - start) / dur);
+        var eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = (target * eased).toFixed(dec);
+        if (p < 1) requestAnimationFrame(tick);
+        else el.textContent = target.toFixed(dec);
+      }
+      requestAnimationFrame(tick);
+    }
+  </script>
+</body>
+</html>

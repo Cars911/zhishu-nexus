@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 480" width="100%" role="img">
+  <title>智枢 Nexus AI V1.1 系统架构</title>
+  <desc>用户端经公网接入层进入 FastAPI 主进程，下层为业务能力、数据层与外部依赖。固定域名当前 404，Cloudflare 随机隧道为临时方案。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <rect x="40" y="30" width="600" height="425" rx="20" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.5"/>
+  <text x="60" y="58" font-family="sans-serif" font-size="15" font-weight="500" fill="#2C2C2A">智枢 Nexus AI · V1.1 系统架构</text>
+  <text x="60" y="78" font-family="sans-serif" font-size="12" fill="#5F5E5A">公网入口当前待恢复：固定域名 404 / Cloudflare 随机隧道为临时方案</text>
+
+  <g>
+    <rect x="60" y="96" width="170" height="56" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+    <text x="145" y="116" font-family="sans-serif" font-size="14" font-weight="500" fill="#042C53" text-anchor="middle" dominant-baseline="central">主站 SPA</text>
+    <text x="145" y="135" font-family="sans-serif" font-size="12" fill="#185FA5" text-anchor="middle" dominant-baseline="central">对话 / 工具 / 社区</text>
+  </g>
+  <g>
+    <rect x="255" y="96" width="170" height="56" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+    <text x="340" y="116" font-family="sans-serif" font-size="14" font-weight="500" fill="#042C53" text-anchor="middle" dominant-baseline="central">管理控制台</text>
+    <text x="340" y="135" font-family="sans-serif" font-size="12" fill="#185FA5" text-anchor="middle" dominant-baseline="central">React + Vite :5174</text>
+  </g>
+  <g>
+    <rect x="450" y="96" width="170" height="56" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+    <text x="535" y="116" font-family="sans-serif" font-size="14" font-weight="500" fill="#042C53" text-anchor="middle" dominant-baseline="central">统一登录网关</text>
+    <text x="535" y="135" font-family="sans-serif" font-size="12" fill="#185FA5" text-anchor="middle" dominant-baseline="central">OAuth2 / PKCE</text>
+  </g>
+
+  <line x1="340" y1="152" x2="340" y2="184" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="60" y="186" width="560" height="52" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+  <text x="340" y="204" font-family="sans-serif" font-size="14" font-weight="500" fill="#042C53" text-anchor="middle" dominant-baseline="central">公网接入层</text>
+  <text x="340" y="223" font-family="sans-serif" font-size="12" fill="#185FA5" text-anchor="middle" dominant-baseline="central">Nginx 443 + FRP :92（停用） / cloudflared 随机隧道（临时）</text>
+
+  <line x1="340" y1="238" x2="340" y2="270" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="60" y="272" width="560" height="120" rx="12" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.5"/>
+  <text x="80" y="294" font-family="sans-serif" font-size="14" font-weight="500" fill="#04342C">ai-backend · FastAPI :8000 · OpenAPI 99 op</text>
+  <g>
+    <rect x="80" y="308" width="122" height="66" rx="8" fill="#9FE1CB" stroke="#0F6E56" stroke-width="0.5"/>
+    <text x="141" y="330" font-family="sans-serif" font-size="13" font-weight="500" fill="#04342C" text-anchor="middle" dominant-baseline="central">对话主链路</text>
+    <text x="141" y="350" font-family="sans-serif" font-size="12" fill="#0F6E56" text-anchor="middle" dominant-baseline="central">SSE 流式</text>
+    <text x="141" y="365" font-family="sans-serif" font-size="12" fill="#0F6E56" text-anchor="middle" dominant-baseline="central">双线路容灾</text>
+  </g>
+  <g>
+    <rect x="214" y="308" width="122" height="66" rx="8" fill="#9FE1CB" stroke="#0F6E56" stroke-width="0.5"/>
+    <text x="275" y="330" font-family="sans-serif" font-size="13" font-weight="500" fill="#04342C" text-anchor="middle" dominant-baseline="central">业务路由</text>
+    <text x="275" y="350" font-family="sans-serif" font-size="12" fill="#0F6E56" text-anchor="middle" dominant-baseline="central">20 个模块</text>
+    <text x="275" y="365" font-family="sans-serif" font-size="12" fill="#0F6E56" text-anchor="middle" dominant-baseline="central">工具 / 论坛 / 存档</text>
+  </g>
+  <g>
+    <rect x="348" y="308" width="122" height="66" rx="8" fill="#9FE1CB" stroke="#0F6E56" stroke-width="0.5"/>
+    <text x="409" y="330" font-family="sans-serif" font-size="13" font-weight="500" fill="#04342C" text-anchor="middle" dominant-baseline="central">安全中间件</text>
+    <text x="409" y="350" font-family="sans-serif" font-size="12" fill="#0F6E56" text-anchor="middle" dominant-baseline="central">CSP / CORS / 审计</text>
+    <text x="409" y="365" font-family="sans-serif" font-size="12" fill="#993C1D" text-anchor="middle" dominant-baseline="central">双重限流未挂载</text>
+  </g>
+  <g>
+    <rect x="482" y="308" width="122" height="66" rx="8" fill="#9FE1CB" stroke="#0F6E56" stroke-width="0.5"/>
+    <text x="543" y="330" font-family="sans-serif" font-size="13" font-weight="500" fill="#04342C" text-anchor="middle" dominant-baseline="central">知识与记忆</text>
+    <text x="543" y="350" font-family="sans-serif" font-size="12" fill="#0F6E56" text-anchor="middle" dominant-baseline="central">RAG 检索</text>
+    <text x="543" y="365" font-family="sans-serif" font-size="12" fill="#0F6E56" text-anchor="middle" dominant-baseline="central">按 uid 隔离</text>
+  </g>
+
+  <line x1="340" y1="392" x2="340" y2="416" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <g>
+    <rect x="60" y="418" width="170" height="28" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.5"/>
+    <text x="145" y="432" font-family="sans-serif" font-size="12" fill="#2C2C2A" text-anchor="middle" dominant-baseline="central">SQLite 业务库 · 24 表</text>
+  </g>
+  <g>
+    <rect x="255" y="418" width="170" height="28" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.5"/>
+    <text x="340" y="432" font-family="sans-serif" font-size="12" fill="#2C2C2A" text-anchor="middle" dominant-baseline="central">用户库 · 43 条已迁移</text>
+  </g>
+  <g>
+    <rect x="450" y="418" width="170" height="28" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.5"/>
+    <text x="535" y="432" font-family="sans-serif" font-size="12" fill="#2C2C2A" text-anchor="middle" dominant-baseline="central">向量索引 · 18713 chunks</text>
+  </g>
+</svg>

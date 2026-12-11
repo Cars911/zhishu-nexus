@@ -1,0 +1,539 @@
+/* ==========================================================================
+   智枢 · 聊天界面精修层
+   加载在所有既有样式（app.css / design.css / motion.css / copilot.css）之后。
+   只覆盖聊天相关组件，不改动登录、工作台和业务弹窗的既有视觉。
+   ========================================================================== */
+
+:root {
+    --ui-gap: 8px;
+    --ui-focus-ring: 2px;
+    --ui-inner-gap: 10px;
+}
+
+/* 暗色下全局降字重，抵消黑底白字的视觉膨胀 */
+body {
+    font-variant-numeric: tabular-nums;
+}
+
+html[data-theme="dark"] body {
+    font-weight: 300;
+}
+
+html[data-theme="dark"] :where(button, input, textarea, select) {
+    font-weight: 300;
+}
+
+.bubble,
+.bubble p,
+.bubble li,
+.bubble td,
+.bubble th,
+.toast-item,
+.import-file-name {
+    font-variant-numeric: tabular-nums;
+}
+
+/* 防孤字：支持 text-wrap: pretty 的浏览器优先，旧浏览器用 orphans/widows 兜底 */
+.bubble p,
+.bubble li,
+.message-text,
+.prose {
+    text-wrap: pretty;
+    orphans: 2;
+    widows: 2;
+}
+
+/* ==========================================================================
+   1. 聊天壳层：微色阶 + 单层内嵌线，不再用粗边框
+   ========================================================================== */
+.chat-shell {
+    position: relative;
+    gap: 0;
+    padding: var(--ui-gap);
+    background: var(--bg);
+}
+
+.chat-sidebar {
+    flex: 0 0 var(--chat-sidebar-w, 218px);
+    width: var(--chat-sidebar-w, 218px);
+    min-width: 0;
+    border-right: 0;
+    border-radius: var(--r-2);
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--border-light);
+}
+
+.chat-sidebar[hidden] {
+    display: none !important;
+}
+
+.chat-sidebar-head {
+    padding: 10px 10px 14px;
+}
+
+.chat-sidebar-current {
+    border: 0;
+    background: var(--brand-soft);
+    box-shadow: inset 2px 0 0 var(--brand);
+}
+
+.chat-sidebar-action {
+    border: 0;
+    background: var(--surface-2);
+}
+
+.chat-sidebar-action:hover {
+    border: 0;
+    background: var(--surface-3);
+    color: var(--brand);
+}
+
+/* 拖拽分隔线：内嵌 1px 线，不占布局 */
+.chat-sidebar-resizer {
+    position: relative;
+    flex: 0 0 8px;
+    z-index: 21;
+    cursor: col-resize;
+    touch-action: none;
+}
+
+.chat-sidebar-resizer::before {
+    content: "";
+    position: absolute;
+    top: 12px;
+    bottom: 12px;
+    left: 50%;
+    width: 1px;
+    transform: translateX(-50%);
+    background: var(--border-light);
+    transition: background-color .12s var(--ease);
+}
+
+.chat-sidebar-resizer:hover::before,
+.chat-shell.is-dragging .chat-sidebar-resizer::before {
+    background: var(--brand);
+}
+
+.chat-sidebar-resizer:focus-visible {
+    outline: 2px solid var(--brand-ring);
+    outline-offset: -2px;
+    border-radius: 6px;
+}
+
+.chat-shell.is-sidebar-collapsed .chat-sidebar-resizer {
+    flex-basis: 6px;
+}
+
+/* 拖拽时的 30% 遮罩：只盖聊天壳层，提示正在调整分屏 */
+.chat-drag-mask {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    border-radius: var(--r-2);
+    background: rgb(8 10 16 / .3);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .12s var(--ease);
+}
+
+.chat-shell.is-dragging .chat-drag-mask {
+    opacity: 1;
+}
+
+.chat-shell.is-dragging {
+    user-select: none;
+}
+
+.chat-layout {
+    position: relative;
+    min-width: 0;
+    border: 0;
+    border-radius: var(--r-2);
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--border-light);
+    overflow: hidden;
+}
+
+.chat-header {
+    height: 56px;
+    border-bottom: 0;
+    background: var(--surface);
+    box-shadow: inset 0 -1px 0 var(--border-light);
+}
+
+/* design.css 在 header 上另有一条渐变伪线，这里统一收成内嵌单线 */
+.chat-header::after {
+    display: none;
+}
+
+.chat-header .btn-ghost,
+.chat-header .toggle-btn {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+}
+
+.chat-header .btn-ghost:hover,
+.chat-header .toggle-btn:hover {
+    border-color: transparent;
+    background: var(--surface-2);
+}
+
+.chat-header .toggle-btn.active {
+    border-color: transparent;
+    background: var(--brand-soft);
+}
+
+.mode-tag {
+    border: 0;
+    background: var(--brand-soft);
+}
+
+.messages {
+    background: var(--bg);
+    scroll-behavior: auto;
+}
+
+/* ==========================================================================
+   2. 消息：单层内嵌轮廓 + 头像/气泡微色阶
+   ========================================================================== */
+.avatar-sm {
+    border: 0;
+    background: var(--surface-2);
+    border-radius: var(--r-1);
+    color: var(--ink-2);
+    font-weight: 600;
+}
+
+.msg.user .avatar-sm {
+    border: 0;
+    background: var(--ink);
+    color: var(--bg);
+}
+
+.bubble {
+    border: 0;
+    border-radius: var(--r-1);
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--border-light);
+}
+
+.msg.user .bubble {
+    border: 0;
+    border-radius: var(--r-1);
+    box-shadow: none;
+}
+
+.bubble :where(.icon, svg) {
+    vertical-align: -.14em;
+}
+
+/* 点赞：默认半显，hover/focus 完整显示；无 hover 设备常显 */
+.msg-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 26px;
+    margin-top: 4px;
+    padding-left: 2px;
+    opacity: .62;
+    transform: translateY(-2px);
+    transition: opacity .16s var(--ease), transform .16s var(--ease);
+}
+
+.msg-actions[hidden] {
+    display: none !important;
+}
+
+.msg:hover .msg-actions,
+.msg:focus-within .msg-actions {
+    opacity: 1;
+    transform: none;
+}
+
+@media (hover: none) {
+    .msg-actions { opacity: 1; transform: none; }
+}
+
+.msg-like {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 26px;
+    padding: 3px 8px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ink-3);
+    font-size: var(--fs-12);
+    line-height: 1;
+}
+
+.msg-like:hover {
+    background: var(--surface-2);
+    color: var(--ink-2);
+}
+
+.msg-like[aria-pressed="true"] {
+    background: var(--brand-soft);
+    color: var(--brand);
+}
+
+.msg-like.is-popping .icon {
+    animation: msg-like-pop .42s cubic-bezier(.2, 1.4, .35, 1);
+}
+
+@keyframes msg-like-pop {
+    0% { transform: scale(1); }
+    30% { transform: scale(1.05); }
+    65% { transform: scale(.97); }
+    100% { transform: scale(1); }
+}
+
+/* ==========================================================================
+   3. 流式文字：逐字从 blur(2px) 渐显
+   ========================================================================== */
+.stream-char {
+    display: inline-block;
+    opacity: 0;
+    filter: blur(2px);
+    transform: translateY(2px);
+    white-space: pre-wrap;
+    animation: stream-char-in .3s var(--ease) both;
+    will-change: opacity, filter, transform;
+}
+
+@keyframes stream-char-in {
+    to {
+        opacity: 1;
+        filter: blur(0);
+        transform: none;
+    }
+}
+
+/* ==========================================================================
+   4. 输入区：无边框 + 双环咬合焦点
+   ========================================================================== */
+.input-area {
+    border-top: 0;
+    background: var(--surface);
+    box-shadow: inset 0 1px 0 var(--border-light);
+}
+
+.input-area textarea {
+    border: 0;
+    background: var(--surface-2);
+    box-shadow: inset 0 0 0 1px var(--border-light);
+}
+
+.chat-layout .input-area textarea:focus,
+.chat-layout .input-area textarea:focus-visible {
+    outline: none;
+    border: 0;
+    background: var(--surface);
+    box-shadow:
+        0 0 0 var(--ui-focus-ring) var(--brand),
+        0 0 0 7px var(--brand-soft);
+}
+
+/* ==========================================================================
+   5. 跳至最新
+   ========================================================================== */
+.jump-latest {
+    position: absolute;
+    right: 18px;
+    bottom: calc(86px + env(safe-area-inset-bottom));
+    z-index: 8;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 32px;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--surface) 86%, transparent);
+    color: var(--ink-2);
+    font-size: var(--fs-12);
+    font-weight: 500;
+    box-shadow: 0 8px 24px rgb(15 23 42 / .14);
+    backdrop-filter: blur(10px);
+    opacity: 1;
+    transform: none;
+    transition: background-color .16s var(--ease), color .16s var(--ease);
+}
+
+.jump-latest:hover {
+    background: var(--surface-3);
+    color: var(--ink);
+}
+
+.jump-latest[hidden] {
+    display: none !important;
+}
+
+/* ==========================================================================
+   6. Toast：去掉左侧粗色条，保留图标语义与微色阶
+   ========================================================================== */
+.toast-item {
+    border: 0 !important;
+    border-left: 0 !important;
+    border-radius: 14px;
+    background: var(--surface-3);
+    color: var(--ink);
+    box-shadow: 0 12px 30px rgb(15 23 42 / .16);
+}
+
+/* ==========================================================================
+   7. 响应式：移动端不显示拖拽把手；侧边栏本来由 app.css 隐藏
+   ========================================================================== */
+@media (max-width: 900px) {
+    .chat-sidebar-resizer {
+        display: none !important;
+    }
+
+    .chat-shell {
+        padding: 0;
+    }
+
+    .chat-layout {
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .jump-latest {
+        right: 12px;
+        bottom: calc(80px + env(safe-area-inset-bottom));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .stream-char,
+    .msg-like.is-popping .icon {
+        animation: none !important;
+        opacity: 1;
+        filter: none;
+        transform: none;
+    }
+}
+
+/* ==========================================================================
+   8. 骨架屏：流动光效的灰色占位块，替代单调转圈
+   ========================================================================== */
+.nx-skeleton-group {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: var(--s-4, 16px);
+}
+
+.nx-skeleton-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.nx-skeleton {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--r-1, 8px);
+    background: var(--surface-2);
+    box-shadow: inset 0 0 0 1px var(--border-light);
+}
+
+.nx-skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+        90deg,
+        transparent,
+        color-mix(in srgb, var(--surface) 55%, transparent),
+        transparent
+    );
+    animation: nx-skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+.nx-skeleton-avatar {
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+}
+
+.nx-skeleton-line { height: 14px; }
+.nx-skeleton-line.w-40 { width: 40%; }
+.nx-skeleton-line.w-60 { width: 60%; }
+.nx-skeleton-line.w-80 { width: 80%; }
+
+@keyframes nx-skeleton-shimmer {
+    100% { transform: translateX(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nx-skeleton::after { animation: none; }
+}
+
+/* ==========================================================================
+   9. 空状态：图标胶囊 + 欢迎语 / 暂无提示
+   ========================================================================== */
+.nx-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: auto;
+    padding: 32px 20px;
+    text-align: center;
+    color: var(--ink-3);
+}
+
+.nx-empty .nx-empty-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--brand-soft);
+    color: var(--brand);
+}
+
+.nx-empty .nx-empty-icon svg { width: 22px; height: 22px; }
+
+.nx-empty h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.nx-empty p {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.7;
+}
+
+.nx-empty-list {
+    list-style: none;
+    padding: 14px 4px;
+    text-align: center;
+    color: var(--ink-3);
+    font-size: 12.5px;
+}
+
+/* ==========================================================================
+   10. 主题切换平滑过渡：仅背景色 / 文字色 0.4s ease，避免切主题闪屏
+   ========================================================================== */
+html,
+body {
+    transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html,
+    body {
+        transition: none;
+    }
+}

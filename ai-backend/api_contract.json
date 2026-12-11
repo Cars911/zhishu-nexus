@@ -1,0 +1,539 @@
+{
+  "version": 1,
+  "operations": [
+    {
+      "path": "/health",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/pair/android/crypto.py",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/pair/android/setup",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/pair/android/setup_android.sh",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/pair/crypto.js",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/pair/crypto.py",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/pair/ios/client.js",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/pair/ios/crypto_web.js",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/pair/ios/setup",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/pair/ios/setup.js",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/pair/setup",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/admin/archives",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/admin/auth/login",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/admin/broadcast",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/admin/chat-history",
+      "methods": [
+        "DELETE",
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/admin/chat-stats",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/admin/db/decrypt-context",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/admin/db/query",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/admin/db/tables",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/admin/logs",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/admin/recruitment/applications",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/admin/recruitment/applications/{application_id}",
+      "methods": [
+        "PATCH"
+      ]
+    },
+    {
+      "path": "/v1/admin/risk-logs",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/admin/stream",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/admin/users",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/archive/cancel",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/archive/chunk",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/archive/complete",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/archive/init",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/archive/status",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/auth/login",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/auth/me",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/auth/register",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/broadcast/subscribe",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/calc",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/chat",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/chat/stream",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/client/error",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/client/log",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/context",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/context/key-exchange",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/context/list",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/context/load",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/context/save/chunk",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/context/save/complete",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/context/save/init",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/data/conversations",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/data/memories",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/data/state",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/data/sync",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/devices",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/devices/register",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/draw",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/draw/url",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/essay/generate",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/forum/notifications",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/forum/notifications/{notification_id}/read",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/forum/posts",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/forum/posts/{post_id}",
+      "methods": [
+        "DELETE",
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/forum/posts/{post_id}/comments",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/forum/posts/{post_id}/favorite",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/forum/posts/{post_id}/like",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/forum/reports",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/forum/tags",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/forum/treeholes",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/forum/treeholes/{treehole_id}",
+      "methods": [
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/v1/forum/treeholes/{treehole_id}/replies",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/homework/solve",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/intent",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/map",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/persona",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/public-links",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/python/onboard",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/python/projects",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/python/projects/{project_id}",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/python/projects/{project_id}/save",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/recruitment/applications",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/search",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/stats/realtime",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/system/restart",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/sso/authorize",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/sso/device/authorize",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/sso/device/start",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/sso/device/token",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/sso/register",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/sso/session",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/sso/token",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/sso/logout",
+      "methods": [
+        "POST"
+      ]
+    }
+  ]
+}

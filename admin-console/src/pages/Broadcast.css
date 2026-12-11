@@ -1,0 +1,282 @@
+.bc-page {
+  gap: 20px;
+}
+
+.bc-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.85fr);
+  gap: 16px;
+  align-items: start;
+}
+
+/* 编辑表单 */
+.bc-form-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.bc-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bc-textarea {
+  min-height: 170px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.bc-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+}
+
+.bc-level-field {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.bc-level-field legend {
+  margin-bottom: 6px;
+  padding: 0;
+}
+
+.bc-level-options {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.bc-level-option {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.bc-level-option input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.bc-level-option:hover {
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+
+.bc-level-option:focus-within {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.bc-level-option.active {
+  border-color: rgba(77, 107, 254, 0.35);
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+/* 预览 */
+.bc-preview {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.bc-preview-text {
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+
+.bc-preview-hint {
+  margin-left: auto;
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+
+.bc-send {
+  width: 100%;
+  height: 44px;
+  font-size: 14px;
+}
+
+.bc-form-body .notice {
+  margin: 0;
+}
+
+/* 侧栏 */
+.bc-side {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.bc-side-head {
+  border-top: 1px solid var(--border);
+}
+
+.bc-side-notice {
+  margin: 10px 14px 0;
+}
+
+.bc-user-list {
+  max-height: 250px;
+  overflow-y: auto;
+  padding: 8px;
+}
+
+.bc-user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 8px;
+  text-align: left;
+  transition: background-color 0.15s ease;
+}
+
+.bc-user:hover {
+  background: var(--surface-2);
+}
+
+.bc-user.active {
+  background: var(--brand-soft);
+}
+
+.bc-user-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink-3);
+}
+
+.bc-user.active .bc-user-dot {
+  background: var(--brand);
+}
+
+.bc-user-name {
+  flex: 1;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bc-user.active .bc-user-name {
+  color: var(--brand);
+}
+
+.bc-user-meta {
+  flex: none;
+  color: var(--ink-3);
+  font-size: 11px;
+}
+
+.bc-more {
+  padding: 8px 10px 4px;
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+
+.bc-log-list {
+  max-height: 300px;
+  overflow-y: auto;
+  padding: 4px 16px 14px;
+}
+
+.bc-log {
+  display: flex;
+  gap: 9px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.bc-log:last-child {
+  border-bottom: 0;
+}
+
+.bc-log-icon {
+  flex: none;
+  margin-top: 3px;
+}
+
+.bc-log-icon.info {
+  color: var(--brand);
+}
+
+.bc-log-icon.warning {
+  color: var(--warning);
+}
+
+.bc-log-icon.error {
+  color: var(--danger);
+}
+
+.bc-log-body {
+  min-width: 0;
+}
+
+.bc-log-msg {
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.bc-log-meta {
+  margin-top: 3px;
+  color: var(--ink-3);
+  font-size: 11px;
+}
+
+@media (max-width: 1060px) {
+  .bc-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bc-user-list,
+  .bc-log-list {
+    max-height: 260px;
+  }
+}
+
+@media (max-width: 640px) {
+  .bc-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bc-preview-hint {
+    margin-left: 0;
+  }
+
+  .bc-level-option,
+  .bc-user {
+    min-height: 44px;
+  }
+}

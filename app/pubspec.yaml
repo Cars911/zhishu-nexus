@@ -1,0 +1,25 @@
+name: ai_chat_app
+description: 智枢 Ai Chat 多端应用（Android / iOS / Windows / Web）
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+  flutter: ">=3.10.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  dio: ^5.7.0
+  flutter_secure_storage: ^9.0.0
+  url_launcher: ^6.3.0
+  crypto: ^3.0.0
+  webview_flutter: ^4.10.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^2.0.0
+
+flutter:
+  uses-material-design: true

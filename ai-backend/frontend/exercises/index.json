@@ -1,0 +1,16 @@
+[
+  {
+    "id": "sample-math",
+    "title": "高一数学：函数与方程专题",
+    "publisher": "示例教研工作室",
+    "copyright": "本资料仅用于个人学习交流，版权归原出版社所有；转载、商用请获授权。示例数据，请替换为真实习题与版权声明。",
+    "file": "sample-math.md"
+  },
+  {
+    "id": "sample-english",
+    "title": "高中英语：阅读理解与语法填空",
+    "publisher": "示例英语教研组",
+    "copyright": "本资料仅用于个人学习交流，版权归原出版社所有；转载、商用请获授权。示例数据，请替换为真实习题与版权声明。",
+    "file": "sample-english.md"
+  }
+]

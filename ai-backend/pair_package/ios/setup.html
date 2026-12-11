@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iOS 客户端设置 · 智枢</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Inter","PingFang SC","Microsoft YaHei","Source Han Sans SC","Noto Sans SC",system-ui,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:#f5f5f7;color:#1d1d1f;padding:20px;max-width:520px;margin:0 auto}
+  h1{font-size:24px;font-weight:700;margin-bottom:6px}
+  .sub{color:#86868b;font-size:15px;margin-bottom:24px}
+  .card{background:#fff;border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 2px 12px rgba(0,0,0,0.04)}
+  .card h3{font-size:17px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+  .card p{font-size:14px;color:#6e6e73;line-height:1.6;margin-bottom:8px}
+  .num{display:inline-flex;width:24px;height:24px;border-radius:50%;background:#007aff;color:#fff;align-items:center;justify-content:center;font-size:13px;font-weight:600}
+  .step{display:flex;gap:12px;margin-bottom:12px}
+  .step-body{flex:1}
+  .step-body code{background:#f5f5f7;padding:2px 6px;border-radius:4px;font-size:13px}
+  .dl{display:block;padding:14px;background:#007aff;color:#fff;text-decoration:none;border-radius:12px;text-align:center;font-weight:600;font-size:16px;margin-top:12px}
+  .dl:active{opacity:.7}
+  .dl.alt{background:#f5f5f7;color:#1d1d1f}
+  .warn{background:#fff8e1;border-left:4px solid #ffb300;padding:12px;border-radius:8px;font-size:13px;color:#795548;margin-top:12px}
+  .back{color:#007aff;text-decoration:none;font-size:14px;margin-bottom:16px;display:inline-block}
+</style>
+</head>
+<body>
+<a href="/pair/setup" class="back">← 返回选择</a>
+<h1><svg viewBox="0 0 24 24" width="1em" height="1em" style="vertical-align:-0.15em" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></svg> iOS 客户端设置</h1>
+<p class="sub">使用 Scriptable 实现 ECDH 端到端加密</p>
+
+<div class="card">
+  <div class="step">
+    <span class="num">1</span>
+    <div class="step-body">
+      <h3>安装 Scriptable</h3>
+      <p>在 App Store 搜索并安装 <strong>Scriptable</strong>（免费，由 Simon Støvring 开发）。</p>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="step">
+    <span class="num">2</span>
+    <div class="step-body">
+      <h3>下载加密核心</h3>
+      <p>在 Safari 中长按下方链接，选择"下载链接文件"。然后在 Scriptable 中新建脚本，粘贴下载的内容并命名为 <code>crypto_web</code>。</p>
+      <a href="/pair/ios/crypto_web.js" class="dl" download>↓ 下载 crypto_web.js</a>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="step">
+    <span class="num">3</span>
+    <div class="step-body">
+      <h3>下载主客户端</h3>
+      <p>下载 <code>client.js</code>，在 Scriptable 中新建脚本命名为 <code>client</code> 并粘贴内容。同时下载 <code>setup.js</code> 命名为 <code>setup</code>。</p>
+      <a href="/pair/ios/client.js" class="dl" download style="margin-bottom:10px">↓ 下载 client.js（主客户端）</a>
+      <a href="/pair/ios/setup.js" class="dl alt" download>↓ 下载 setup.js（首次设置）</a>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="step">
+    <span class="num">4</span>
+    <div class="step-body">
+      <h3>运行首次设置</h3>
+      <p>打开 Scriptable，运行 <code>setup</code> 脚本。它会自动下载加密核心到 iCloud 并生成设备 ID。</p>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="step">
+    <span class="num">5</span>
+    <div class="step-body">
+      <h3>开始使用</h3>
+      <p>运行 <code>client</code> 脚本，选择操作：</p>
+      <p><svg viewBox="0 0 24 24" width="1em" height="1em" style="vertical-align:-0.15em" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> <strong>登录</strong> — 获取访问令牌<br>
+      ↑ <strong>同步上传</strong> — ECDH 加密后上传本地数据<br>
+      ↓ <strong>下载解密</strong> — 从服务器下载并解密存档<br>
+      + <strong>添加对话</strong> — 记录本地待同步内容</p>
+    </div>
+  </div>
+</div>
+
+<div class="warn">
+  <strong><svg viewBox="0 0 24 24" width="1em" height="1em" style="vertical-align:-0.15em" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg> 工作原理</strong><br>
+  客户端每次会话生成临时 ECDH 密钥对，与服务器协商出共享密钥。数据用 AES-256-GCM 加密后分片上传，服务器无法看到明文。密钥仅在内存中存在，不持久化。
+</div>
+
+</body>
+</html>

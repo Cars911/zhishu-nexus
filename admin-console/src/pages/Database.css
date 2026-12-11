@@ -1,0 +1,270 @@
+.db-page {
+  gap: 16px;
+}
+
+.db-body {
+  display: grid;
+  grid-template-columns: 238px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+/* 左：表列表 */
+.db-sidebar {
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  max-height: calc(100dvh - 258px);
+  overflow: hidden;
+}
+
+.db-sidebar-head {
+  padding: 11px 14px;
+}
+
+.db-table-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 6px;
+}
+
+.db-table-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 6px;
+  color: var(--ink-2);
+  text-align: left;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.db-table-item:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.db-table-item.active {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.db-table-name {
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.db-table-count {
+  flex: none;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  color: var(--ink-3);
+  font-size: 10.5px;
+}
+
+.db-table-item.active .db-table-count {
+  background: var(--surface);
+  color: var(--brand);
+}
+
+/* 右：数据 */
+.db-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.db-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.db-search-field {
+  flex: 1 1 220px;
+  max-width: 340px;
+}
+
+.db-search-field .input {
+  height: 34px;
+  font-size: 12.5px;
+}
+
+.db-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.db-cat-select {
+  width: auto;
+  max-width: 210px;
+  height: 32px;
+  padding: 0 28px 0 10px;
+  font-size: 12px;
+}
+
+.db-table-wrap {
+  min-height: 280px;
+}
+
+.db-scroll {
+  max-height: calc(100dvh - 380px);
+  overflow: auto;
+}
+
+.db-table {
+  min-width: 720px;
+  font-size: 12px;
+}
+
+.db-table th,
+.db-table td {
+  padding: 9px 12px;
+}
+
+.db-table td {
+  max-width: 380px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.db-table .db-summary {
+  max-width: 460px;
+  color: var(--ink-2);
+}
+
+.db-null {
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.db-binary {
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+/* 解密面板 */
+.db-decrypt {
+  margin: 12px 14px 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.db-decrypt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.db-decrypt-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.db-decrypt-json {
+  max-height: 260px;
+  margin: 0;
+  padding: 12px;
+  overflow: auto;
+  color: var(--ink-2);
+  font-size: 11.5px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* 分页 */
+.db-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 11px 14px;
+  border-top: 1px solid var(--border);
+  margin-top: auto;
+}
+
+.db-pager-btns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 1060px) {
+  .db-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .db-sidebar {
+    position: static;
+    max-height: none;
+  }
+
+  .db-table-list {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 8px;
+  }
+
+  .db-table-item {
+    flex: none;
+    width: auto;
+    min-height: 44px;
+    border: 1px solid var(--border);
+  }
+
+  .db-cat-select {
+    height: 44px;
+  }
+
+  .db-table-item.active {
+    border-color: rgba(77, 107, 254, 0.3);
+  }
+
+  .db-scroll {
+    max-height: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .db-search-field {
+    max-width: none;
+  }
+
+  .db-toolbar {
+    align-items: stretch;
+  }
+
+  .db-toolbar-right {
+    width: 100%;
+  }
+}

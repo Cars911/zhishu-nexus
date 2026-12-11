@@ -1,0 +1,425 @@
+:root {
+  /* 颜色唯一真源 = /design-system/variables.css（由 /theme.js 驱动） */
+  font-family: "Inter", "PingFang SC", "Microsoft YaHei", "Source Han Sans SC",
+    "Noto Sans SC", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(circle at 15% 15%, rgba(59, 130, 246, .13), transparent 28rem),
+    radial-gradient(circle at 90% 85%, rgba(139, 92, 246, .11), transparent 28rem),
+    var(--bg-color, #f8fafc);
+}
+
+.shell {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 28px 16px;
+}
+
+.card {
+  width: min(100%, 430px);
+  padding: 36px;
+  border: 1px solid rgba(148, 163, 184, .24);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, .96);
+  box-shadow: 0 24px 80px rgba(30, 41, 59, .12);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #1e293b;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.brand-mark {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 11px;
+  background: #2563eb;
+  color: white;
+  font-size: 13px;
+}
+
+.eyebrow {
+  margin: 34px 0 8px;
+  color: #2563eb;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .14em;
+}
+
+h1 { margin: 0; font-size: 28px; letter-spacing: -.03em; }
+.description { margin: 9px 0 26px; color: #64748b; font-size: 14px; line-height: 1.65; }
+
+.field { display: grid; gap: 7px; margin: 0 0 16px; }
+.field span { color: #334155; font-size: 13px; font-weight: 600; }
+.field input {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 16px;
+  outline: none;
+  background: white;
+  color: #1e293b;
+  font: inherit;
+}
+.field input:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, .14); }
+.field[hidden], [hidden] { display: none !important; }
+.slide-captcha { margin: 4px 0 12px; }
+
+.sc-stage {
+  position: relative;
+  width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0f172a;
+  user-select: none;
+}
+
+.sc-bg, .sc-piece {
+  display: block;
+  border-radius: 12px;
+}
+
+.sc-piece {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .35);
+  pointer-events: none;
+}
+
+.sc-tip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 6px 10px;
+  font-size: 12px;
+  color: #fff;
+  background: linear-gradient(transparent, rgba(15, 23, 42, .65));
+  text-align: center;
+}
+.sc-tip[data-error="true"] { color: #fecaca; }
+.sc-tip[data-error="false"] { color: #bbf7d0; }
+
+.sc-refresh {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, .55);
+  color: #fff;
+  cursor: pointer;
+  font-size: 15px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+}
+.sc-icon { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.sc-refresh:hover { background: rgba(15, 23, 42, .8); }
+
+.sc-track {
+  position: relative;
+  height: 42px;
+  margin-top: 10px;
+  border-radius: 16px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.sc-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 0;
+  background: #bfdbfe;
+  transition: width .05s linear;
+}
+.sc-fill.sc-ok { background: #86efac; }
+
+.sc-handle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 46px;
+  height: 42px;
+  border: 0;
+  border-radius: 14px;
+  background: #3b82f6;
+  color: #fff;
+  font-size: 18px;
+  cursor: grab;
+  touch-action: none;
+  display: grid;
+  place-items: center;
+}
+.sc-handle:hover { background: #1d4ed8; }
+.sc-handle:disabled { background: #16a34a; cursor: default; }
+.sc-handle:active { cursor: grabbing; }
+
+.primary {
+  width: 100%;
+  height: 46px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--brand-gradient, linear-gradient(135deg, #3b82f6, #8b5cf6));
+  color: white;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  box-shadow: 0 8px 22px -8px rgba(59, 130, 246, .5),
+    0 4px 10px -4px rgba(139, 92, 246, .32),
+    inset 0 1px 0 rgba(255, 255, 255, .25);
+  transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
+}
+.primary:hover { transform: translateY(-1px); filter: brightness(1.04); background: var(--brand-gradient, linear-gradient(135deg, #3b82f6, #8b5cf6)); box-shadow: 0 12px 28px -8px rgba(59, 130, 246, .58), 0 6px 14px -4px rgba(139, 92, 246, .4), inset 0 1px 0 rgba(255, 255, 255, .3); }
+.primary:disabled { cursor: wait; opacity: .68; }
+
+.consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 14px;
+  color: var(--text-secondary, #64748b);
+  font-size: 11px;
+  line-height: 1.55;
+  text-align: left;
+  cursor: pointer;
+}
+.consent input {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  margin: 2px 0 0;
+  accent-color: #2563eb;
+  cursor: pointer;
+}
+.consent span { min-width: 0; }
+.consent a { color: var(--text-primary, #334155); text-decoration: underline; text-underline-offset: 2px; }
+.consent a:hover { color: #2563eb; }
+
+.registration { margin-top: 16px; text-align: center; }
+.text-button { padding: 6px 10px; border: 0; background: transparent; color: #2563eb; cursor: pointer; font: inherit; }
+.notice { margin: 0 0 16px; padding: 11px 12px; border-radius: 16px; background: #eff6ff; color: #1d4ed8; font-size: 13px; line-height: 1.5; }
+.notice[data-error="true"] { background: #fef2f2; color: #b91c1c; }
+.session-box { display: grid; gap: 7px; margin: 0 0 16px; padding: 14px; border: 1px solid #bfdbfe; border-radius: 16px; background: #eff6ff; color: #1e3a8a; font-size: 13px; }
+.footer { margin: 24px 0 0; color: #94a3b8; font-size: 11px; line-height: 1.6; text-align: center; }
+.footer a { color: inherit; text-decoration: none; }
+.footer a:hover { color: #2563eb; }
+
+@media (max-width: 480px) {
+  .card { padding: 28px 22px; }
+}
+
+
+/* ---- 移动端优化（2026-11-07）----
+   覆盖式追加，保留上方桌面端原始规则不变，便于回滚与对照。 */
+body { min-width: 0; min-height: 100vh; min-height: 100dvh; }
+
+.shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: max(28px, env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+}
+
+/* iOS Safari 聚焦字号 <16px 时会自动放大整个页面，这里显式锁定 */
+.field input { min-height: 44px; font-size: 16px; }
+
+.primary, .text-button { -webkit-tap-highlight-color: transparent; }
+.primary { min-height: 48px; }
+.text-button { min-height: 44px; padding: 10px 14px; }
+
+/* 滑动拼图：画布按容器等比缩放，滑块保持 >=44px 触摸目标 */
+.sc-stage { width: 100%; max-width: 300px; margin: 0 auto; -webkit-user-select: none; touch-action: pan-y; }
+.sc-bg { width: 100%; height: auto; }
+.sc-tip { line-height: 1.4; }
+.sc-refresh { width: 34px; height: 34px; font-size: 16px; }
+.sc-track { width: 100%; max-width: 300px; height: 46px; margin: 10px auto 0; }
+.sc-handle { width: 50px; height: 46px; -webkit-tap-highlight-color: transparent; }
+
+@media (max-width: 480px) {
+  .shell {
+    align-items: start;
+    padding: max(14px, env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));
+  }
+  .card { padding: 24px 18px; border-radius: 16px; box-shadow: 0 12px 36px rgba(30, 41, 59, .10); }
+  .eyebrow { margin-top: 22px; }
+  .footer { margin-top: 18px; }
+  .sc-tip { font-size: 11px; padding: 5px 8px; }
+}
+
+@media (max-width: 360px) {
+  .card { padding: 20px 14px; }
+  .shell { padding-left: 8px; padding-right: 8px; }
+  .field { margin-bottom: 13px; }
+}
+
+/* 横屏（如手机旋转、折叠机）：避免卡片被地址栏挤到不可滚动 */
+@media (max-height: 540px) and (orientation: landscape) {
+  .shell { align-items: start; }
+  .card { padding: 20px 24px; }
+  .eyebrow { margin-top: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-fill { transition: none; }
+}
+
+
+/* ===== 深色主题（由 <html data-theme="dark"> 驱动） =====
+   浅色样式保持原样零回归；这里只反转表面与文字，颜色全部取自
+   /design-system/variables.css，不写死任何色值。 */
+.card { position: relative; }
+.theme-toggle {
+  position: absolute; top: 18px; right: 18px;
+  width: 44px; height: 44px;
+  display: grid; place-items: center;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-control);
+  background: var(--card-bg-soft);
+  color: var(--text-primary);
+}
+html[data-theme="dark"] body {
+  background:
+    radial-gradient(circle at 15% 15%, var(--halo-1), transparent 28rem),
+    radial-gradient(circle at 90% 85%, var(--halo-2), transparent 28rem),
+    var(--bg-color);
+  color: var(--text-primary);
+}
+html[data-theme="dark"] .card { background: var(--card-bg); border-color: var(--border-color); box-shadow: var(--card-shadow), var(--card-glow); }
+html[data-theme="dark"] .brand { color: var(--text-primary); }
+html[data-theme="dark"] .brand-mark { background: var(--brand-gradient); color: var(--brand-contrast); }
+html[data-theme="dark"] .eyebrow,
+html[data-theme="dark"] .text-button { color: var(--brand-primary); }
+html[data-theme="dark"] .description,
+html[data-theme="dark"] .field span,
+html[data-theme="dark"] .footer { color: var(--text-secondary); }
+html[data-theme="dark"] .field input { background: var(--card-bg); color: var(--text-primary); border-color: var(--border-color); }
+html[data-theme="dark"] .field input:focus { border-color: var(--brand-primary); box-shadow: 0 0 0 3px var(--brand-ring); }
+html[data-theme="dark"] .sc-stage { background: var(--card-bg-soft); }
+html[data-theme="dark"] .sc-track { background: var(--card-bg-soft); }
+html[data-theme="dark"] .sc-fill { background: var(--brand-soft); }
+html[data-theme="dark"] .sc-handle { background: var(--brand-gradient); color: var(--brand-contrast); }
+html[data-theme="dark"] .sc-refresh { background: var(--overlay-color); }
+html[data-theme="dark"] .primary { background: var(--brand-gradient); color: var(--brand-contrast); }
+html[data-theme="dark"] .notice { background: var(--brand-soft); color: var(--text-primary); }
+html[data-theme="dark"] .notice[data-error="true"] { background: var(--card-bg-soft); color: var(--text-primary); }
+html[data-theme="dark"] .session-box { background: var(--card-bg-soft); border-color: var(--border-color); color: var(--text-primary); }
+
+
+/* ===== 微信一键登录（统一登录网关页）=====
+   仅 MicroMessenger UA 且非 PKCE 设备授权流程时由内联脚本去掉 hidden。
+   微信绿是品牌色，深浅主题都保持一致；其余颜色取自主题变量。 */
+.wechat-login[hidden] { display: none; }
+
+.wechat-divider {
+  display: flex; align-items: center; gap: 12px;
+  margin: 22px 0 0;
+  color: var(--text-secondary, #64748b);
+  font-size: 12px;
+}
+.wechat-divider::before,
+.wechat-divider::after {
+  content: ""; flex: 1; height: 1px;
+  background: var(--border-color, rgba(15, 23, 42, .12));
+}
+.wechat-divider span { flex: none; }
+
+.wechat-button {
+  display: flex; align-items: center; justify-content: center; gap: 9px;
+  width: 100%; margin-top: 14px; padding: 12px 20px;
+  border: 0; border-radius: var(--radius-control, 16px);
+  background: linear-gradient(135deg, #07c160, #06ad56);
+  color: #fff; font: inherit; font-size: 15px; font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 14px 34px -18px rgba(7, 193, 96, .75);
+  transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
+}
+.wechat-button:hover { filter: brightness(1.06); box-shadow: 0 16px 36px -16px rgba(7, 193, 96, .85); }
+.wechat-button:focus-visible { outline: 3px solid rgba(7, 193, 96, .35); outline-offset: 2px; }
+.wechat-button:active { transform: translateY(1px); }
+.wechat-button:disabled { opacity: .5; cursor: not-allowed; filter: none; transform: none; box-shadow: none; }
+.wechat-button .wechat-icon { width: 21px; height: 21px; flex: none; }
+
+/* 非微信浏览器：弱化展示，点击只给提示，不跳到会失败的授权页 */
+.wechat-login.is-outside-wechat .wechat-button {
+  background: transparent;
+  color: #069c4e;
+  border: 1px solid rgba(7, 193, 96, .55);
+  box-shadow: none;
+}
+.wechat-login.is-outside-wechat .wechat-button:hover {
+  background: rgba(7, 193, 96, .07);
+  filter: none;
+  box-shadow: none;
+}
+html[data-theme="dark"] .wechat-login.is-outside-wechat .wechat-button { color: #3ddc84; }
+.wechat-hint {
+  margin: 10px 0 0; text-align: center;
+  color: var(--text-secondary, #64748b); font-size: 12px;
+}
+.wechat-hint[hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wechat-button { transition: none; }
+}
+
+/* ===== 指纹 / 面容登录（统一登录网关页）=====
+   账密与微信入口之后追加；只有浏览器支持平台认证器且用户已勾选隐私协议时显示。 */
+.biometric-login { margin-top: 4px; }
+.biometric-button {
+  display: flex; align-items: center; justify-content: center; gap: 9px;
+  width: 100%; padding: 12px 18px;
+  border: 1px solid rgba(59, 130, 246, .38);
+  border-radius: var(--radius-control, 16px);
+  background: rgba(59, 130, 246, .08);
+  color: var(--brand-primary, #2563eb);
+  font: inherit; font-size: 15px; font-weight: 600;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease, transform .15s ease;
+}
+.biometric-button:hover { background: rgba(59, 130, 246, .14); border-color: rgba(59, 130, 246, .6); }
+.biometric-button:focus-visible { outline: 3px solid rgba(59, 130, 246, .3); outline-offset: 2px; }
+.biometric-button:active { transform: translateY(1px); }
+.biometric-button:disabled { opacity: .55; cursor: wait; transform: none; }
+.biometric-icon { width: 22px; height: 22px; flex: none; }
+.biometric-hint {
+  margin: 9px 0 0; text-align: center;
+  color: var(--text-secondary, #64748b); font-size: 12px; line-height: 1.55;
+}
+.biometric-account {
+  margin: 0 0 14px; padding: 10px 12px;
+  border-radius: 12px; background: rgba(59, 130, 246, .08);
+  color: var(--text-secondary, #64748b); font-size: 13px;
+}
+.biometric-account strong { color: var(--text-primary, #1e293b); font-weight: 700; }
+.biometric-actions { display: flex; justify-content: space-between; gap: 10px; margin-top: 4px; }
+.biometric-actions .text-button { font-size: 12px; }
+.biometric-error {
+  min-height: 18px; margin: 9px 0 0;
+  color: #dc2626; font-size: 12px; line-height: 1.55;
+}
+html[data-theme="dark"] .biometric-button { background: rgba(96, 165, 250, .12); color: #93c5fd; }
+html[data-theme="dark"] .biometric-account { background: rgba(96, 165, 250, .1); }
+html[data-theme="dark"] .biometric-error { color: #fca5a5; }

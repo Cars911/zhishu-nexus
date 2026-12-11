@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智枢 · 客户端配对</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Inter","PingFang SC","Microsoft YaHei","Source Han Sans SC","Noto Sans SC",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:#f5f5f7;color:#1d1d1f;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+  .box{max-width:420px;width:100%;background:#fff;border-radius:20px;padding:36px 28px;box-shadow:0 8px 32px rgba(0,0,0,0.08)}
+  h1{font-size:22px;font-weight:700;text-align:center;margin-bottom:8px}
+  .sub{text-align:center;color:#86868b;font-size:14px;margin-bottom:28px}
+  .detect{background:#f5f5f7;border-radius:12px;padding:16px;text-align:center;margin-bottom:24px}
+  .detect .os{font-size:18px;font-weight:600;margin-top:4px}
+  .detect .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600;margin-top:8px}
+  .badge.ios{background:#e3f2fd;color:#1976d2}
+  .badge.android{background:#e8f5e9;color:#388e3c}
+  .badge.unknown{background:#fff3e0;color:#f57c00}
+  .btns{display:flex;flex-direction:column;gap:12px}
+  .btn{display:block;padding:14px 20px;background:#007aff;color:#fff;text-decoration:none;border-radius:12px;font-weight:600;font-size:16px;text-align:center;transition:opacity .2s}
+  .btn:active{opacity:.7}
+  .btn.alt{background:#f5f5f7;color:#1d1d1f}
+  .manual{text-align:center;margin-top:20px;font-size:13px;color:#86868b}
+  .manual a{color:#007aff;text-decoration:none}
+  .steps{margin-top:20px;font-size:13px;color:#6e6e73;line-height:1.6}
+  .steps li{margin-bottom:6px}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1><svg viewBox="0 0 24 24" width="1em" height="1em" style="vertical-align:-0.15em" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> 智枢配对</h1>
+  <p class="sub">端到端加密 · ECDH 密钥交换</p>
+
+  <div class="detect" id="detect">
+    <div style="font-size:13px;color:#86868b">正在检测设备系统...</div>
+    <div class="os" id="osName">—</div>
+    <span class="badge" id="osBadge">检测中</span>
+  </div>
+
+  <div class="btns" id="actionBtns" style="display:none">
+    <a href="#" id="primaryBtn" class="btn">开始设置</a>
+    <a href="#" id="altBtn" class="btn alt">使用其他系统</a>
+  </div>
+
+  <div class="manual">
+    无法自动检测？<a href="?force=ios">iOS</a> · <a href="?force=android">安卓</a>
+  </div>
+
+  <ol class="steps" id="steps" style="display:none"></ol>
+</div>
+
+<script>
+(function(){
+  const ua = navigator.userAgent.toLowerCase();
+  const params = new URLSearchParams(location.search);
+  const force = params.get('force');
+
+  let os = 'unknown';
+  if (force === 'ios') os = 'ios';
+  else if (force === 'android') os = 'android';
+  else if (/iphone|ipad|ipod/.test(ua)) os = 'ios';
+  else if (/android/.test(ua)) os = 'android';
+
+  const osName = document.getElementById('osName');
+  const osBadge = document.getElementById('osBadge');
+  const detect = document.getElementById('detect');
+  const btns = document.getElementById('actionBtns');
+  const primaryBtn = document.getElementById('primaryBtn');
+  const altBtn = document.getElementById('altBtn');
+  const steps = document.getElementById('steps');
+
+  if (os === 'ios') {
+    detect.querySelector('div').textContent = '检测到设备';
+    osName.innerHTML = '<svg viewBox="0 0 24 24" width="1em" height="1em" style="vertical-align:-0.15em" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><line x1="11" y1="18" x2="13" y2="18"/></svg> iOS (iPhone / iPad)';
+    osBadge.textContent = 'iOS';
+    osBadge.className = 'badge ios';
+    primaryBtn.href = '?force=ios&step=setup';
+    primaryBtn.innerHTML = '<svg viewBox="0 0 24 24" width="1em" height="1em" style="vertical-align:-0.15em" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><line x1="11" y1="18" x2="13" y2="18"/></svg> 设置 iOS 客户端';
+    altBtn.href = '?force=android';
+    altBtn.textContent = '改为安卓';
+    steps.innerHTML = '<li>1. 安装 Scriptable 应用（App Store 免费）</li><li>2. 下载加密核心 crypto_web.js</li><li>3. 下载主客户端 client.js</li><li>4. 运行 client.js 完成配对</li>';
+    steps.style.display = 'block';
+  } else if (os === 'android') {
+    detect.querySelector('div').textContent = '检测到设备';
+    osName.innerHTML = '<svg viewBox="0 0 24 24" width="1em" height="1em" style="vertical-align:-0.15em" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="9" width="12" height="9" rx="2"/><path d="M12 9V5"/><circle cx="12" cy="4" r="1.2"/><line x1="9.5" y1="13" x2="9.5" y2="15"/><line x1="14.5" y1="13" x2="14.5" y2="15"/></svg> Android';
+    osBadge.textContent = 'Android';
+    osBadge.className = 'badge android';
+    primaryBtn.href = '?force=android&step=setup';
+    primaryBtn.innerHTML = '<svg viewBox="0 0 24 24" width="1em" height="1em" style="vertical-align:-0.15em" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="9" width="12" height="9" rx="2"/><path d="M12 9V5"/><circle cx="12" cy="4" r="1.2"/><line x1="9.5" y1="13" x2="9.5" y2="15"/><line x1="14.5" y1="13" x2="14.5" y2="15"/></svg> 设置安卓客户端';
+    altBtn.href = '?force=ios';
+    altBtn.textContent = '改为 iOS';
+    steps.innerHTML = '<li>1. 安装 Termux（F-Droid 下载）</li><li>2. 运行一键设置脚本</li><li>3. 完成配对</li>';
+    steps.style.display = 'block';
+  } else {
+    detect.querySelector('div').textContent = '未识别的系统';
+    osName.textContent = '请手动选择';
+    osBadge.textContent = '未知';
+    osBadge.className = 'badge unknown';
+    primaryBtn.href = '?force=ios';
+    primaryBtn.innerHTML = '<svg viewBox="0 0 24 24" width="1em" height="1em" style="vertical-align:-0.15em" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><line x1="11" y1="18" x2="13" y2="18"/></svg> iOS';
+    altBtn.href = '?force=android';
+    altBtn.innerHTML = '<svg viewBox="0 0 24 24" width="1em" height="1em" style="vertical-align:-0.15em" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="9" width="12" height="9" rx="2"/><path d="M12 9V5"/><circle cx="12" cy="4" r="1.2"/><line x1="9.5" y1="13" x2="9.5" y2="15"/><line x1="14.5" y1="13" x2="14.5" y2="15"/></svg> 安卓';
+  }
+
+  btns.style.display = 'flex';
+
+  // 如果带了 step=setup，跳转到对应平台的设置页面
+  if (params.get('step') === 'setup') {
+    if (os === 'ios') location.href = '/pair/ios/setup';
+    else if (os === 'android') location.href = '/pair/android/setup';
+  }
+})();
+</script>
+</body>
+</html>

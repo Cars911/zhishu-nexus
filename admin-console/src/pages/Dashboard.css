@@ -1,0 +1,231 @@
+.dash-page {
+  gap: 24px;
+}
+
+/* 后端状态 */
+.dash-health {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.dash-health.ok {
+  border-color: rgba(22, 163, 74, 0.22);
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.dash-health.bad {
+  border-color: rgba(220, 38, 38, 0.2);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.dash-health.checking {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--ink-3);
+}
+
+.dash-health-ver {
+  padding-left: 6px;
+  border-left: 1px solid currentColor;
+  opacity: 0.7;
+  font-size: 11px;
+}
+
+/* 统计卡 */
+.dash-stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.stat-tile {
+  min-width: 0;
+  padding: 15px 16px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.stat-tile-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.stat-tile-label {
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stat-tile-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--ink-3);
+}
+
+.stat-tile-value {
+  margin-top: 12px;
+  color: var(--ink);
+  font-size: 27px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.stat-tile.danger .stat-tile-value {
+  color: var(--danger);
+}
+
+.stat-tile.danger .stat-tile-icon {
+  border-color: rgba(220, 38, 38, 0.18);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* 下栏 */
+.dash-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.dash-panel-links {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dash-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--brand);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.dash-more:hover {
+  color: var(--brand-hover);
+  text-decoration: underline;
+}
+
+.dash-log-table {
+  font-size: 12.5px;
+}
+
+.dash-log-table th,
+.dash-log-table td {
+  padding: 9px 16px;
+}
+
+.dash-log-table .cell-clip {
+  max-width: 320px;
+}
+
+.dash-chart-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.dash-chart-body {
+  flex: 1;
+  min-height: 250px;
+  padding: 14px 10px 4px;
+}
+
+.dash-chart-body .chart-wrap {
+  width: 100%;
+  height: 250px;
+}
+
+.dash-health-mini {
+  display: flex;
+  gap: 10px;
+  padding: 0 16px 16px;
+  flex-wrap: wrap;
+}
+
+.dash-health-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+
+.dash-health-item > svg {
+  color: var(--ink-3);
+}
+
+.dash-health-item b {
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.dash-health-item b.text-success {
+  color: var(--success);
+}
+
+.dash-health-item b.text-danger {
+  color: var(--danger);
+}
+
+@media (max-width: 1240px) {
+  .dash-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1060px) {
+  .dash-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .dash-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stat-tile-value {
+    font-size: 24px;
+  }
+
+  .dash-chart-body {
+    min-height: 220px;
+  }
+
+  .dash-chart-body .chart-wrap {
+    height: 220px;
+  }
+}

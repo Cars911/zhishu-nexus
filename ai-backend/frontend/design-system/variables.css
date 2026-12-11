@@ -1,0 +1,118 @@
+/* ============================================================
+   智枢 Nexus AI · 全局主题变量（全站单一真源 / Single Source of Truth）
+   ------------------------------------------------------------
+   红线：具体组件内禁止写死 #000 / #fff 或任何十六进制颜色，
+        颜色一律通过本文件的语义变量引用。
+   驱动：<html data-theme="light|dark">，由 /theme.js 统一设置。
+   说明：html[data-theme=...] 选择器特异性高于 :root，
+        可覆盖 design.css / 页面内联 <style> 中的同名声明。
+   复用：主站 / 宣传门户 / 极客百宝箱 / 控制台 均引用本文件。
+   ============================================================ */
+
+:root {
+  /* 品牌色（浅/深通用 · 活力晴空蓝） */
+  --brand-primary: #3B82F6;
+  --brand-hover: #2563EB;
+  --brand-violet: #8B5CF6;
+  --brand-gradient: linear-gradient(135deg, #3B82F6, #8B5CF6);
+  --brand-contrast: #FFFFFF;
+  --brand-soft: rgba(59, 130, 246, .10);
+  --brand-ring: rgba(59, 130, 246, .30);
+
+  /* 圆角 / 动效（C 端大圆角） */
+  --radius-card: 20px;
+  --radius-control: 16px;
+  --radius-pill: 999px;
+  --ease-theme: cubic-bezier(.2, .7, .2, 1);
+}
+
+/* ---------------- 浅色模式（默认） ---------------- */
+:root,
+html[data-theme="light"] {
+  /* only light：阻止部分手机浏览器/WebView 在浅色页上再次强制压暗 */
+  color-scheme: only light;
+
+  /* —— 任务要求的五个核心变量 —— */
+  --bg-color: #F8FAFC;              /* 全局背景：干净的浅灰 */
+  --card-bg: #FFFFFF;               /* 卡片：纯白 */
+  --text-primary: #1E293B;          /* 主文字：深灰 */
+  --text-secondary: #64748B;        /* 副文字 */
+  --border-color: #E2E8F0;          /* 边框色 */
+
+  /* 派生量：组件只用这些，不自己拼颜色 */
+  --card-bg-soft: #F1F5F9;
+  --card-border: 1px solid var(--border-color);
+  --card-shadow: 0 10px 40px -12px rgba(15, 23, 42, .16);
+  --card-glow: none;
+  --page-gradient: linear-gradient(180deg, #F8FAFC 0%, #EFF6FF 55%, #F8FAFC 100%);
+  --overlay-color: rgba(15, 23, 42, .42);
+  --halo-1: rgba(59, 130, 246, .16);
+  --halo-2: rgba(139, 92, 246, .12);
+  --icon-ink: #475569;
+  --divider-color: rgba(15, 23, 42, .08);
+
+  /* 状态色（管理台 / 登录网关共用，避免在组件里写死） */
+  --success: #16A34A;
+  --warning: #D97706;
+  --danger: #DC2626;
+  --success-soft: rgba(22, 163, 74, .10);
+  --warning-soft: rgba(217, 119, 6, .10);
+  --danger-soft: rgba(220, 38, 38, .08);
+  --border-strong-color: #CBD5E1;
+}
+
+/* ---------------- 深色模式 ---------------- */
+html[data-theme="dark"] {
+  color-scheme: only dark;
+
+  /* —— 任务要求的五个核心变量 —— */
+  --bg-color: #0B0F19;              /* 全局背景：深邃蓝黑 */
+  --card-bg: #151A26;               /* 卡片：稍亮的暗色 */
+  --text-primary: #F8FAFC;          /* 主文字：亮白 */
+  --text-secondary: #94A3B8;        /* 副文字 */
+  --border-color: rgba(255, 255, 255, .10);  /* 极细半透明边框 */
+
+  --card-bg-soft: #1E2635;
+  --card-border: 1px solid var(--border-color);
+  --card-shadow: 0 20px 60px -24px rgba(0, 0, 0, .65);
+  /* 暗色下卡片带一层克制的蓝色辉光 */
+  --card-glow: 0 0 0 1px rgba(59, 130, 246, .18),
+               0 18px 50px -22px rgba(59, 130, 246, .45);
+  --page-gradient: linear-gradient(180deg, #0B0F19 0%, #111A2E 55%, #0B0F19 100%);
+  --overlay-color: rgba(3, 6, 14, .78);
+  --halo-1: rgba(59, 130, 246, .22);
+  --halo-2: rgba(139, 92, 246, .18);
+  --brand-soft: rgba(59, 130, 246, .18);
+  --brand-ring: rgba(59, 130, 246, .42);
+  --icon-ink: #CBD5E1;
+  --divider-color: rgba(255, 255, 255, .08);
+
+  --success: #4ADE80;
+  --warning: #FBBF24;
+  --danger: #F87171;
+  --success-soft: rgba(74, 222, 128, .14);
+  --warning-soft: rgba(251, 191, 36, .14);
+  --danger-soft: rgba(248, 113, 113, .14);
+  --border-strong-color: rgba(255, 255, 255, .18);
+}
+
+/* ---------------- 主题切换按钮（跨站通用） ----------------
+   浅色显示「月亮」（点了去深色），深色显示「太阳」（点了回浅色）。 */
+[data-theme-toggle] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+[data-theme-toggle] .theme-ico {
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+[data-theme-toggle] .theme-ico svg { display: block; width: 19px; height: 19px; }
+html[data-theme="light"] [data-theme-toggle] .theme-ico-moon,
+html[data-theme="dark"]  [data-theme-toggle] .theme-ico-sun { display: inline-flex; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --ease-theme: linear; }
+}

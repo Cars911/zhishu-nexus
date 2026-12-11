@@ -1,0 +1,20 @@
+fastapi
+uvicorn
+requests
+python-dotenv
+cryptography
+python-multipart
+pypdf>=4.0
+httpx
+beautifulsoup4>=4.12,<5
+SQLAlchemy>=2.0,<3
+# 全量回归测试（cd ai-backend && python -m pytest -q）；见 docs/HANDOVER.md §6.4
+pytest>=8.0,<10
+# 多线路流式容灾：指数退避重试（services/robust_ai_adapter.py）
+tenacity>=8.2,<10
+# RAG 文档知识库（可选能力）。精确版本/防回归约束见 requirements-rag.txt。
+# 未安装时仅 /v1/knowledge/* 返回 503，不影响既有接口。
+chromadb>=1.0,<2
+langchain-text-splitters>=0.3,<0.4
+langchain-core>=1.4,<1.5
+langsmith>=0.3.45,<0.4

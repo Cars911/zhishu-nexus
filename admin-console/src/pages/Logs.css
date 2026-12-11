@@ -1,0 +1,162 @@
+.logs-page {
+  gap: 20px;
+}
+
+.logs-live {
+  color: var(--success);
+}
+
+/* 过滤条 */
+.logs-filter {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 18px;
+  flex-wrap: wrap;
+}
+
+.logs-filter-fields {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(180px, 1.4fr) minmax(140px, 1fr) minmax(140px, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+
+.logs-filter-uid {
+  min-width: 0;
+}
+
+.logs-select-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.logs-select-wrap > svg {
+  position: absolute;
+  left: 11px;
+  z-index: 1;
+  color: var(--ink-3);
+  pointer-events: none;
+}
+
+.logs-select-wrap .select {
+  padding-left: 32px;
+}
+
+.logs-filter-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.logs-filter-count {
+  margin-right: 4px;
+  color: var(--ink-3);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* 表格 */
+.logs-table td {
+  font-size: 12.5px;
+}
+
+.logs-table .logs-detail {
+  max-width: 460px;
+  overflow: hidden;
+  color: var(--ink-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.logs-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.logs-pager-btns {
+  display: flex;
+  gap: 8px;
+}
+
+@media (max-width: 900px) {
+  .logs-filter {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .logs-filter-fields {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    flex: none;
+  }
+
+  .logs-filter-actions {
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 760px) {
+  .logs-table thead {
+    display: none;
+  }
+
+  .logs-table,
+  .logs-table tbody,
+  .logs-table tr,
+  .logs-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .logs-table tr {
+    padding: 10px 4px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logs-table tr:last-child {
+    border-bottom: 0;
+  }
+
+  .logs-table td {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 4px 8px;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .logs-table td::before {
+    content: attr(data-label);
+    flex: 0 0 52px;
+    padding-top: 2px;
+    color: var(--ink-3);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .logs-table td[colspan] {
+    display: block;
+  }
+
+  .logs-table td[colspan]::before {
+    display: none;
+  }
+
+  .logs-table .logs-detail {
+    max-width: none;
+    white-space: normal;
+  }
+}

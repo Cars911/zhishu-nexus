@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>文本统计与分析 · 智枢百宝箱</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --panel: rgba(23, 29, 51, 0.86);
+    --panel-2: rgba(31, 38, 66, 0.72);
+    --line: rgba(140, 150, 190, 0.18);
+    --text: #e8ecf8;
+    --muted: #9aa4c7;
+    --accent: #7c5cff;
+    --accent-2: #22d3ee;
+    --ok: #34d399;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    padding: 28px 20px 40px;
+    font-family: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(1200px 600px at 12% -10%, rgba(124, 92, 255, 0.28), transparent 60%),
+      radial-gradient(900px 500px at 105% 10%, rgba(34, 211, 238, 0.16), transparent 55%),
+      var(--bg);
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  header { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+  header h1 { font-size: 20px; margin: 0; letter-spacing: .5px; }
+  header .badge {
+    font-size: 12px; color: var(--accent-2);
+    border: 1px solid rgba(34, 211, 238, .35);
+    background: rgba(34, 211, 238, .08);
+    padding: 2px 8px; border-radius: 999px;
+  }
+  header p { margin: 0; color: var(--muted); font-size: 13px; }
+
+  .layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(320px, .85fr); gap: 18px; align-items: start; }
+  @media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 16px;
+    backdrop-filter: blur(10px);
+  }
+  .card h2 { margin: 0 0 10px; font-size: 14px; color: var(--muted); font-weight: 600; letter-spacing: .4px; }
+
+  textarea {
+    width: 100%;
+    min-height: 420px;
+    resize: vertical;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: rgba(12, 16, 32, .72);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.75;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  textarea::placeholder { color: rgba(154, 164, 199, .7); }
+  textarea:focus { border-color: rgba(124, 92, 255, .7); box-shadow: 0 0 0 3px rgba(124, 92, 255, .16); }
+
+  .toolbar { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  button {
+    font: inherit; font-size: 13px;
+    padding: 8px 14px; border-radius: 10px; cursor: pointer;
+    color: var(--text); background: var(--panel-2);
+    border: 1px solid var(--line);
+    transition: transform .05s, border-color .15s, background .15s;
+  }
+  button:hover { border-color: rgba(124, 92, 255, .55); background: rgba(124, 92, 255, .12); }
+  button:active { transform: translateY(1px); }
+  button.primary {
+    background: linear-gradient(135deg, rgba(124, 92, 255, .95), rgba(88, 66, 200, .95));
+    border-color: transparent;
+  }
+
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat {
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 12px 10px;
+  }
+  .stat .k { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .stat .v {
+    margin-top: 6px;
+    font-size: 24px; font-weight: 650; letter-spacing: .3px;
+    font-variant-numeric: tabular-nums;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .stat.wide { grid-column: 1 / -1; }
+  .stat.accent .v { color: #c9bcff; }
+  .stat.time .v { color: var(--ok); font-size: 22px; }
+
+  .hint { margin: 12px 0 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+  .hint code {
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    background: rgba(255, 255, 255, .06);
+    padding: 1px 5px; border-radius: 5px; color: #c9bcff;
+  }
+  .toast {
+    position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 12px);
+    background: rgba(20, 26, 46, .96);
+    border: 1px solid rgba(124, 92, 255, .5);
+    color: var(--text); font-size: 13px;
+    padding: 10px 16px; border-radius: 999px;
+    opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  /* ===== 移动端：软键盘会把底部挡住，操作条贴着键盘上沿 ===== */
+  @media (max-width: 768px) {
+    body { padding: 16px 12px 92px; min-height: 100dvh; }
+    .layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    header { margin-bottom: 10px; }
+    header p { display: none; }
+    textarea {
+      min-height: 30vh;
+      height: 34vh;
+      max-height: 52vh;
+      resize: none;
+      font-size: 16px;   /* 小于 16px 时 iOS 会自动放大页面 */
+    }
+    .toolbar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: var(--kb, 0px);
+      margin: 0;
+      padding: 9px 12px calc(9px + env(safe-area-inset-bottom));
+      gap: 8px;
+      background: rgba(10, 14, 28, .94);
+      border-top: 1px solid var(--line);
+      backdrop-filter: blur(8px);
+      z-index: 20;
+    }
+    .toolbar button { flex: 1 1 0; padding: 12px 10px; font-size: 15px; }
+    .stats { gap: 8px; }
+    .stat .v { font-size: 21px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>文本统计与分析</h1>
+    <span class="badge">纯本地 · 不上传</span>
+    <p>粘贴或输入即统计，正则精确计数，零网络请求。</p>
+  </header>
+
+  <div class="layout">
+    <section class="card">
+      <h2>原文</h2>
+      <textarea id="input" spellcheck="false" placeholder="把要统计的文本粘贴到这里……&#10;中英文混排、长文、代码片段都可以。"></textarea>
+      <div class="toolbar">
+        <button class="primary" id="copy" type="button">复制统计结果</button>
+        <button id="clear" type="button">清空</button>
+      </div>
+      <p class="hint">
+        口径：字符数按 Unicode 码点计（一个 emoji 记 1 个字符、换行记 1 个）；
+        中文字按 <code>[\\u4e00-\\u9fa5]</code> 计；英文单词按连续字母
+        <code>[a-zA-Z]+</code> 计；数字按连续数字 <code>\\d+</code> 计一组；
+        标点含 ASCII 标点与中英文全角标点；净字数 = 去掉空格/换行/标点后的码点数。
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>统计结果</h2>
+      <div class="stats" id="stats">
+        <div class="stat"><div class="k">总字符数</div><div class="v" id="s-chars">0</div></div>
+        <div class="stat accent"><div class="k">纯中文字数</div><div class="v" id="s-cn">0</div></div>
+        <div class="stat"><div class="k">英文单词数</div><div class="v" id="s-en">0</div></div>
+        <div class="stat"><div class="k">数字组数</div><div class="v" id="s-num">0</div></div>
+        <div class="stat"><div class="k">标点符号数</div><div class="v" id="s-punct">0</div></div>
+        <div class="stat accent"><div class="k">净字数</div><div class="v" id="s-net">0</div></div>
+        <div class="stat wide"><div class="k">段落数</div><div class="v" id="s-para">0</div></div>
+        <div class="stat wide time"><div class="k">预计阅读时间</div><div class="v" id="s-time">约 0 秒</div></div>
+      </div>
+      <p class="hint">
+        阅读时间 = 中文字数 ÷ 300 字/分钟 + 英文单词数 ÷ 200 词/分钟，四舍五入到秒。
+      </p>
+    </section>
+  </div>
+</div>
+<div class="toast" id="toast">已复制</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // 标点：ASCII 标点 + 通用标点 + CJK 标点 + 全角标点，外加间隔号 ·
+  var PUNCT_RE = /[!-\/:-@\[-`{-~\u00B7\u2010-\u2027\u2030-\u205E\u3000-\u303F\uFF01-\uFF20\uFF3B-\uFF40\uFF5B-\uFF65]/g;
+  // 空白：所有 \s（含全角空格）+ 零宽字符
+  var SPACE_RE = /[\s\u200B-\u200D\uFEFF]/g;
+
+  var CN_RE = /[\u4e00-\u9fa5]/g;
+  var EN_RE = /[a-zA-Z]+/g;
+  var NUM_RE = /\d+/g;
+
+  var CN_PER_MIN = 300;
+  var EN_PER_MIN = 200;
+
+  function countMatches(re, text) {
+    var m = text.match(re);
+    return m ? m.length : 0;
+  }
+
+  function codePointLength(s) {
+    // 按码点计：emoji / 生僻字记 1 个，而不是 UTF-16 的 2 个
+    var n = 0;
+    for (var i = 0; i < s.length; i++) {
+      var code = s.charCodeAt(i);
+      if (code >= 0xd800 && code <= 0xdbff && i + 1 < s.length) {
+        var next = s.charCodeAt(i + 1);
+        if (next >= 0xdc00 && next <= 0xdfff) { i++; }
+      }
+      n++;
+    }
+    return n;
+  }
+
+  function formatDuration(totalSeconds) {
+    var s = Math.round(totalSeconds);
+    if (!isFinite(s) || s < 0) s = 0;
+    var m = Math.floor(s / 60);
+    var rest = s % 60;
+    if (m > 0) return "约 " + m + " 分 " + rest + " 秒";
+    return "约 " + rest + " 秒";
+  }
+
+  /**
+   * 纯函数：给定文本，返回全部统计口径。
+   * 单独抽出来是为了能脱离 DOM 做单元验证。
+   */
+  function analyze(text) {
+    text = typeof text === "string" ? text : String(text || "");
+
+    var chars = codePointLength(text);
+    var cn = countMatches(CN_RE, text);
+    var en = countMatches(EN_RE, text);
+    var num = countMatches(NUM_RE, text);
+    var punct = countMatches(PUNCT_RE, text);
+
+    var stripped = text.replace(SPACE_RE, "").replace(PUNCT_RE, "");
+    var net = codePointLength(stripped);
+
+    var paragraphs = text.split(/\r?\n/).filter(function (line) {
+      return line.trim() !== "";
+    }).length;
+
+    var minutes = cn / CN_PER_MIN + en / EN_PER_MIN;
+    var seconds = minutes * 60;
+
+    return {
+      chars: chars,
+      cn: cn,
+      en: en,
+      num: num,
+      punct: punct,
+      net: net,
+      paragraphs: paragraphs,
+      seconds: seconds,
+      timeText: formatDuration(seconds)
+    };
+  }
+
+  var $ = function (id) { return document.getElementById(id); };
+  var input = $("input");
+  var toastTimer = null;
+
+  function fmt(n) { return n.toLocaleString("zh-CN"); }
+
+  function render(result) {
+    $("s-chars").textContent = fmt(result.chars);
+    $("s-cn").textContent = fmt(result.cn);
+    $("s-en").textContent = fmt(result.en);
+    $("s-num").textContent = fmt(result.num);
+    $("s-punct").textContent = fmt(result.punct);
+    $("s-net").textContent = fmt(result.net);
+    $("s-para").textContent = fmt(result.paragraphs);
+    $("s-time").textContent = result.timeText;
+  }
+
+  var pending = false;
+  var latest = null;
+
+  function schedule() {
+    latest = input.value;
+    if (pending) return;
+    pending = true;
+    // rAF 合帧：连续输入/大段粘贴时每帧最多算一次，仍然「即时」
+    requestAnimationFrame(function () {
+      pending = false;
+      render(analyze(latest));
+    });
+  }
+
+  input.addEventListener("input", schedule);
+  input.addEventListener("compositionend", schedule);
+
+  $("clear").addEventListener("click", function () {
+    input.value = "";
+    render(analyze(""));
+    input.focus();
+  });
+
+  function showToast(msg) {
+    var el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove("show"); }, 1600);
+  }
+
+  function buildSummary() {
+    var r = analyze(input.value);
+    return [
+      "总字符数：" + r.chars,
+      "纯中文字数：" + r.cn,
+      "英文单词数：" + r.en,
+      "数字组数：" + r.num,
+      "标点符号数：" + r.punct,
+      "净字数：" + r.net,
+      "段落数：" + r.paragraphs,
+      "预计阅读时间：" + r.timeText
+    ].join("\n");
+  }
+
+  // 老路径：iOS Safari 上 execCommand 只在「用户手势的同步调用栈」里有效，
+  // 所以必须在 click 里同步调用，并且必须检查返回值（false = 真的没复制上）。
+  function legacyCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.cssText = "position:fixed;top:-1000px;left:0;opacity:0";
+    document.body.appendChild(ta);
+    var ok = false;
+    try {
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);   // iOS 需要显式选区
+      ok = document.execCommand("copy") === true;
+    } catch (e) {
+      ok = false;
+    }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  // 兜底：真的复制不上时，把结果选中，让用户长按复制 —— 而不是骗他说「已复制」
+  function selectSummaryForManualCopy() {
+    var panel = document.getElementById("stats");
+    if (!panel || !window.getSelection) return;
+    var range = document.createRange();
+    range.selectNodeContents(panel);
+    var sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+  }
+
+  function copyStats() {
+    var text = buildSummary();
+    var ok = function () { showToast("已复制统计结果"); };
+    var fail = function () {
+      selectSummaryForManualCopy();
+      showToast("浏览器拦了自动复制，已选中结果，请长按复制");
+    };
+
+    // 1) 新标准：Clipboard API（HTTPS / localhost 才算安全上下文）
+    if (window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(ok, function () {
+        // 2) 降级：同步 execCommand，成功与否看返回值
+        if (legacyCopy(text)) ok(); else fail();
+      });
+      return;
+    }
+
+    // 3) 非安全上下文（file:// 或 http）：直接走老路径
+    if (legacyCopy(text)) ok(); else fail();
+  }
+
+  $("copy").addEventListener("click", copyStats);
+
+  /* 软键盘：visualViewport 缩小了多少，就把吸底操作条抬高多少 */
+  (function trackKeyboard() {
+    var vv = window.visualViewport;
+    if (!vv) return;
+    function sync() {
+      var covered = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+      document.documentElement.style.setProperty("--kb", covered + "px");
+    }
+    vv.addEventListener("resize", sync);
+    vv.addEventListener("scroll", sync);
+    sync();
+  })();
+
+  // 聚焦后等键盘动画结束，把输入框顶部顶到可视区域，避免只露出半截
+  input.addEventListener("focus", function () {
+    setTimeout(function () {
+      var top = input.getBoundingClientRect().top;
+      if (top < 8) window.scrollBy(0, top - 8);
+    }, 280);
+  });
+
+  render(analyze(""));
+  input.focus();
+
+  // 供调试/自动化测试使用（不影响页面）
+  window.TextAnalyzer = { analyze: analyze, formatDuration: formatDuration, copyStats: copyStats };
+})();
+</script>
+</body>
+</html>

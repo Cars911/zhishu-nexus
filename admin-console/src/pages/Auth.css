@@ -1,0 +1,336 @@
+/* ============================================================
+   登录 / 注册
+   ============================================================ */
+.auth-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-y: auto;
+  background: var(--surface);
+}
+
+.auth-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* 左侧品牌面板 */
+.auth-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding: 38px 48px 30px;
+  border-right: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.auth-brand-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.auth-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--brand);
+  color: #fff;
+}
+
+.auth-wordmark {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.auth-wordmark em {
+  margin-left: 2px;
+  color: var(--ink-3);
+  font-style: normal;
+  font-weight: 500;
+}
+
+.auth-brand-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 470px;
+  padding: 16px 0;
+}
+
+.auth-headline {
+  margin-top: 14px;
+  color: var(--ink);
+  font-size: 31px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.34;
+}
+
+.auth-lede {
+  max-width: 400px;
+  margin-top: 16px;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.auth-features {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-top: 34px;
+  max-width: 420px;
+}
+
+.auth-features li {
+  display: flex;
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid var(--border);
+}
+
+.auth-features li:last-child {
+  border-bottom: 1px solid var(--border);
+}
+
+.auth-features li > svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--brand);
+}
+
+.auth-features strong {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.auth-features span {
+  color: var(--ink-3);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.auth-brand-foot {
+  color: var(--ink-3);
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+}
+
+/* 右侧表单 */
+.auth-main {
+  display: grid;
+  place-items: center;
+  padding: 40px 32px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 384px;
+}
+
+.auth-head {
+  margin-bottom: 26px;
+}
+
+.auth-title {
+  color: var(--ink);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.auth-subtitle {
+  margin-top: 6px;
+  color: var(--ink-2);
+  font-size: 13.5px;
+}
+
+.auth-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding: 10px 12px;
+  border: 1px solid rgba(220, 38, 38, 0.22);
+  border-radius: var(--radius);
+  background: var(--danger-soft);
+  color: #a81919;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.auth-alert > svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+
+.auth-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.auth-input-wrap > svg {
+  position: absolute;
+  left: 12px;
+  z-index: 1;
+  color: var(--ink-3);
+  pointer-events: none;
+}
+
+.auth-input {
+  height: 44px;
+  padding-left: 38px;
+  padding-right: 44px;
+  font-size: 14px;
+}
+
+.auth-input.mono {
+  letter-spacing: 0.08em;
+}
+
+.auth-eye {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  color: var(--ink-3);
+  transform: translateY(-50%);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.auth-eye:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.field-optional {
+  margin-left: 6px;
+  color: var(--ink-3);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.auth-submit {
+  width: 100%;
+  height: 44px;
+  margin-top: 3px;
+  font-size: 14px;
+}
+
+.auth-foot {
+  margin-top: 22px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.auth-foot a {
+  margin-left: 6px;
+  color: var(--brand);
+  font-weight: 600;
+}
+
+.auth-foot a:hover {
+  color: var(--brand-hover);
+  text-decoration: underline;
+}
+
+/* 注册成功 */
+.auth-success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 24px 0;
+  text-align: center;
+}
+
+.auth-success > svg {
+  color: var(--success);
+}
+
+.auth-success .auth-title {
+  font-size: 22px;
+}
+
+.auth-success .auth-subtitle {
+  margin-top: 0;
+}
+
+@media (max-width: 900px) {
+  .auth-shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    align-content: start;
+    min-height: 100dvh;
+  }
+
+  .auth-brand {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 20px;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .auth-brand-body,
+  .auth-brand-foot {
+    display: none;
+  }
+
+  .auth-main {
+    align-items: start;
+    padding: 34px 20px 48px;
+  }
+
+  .auth-card {
+    max-width: 420px;
+  }
+
+  .auth-headline {
+    font-size: 26px;
+  }
+
+  .auth-eye {
+    width: 44px;
+    height: 44px;
+  }
+
+  .auth-input {
+    padding-right: 52px;
+  }
+}
+
+@media (max-width: 420px) {
+  .auth-eye {
+    width: 44px;
+    height: 44px;
+  }
+
+  .auth-input {
+    padding-right: 50px;
+  }
+}

@@ -1,0 +1,124 @@
+# Dependencies
+node_modules/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# 覆盖率测量产物（运行 verify / pytest --cov 时生成）
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.venv/
+venv/
+env/
+
+# Environment —— 任何层级的 .env 变体都绝不入库
+.env
+*.env
+.env.*
+.env.local
+.env.*.local
+
+# Build output
+dist/
+build/
+*.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Captcha data
+ai-backend/data/captchas.json
+
+# Data files —— 本地数据库、WAL 运行时文件、微调语料一律不入库
+ai-backend/data/
+ai-backend/data/*.db
+ai-backend/data/*.db-shm
+ai-backend/data/*.db-wal
+ai-backend/data/*.json
+ai-backend/data/finetune/
+ai-backend/error_reports/
+
+# RAG 本地向量库（chromadb 持久化目录，可重建，禁止入库）
+ai-backend/data/chroma/
+ai-backend/.pytest_tmp_rag/
+
+# pytest 临时基线目录（--basetemp 指向项目内，避免系统 Temp 的批量删除拦截）
+ai-backend/.pytest_tmp/
+ai-backend/.pytest_tmp*/
+
+# Runtime state & logs
+.run/
+logs/
+cloudflared*.log
+
+# 本地工具与安装包
+down/
+*.7z
+*.exe
+
+# 私密密钥
+*.key
+*.pem
+*.crt
+*.p12
+*.pfx
+
+# Docker 本地覆盖编排（可能含私密端口 / 密钥）
+docker-compose.override.yml
+
+# 本地可执行文件与二进制
+*.exe
+cloudflared.exe
+
+# 临时分片与备份
+archive_tmp/
+*.bak
+*.pre-split
+
+# ---- 架构基线固化（A 档，2026-11-15）----
+# 助手工作数据：非项目源码，不入库（但严禁删除该目录）
+.workbuddy/
+ai-backend/.workbuddy/
+.pytest_cache/
+
+# 构建产物
+my-ai-app/out/
+
+# 大二进制 / 个人资料：不参与运行，含隐私信息，需归档时请单独处理
+*.mp4
+*.pptx
+*.xlsx
+*.docx
+文档/
+宣传/
+
+# 历史稿与孤儿片段：2026-11-30 已统一移出源码树（文档进 docs/archive/，二进制进 down/archive/，后者不入库）
+# 权威门户入口是 ai-backend/frontend/landing/（由 FastAPI 静态挂载）
+# 本机私货：FRP 客户端目录内含 frpc.toml 的隧道 token，绝不入库
+/FRP/
+# 从 DeepSeek 分享页抓下来的对话原文（691 KB），仅作本地语料
+/ds_share_full.json
+/ds_share_digest.txt
+/ds_users_index.txt
+/ds_tail.txt
+﻿
+# 本机 TLS / 证书 / 隧道运维产物：私钥绝不入库
+/.lego/
+/.nginx/
+/.run/
+ai-backend/frontend/.well-known/
+
+# 发布产物（不入库）
+dist/

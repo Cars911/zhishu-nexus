@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f4f3ee" />
+  <link rel="icon" href="/favicon.ico?v=2" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=2">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2">
+  <title>同频 · 校园论坛与星空树洞</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f4f3ee;
+      --surface: #fffefa;
+      --ink: #202723;
+      --muted: #7c857e;
+      --line: #e7e7df;
+      --green: #356b53;
+      --green-soft: #e8f0e9;
+      --coral: #cf735d;
+      --yellow: #d9a947;
+      --sky: #e8edf1;
+      --serif: "Noto Serif SC", "Songti SC", Georgia, serif;
+      --sans: "Inter", "PingFang SC", "Microsoft YaHei", "Source Han Sans SC", "Noto Sans SC", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --shadow: 0 14px 40px rgba(36, 49, 40, .07);
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--paper); scroll-behavior: smooth; }
+    body { margin: 0; color: var(--ink); font-family: var(--sans); font-size: 14px; background: var(--paper); }
+    button, input, textarea, select { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button { color: inherit; }
+    a { color: inherit; text-decoration: none; }
+    .shell { min-height: 100vh; padding-bottom: 80px; }
+    .topbar { height: 68px; padding: 0 max(24px, calc((100vw - 1180px)/2)); display: flex; align-items: center; justify-content: space-between; gap: 22px; background: rgba(255,254,250,.9); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; backdrop-filter: blur(14px); }
+    .brand { display: flex; align-items: center; gap: 11px; min-width: 180px; }
+    .brand-mark { width: 35px; height: 35px; display: grid; place-items: center; border-radius: 12px 12px 12px 4px; background: var(--green); color: #f7f5eb; font-family: var(--serif); font-size: 21px; }
+    .brand-name { font-family: var(--serif); font-weight: 700; font-size: 20px; letter-spacing: 0; }
+    .brand-caption { display: block; color: var(--muted); font-size: 10px; margin-top: 1px; }
+    .top-search { width: min(400px, 38vw); height: 40px; padding: 0 14px; display: flex; align-items: center; gap: 9px; background: #f5f5f0; border: 1px solid var(--line); border-radius: 6px; color: var(--muted); }
+    .top-search input { width: 100%; border: 0; outline: 0; background: transparent; color: var(--ink); font-size: 13px; }
+    .top-actions { display: flex; align-items: center; gap: 13px; }
+    .icon-btn { width: 40px; height: 40px; border: 1px solid var(--line); background: var(--surface); border-radius: 50%; cursor: pointer; font-size: 17px; position: relative; }
+    .avatar { width: 36px; height: 36px; display: grid; place-items: center; overflow: hidden; background: #e5d7bd; border-radius: 50%; color: #685840; font-family: var(--serif); font-weight: 700; }
+    .avatar img { width: 100%; height: 100%; display: block; object-fit: cover; border-radius: 50%; }
+    .layout { width: min(1180px, calc(100% - 48px)); margin: 34px auto 0; display: grid; grid-template-columns: 224px minmax(0, 1fr) 268px; gap: 28px; align-items: start; }
+    .side-nav { position: sticky; top: 92px; }
+    .side-label { margin: 8px 10px 14px; color: #9a9e94; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.4px; }
+    .nav-link { min-height: 44px; padding: 0 12px; display: flex; align-items: center; gap: 12px; border-radius: 6px; color: #68716a; cursor: pointer; transition: .18s ease; }
+    button.nav-link { width: 100%; border: 0; background: transparent; text-align: left; font: inherit; }
+    .nav-link:hover { background: rgba(255,254,250,.8); color: var(--green); }
+    .nav-link.active { color: var(--green); background: var(--green-soft); font-weight: 700; }
+    .nav-symbol { width: 20px; height: 20px; flex: 0 0 20px; display: block; fill: none; stroke: currentColor; stroke-width: 1.8; }
+    .top-icon { width: 18px; height: 18px; display: block; fill: none; stroke: currentColor; stroke-width: 1.8; }
+    .inline-icon { width: 13px; height: 13px; display: inline-block; vertical-align: -2px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+    .post-action .forum-icon { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+    .post-stat { display: inline-flex; align-items: center; gap: 4px; }
+    .post-stat .forum-icon { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+    .nav-count { margin-left: auto; color: var(--muted); font-size: 11px; }
+    .side-divider { height: 1px; margin: 20px 4px; background: var(--line); }
+    .sidebar-note { padding: 16px; margin-top: 28px; border: 1px solid #e8e1d1; background: #f0ede3; border-radius: 6px; }
+    .sidebar-note strong { display: block; font-family: var(--serif); font-size: 15px; }
+    .sidebar-note p { margin: 7px 0 12px; color: #77796f; line-height: 1.65; font-size: 12px; }
+    .text-link { color: var(--green); font-weight: 700; font-size: 12px; }
+    main { min-width: 0; }
+    .view { display: none; animation: arrive .3s ease both; }
+    .view.active { display: block; }
+    @keyframes arrive { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .welcome { position: relative; min-height: 188px; padding: 29px 30px; margin-bottom: 22px; overflow: hidden; border: 1px solid #e5e5da; background: #eeeee5; border-radius: 6px; }
+    .welcome::after { content: "同"; position: absolute; right: 36px; top: -52px; color: rgba(53,107,83,.08); font: 230px/1 var(--serif); transform: rotate(-10deg); pointer-events: none; }
+    .eyebrow { color: var(--green); font-size: 10px; font-weight: 700; letter-spacing: 1.3px; }
+    .welcome h1 { position: relative; z-index: 1; margin: 11px 0 8px; font: 700 30px/1.35 var(--serif); }
+    .welcome p { position: relative; z-index: 1; max-width: 390px; margin: 0; color: #737a72; line-height: 1.7; font-size: 13px; }
+    .welcome-tree-link { position: relative; z-index: 1; display: inline-flex; margin-top: 10px; color: var(--green); font-size: 11px; font-weight: 700; }
+    .welcome .compose-btn { position: absolute; right: 26px; bottom: 25px; z-index: 1; }
+    .button-primary { min-height: 42px; padding: 0 16px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 5px; background: var(--green); color: white; font-weight: 700; cursor: pointer; transition: .18s ease; }
+    .button-primary:hover { background: #285a43; transform: translateY(-1px); }
+    .button-plain { min-height: 38px; padding: 0 13px; border: 1px solid var(--line); background: var(--surface); border-radius: 5px; cursor: pointer; }
+    .button-plain:hover { border-color: #bacbbc; color: var(--green); }
+    .tag-strip { display: flex; align-items: center; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 0 0 13px; border-bottom: 1px solid var(--line); }
+    .tag-strip::-webkit-scrollbar { display: none; }
+    .tag-chip { flex: 0 0 auto; padding: 7px 12px; border: 1px solid transparent; border-radius: 4px; color: #717a72; font-size: 12px; cursor: pointer; background: transparent; }
+    .tag-chip.active { color: var(--green); border-color: #cfddd1; background: var(--green-soft); font-weight: 700; }
+    .feed-tools { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 1px 10px; }
+    .feed-count { color: #92988f; font-size: 11px; }
+    .sort-tabs { display: flex; align-items: center; gap: 3px; }
+    .sort-btn { padding: 7px 10px; border: 0; background: transparent; color: var(--muted); font-size: 12px; cursor: pointer; border-radius: 4px; }
+    .sort-btn.active { color: var(--ink); background: #e9e9e1; font-weight: 700; }
+    .post-list { display: grid; }
+    .post { padding: 18px 3px 18px; border-bottom: 1px solid var(--line); cursor: pointer; }
+    .post:hover .post-title { color: var(--green); }
+    .post-meta { display: flex; align-items: center; gap: 8px; color: #92978f; font-size: 11px; }
+    .post-avatar { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: #e9e2d1; color: #71624a; font-size: 11px; font-weight: 700; }
+    .post-avatar.green { background: #d9e8dd; color: #426c50; }
+    .post-avatar.rose { background: #f0ded9; color: #9b6256; }
+    .anonymous-mark { color: var(--coral); }
+    .developer-badge { display: inline-flex; align-items: center; min-height: 18px; padding: 0 6px; border: 1px solid #cbd9cb; border-radius: 3px; color: #356b53; background: #edf3ec; font-size: 9px; font-weight: 700; vertical-align: middle; }
+    .meta-dot { color: #c6c9c2; }
+    .post-title { margin: 10px 0 7px; font: 700 18px/1.5 var(--serif); transition: color .15s ease; }
+    .post-excerpt { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; margin: 0; color: #737a73; font-size: 13px; line-height: 1.8; }
+    .post-tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 11px; }
+    .post-tag { padding: 4px 8px; border-radius: 3px; background: #eeeee8; color: #777d74; font-size: 10px; }
+    .post-footer { display: flex; align-items: center; gap: 17px; margin-top: 14px; color: #90968e; font-size: 11px; }
+    .post-action { display: inline-flex; align-items: center; gap: 5px; padding: 0; border: 0; color: inherit; background: transparent; cursor: pointer; }
+    .post-action:hover, .post-action.liked { color: var(--coral); }
+    .post-action.saved { color: var(--green); }
+    .right-rail { display: grid; gap: 18px; }
+    .rail-block { padding: 17px; border: 1px solid var(--line); background: var(--surface); border-radius: 6px; }
+    .rail-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 13px; font: 700 15px var(--serif); }
+    .rail-sub { color: var(--muted); font-size: 10px; }
+    .topic-row { display: flex; align-items: center; gap: 9px; padding: 8px 0; border-bottom: 1px solid #f0f0eb; }
+    .topic-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .topic-num { width: 20px; color: #aaa99f; font: italic 13px var(--serif); }
+    .topic-name { flex: 1; font-size: 12px; }
+    .topic-count { color: #a0a49b; font-size: 10px; }
+    .tree-teaser { position: relative; min-height: 158px; overflow: hidden; padding: 17px; color: #eef2ed; border-radius: 6px; background: #253a39; }
+    .tree-teaser::before { content: ""; position: absolute; inset: 0; opacity: .45; background-image: radial-gradient(1px 1px at 18% 24%, #fff 80%, transparent), radial-gradient(1px 1px at 74% 39%, #f6dc9c 80%, transparent), radial-gradient(1px 1px at 56% 77%, #fff 80%, transparent), radial-gradient(1px 1px at 88% 15%, #fff 80%, transparent), radial-gradient(1px 1px at 39% 58%, #fff 80%, transparent); background-size: 140px 100px; }
+    .tree-teaser > * { position: relative; }
+    .tree-teaser h3 { margin: 0; font: 700 19px var(--serif); }
+    .tree-teaser p { max-width: 190px; margin: 8px 0 18px; color: #c5d0c5; font-size: 11px; line-height: 1.7; }
+    .tree-link { display: inline-flex; align-items: center; gap: 7px; color: #e9c97c; font-size: 11px; font-weight: 700; }
+    .right-note { color: #858b83; font-size: 10px; line-height: 1.8; }
+    .page-heading { padding: 8px 0 18px; border-bottom: 1px solid var(--line); }
+    .page-heading h1 { margin: 0; font: 700 25px var(--serif); }
+    .page-heading p { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
+    .tree-view {
+      min-height: 68vh; padding: 23px; position: relative; overflow: hidden; isolation: isolate; contain: paint;
+      border: 1px solid #2a4645; border-radius: 6px; color: #f2f1e9;
+      background:
+        radial-gradient(ellipse 90% 65% at 12% 6%, rgba(76,132,117,.18), transparent 58%),
+        radial-gradient(ellipse 80% 70% at 88% 96%, rgba(38,74,103,.22), transparent 60%),
+        linear-gradient(155deg, #08161c 0%, #10282a 46%, #0b1b23 100%);
+      box-shadow: inset 0 0 90px rgba(0,0,0,.4), 0 20px 60px rgba(7,22,22,.2);
+    }
+    .tree-sky { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+    .tree-sky::before {
+      content: ""; position: absolute; inset: -12%;
+      background-image:
+        radial-gradient(1px 1px at 18px 26px, #fff 99%, transparent),
+        radial-gradient(1px 1px at 74px 88px, rgba(255,241,198,.95) 99%, transparent),
+        radial-gradient(1.5px 1.5px at 126px 54px, rgba(215,235,228,.9) 99%, transparent),
+        radial-gradient(1px 1px at 41px 136px, rgba(227,240,231,.85) 99%, transparent),
+        radial-gradient(1px 1px at 102px 118px, rgba(190,215,206,.72) 99%, transparent);
+      background-size: 170px 160px, 240px 210px, 330px 280px, 460px 390px, 380px 330px;
+      background-position: 0 0, 28px 48px, 60px 20px, 20px 80px, 130px 40px;
+      opacity: .7; animation: starBreathe 14s ease-in-out infinite alternate;
+    }
+    .tree-sky::after {
+      content: ""; position: absolute; inset: 0; opacity: .95; mix-blend-mode: screen;
+      background:
+        linear-gradient(112deg, transparent 12%, rgba(120,174,157,.10) 36%, rgba(161,197,184,.16) 48%, transparent 68%),
+        radial-gradient(ellipse 55% 32% at 42% 56%, rgba(79,128,111,.16), transparent 70%);
+      animation: skyHaze 18s ease-in-out infinite alternate;
+    }
+    .sky-aurora {
+      position: absolute; width: 74%; height: 78%; opacity: .30; filter: blur(38px);
+      mix-blend-mode: screen; transform: rotate(-16deg); will-change: transform, opacity;
+    }
+    .sky-aurora-a { top: -28%; left: -18%; background: radial-gradient(ellipse at 44% 52%, rgba(79,161,139,.75), rgba(57,121,107,.28) 38%, transparent 70%); animation: auroraA 18s ease-in-out infinite alternate; }
+    .sky-aurora-b { right: -28%; bottom: -32%; background: radial-gradient(ellipse at 54% 48%, rgba(56,104,140,.76), rgba(37,75,102,.25) 42%, transparent 72%); animation: auroraB 24s ease-in-out infinite alternate; }
+    .sky-glow {
+      position: absolute; top: 9%; right: 10%; width: 42px; height: 42px; border-radius: 50%; opacity: .42;
+      background: radial-gradient(circle, rgba(255,246,213,.9) 0%, rgba(255,235,175,.32) 42%, transparent 72%);
+      filter: blur(1.5px); animation: moonGlow 8s ease-in-out infinite alternate;
+    }
+    .sky-meteor {
+      position: absolute; top: 8%; left: -16%; width: 160px; height: 1.5px; opacity: 0; border-radius: 100%;
+      transform: rotate(32deg); transform-origin: left center; background: linear-gradient(90deg, transparent, rgba(255,255,255,.86) 58%, #f6d899);
+      filter: drop-shadow(0 0 4px rgba(246,216,153,.45)); animation: meteorA 12s ease-in 2s infinite;
+    }
+    .sky-meteor-b { top: 38%; left: -22%; width: 110px; animation: meteorB 17s ease-in 7s infinite; }
+    .tree-head, .tree-field, .tree-compose { position: relative; z-index: 1; }
+    .tree-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .tree-head h1 { margin: 0; font: 700 27px var(--serif); }
+    .tree-head p { margin: 8px 0 0; color: #adbbb0; font-size: 12px; line-height: 1.7; }
+    .tree-toggle { min-height: 36px; padding: 0 10px; border: 1px solid #48605a; background: #203534; border-radius: 4px; color: #dce6dc; font-size: 11px; cursor: pointer; white-space: nowrap; }
+    .tree-field { height: 380px; margin: 5px -8px 2px; position: relative; }
+    .star { position: absolute; z-index: 1; width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: transparent; cursor: pointer; border-radius: 50%; animation: starDrift var(--drift-duration, 8s) ease-in-out infinite alternate; }
+    .star::before { content: ""; width: var(--size, 5px); height: var(--size, 5px); border-radius: 50%; background: var(--star-color, #f5e8bb); opacity: var(--star-opacity, .8); box-shadow: 0 0 6px 2px color-mix(in srgb, var(--star-color, #f5e8bb) 55%, transparent); transition: .2s ease; }
+    .star:hover::before, .star.pulse::before { width: 9px; height: 9px; opacity: 1; box-shadow: 0 0 16px 5px rgba(231,201,124,.4); }
+    .star.mine::before { outline: 1px solid #e7c97c; outline-offset: 4px; }
+    .star.pulse { animation: twinkle 1.6s ease-in-out infinite, starDrift var(--drift-duration, 8s) ease-in-out infinite alternate; }
+    @keyframes twinkle { 50% { transform: scale(1.17); } }
+    @keyframes starDrift { to { transform: translate3d(var(--drift-x, 3px), -5px, 0); } }
+    @keyframes starBreathe { 0% { opacity: .42; transform: scale(1); } 55% { opacity: .66; } 100% { opacity: .5; transform: scale(1.04); } }
+    @keyframes skyHaze { from { opacity: .62; transform: translate3d(-1%,0,0); } to { opacity: .92; transform: translate3d(1%,-1%,0); } }
+    @keyframes auroraA { from { opacity: .18; transform: translate3d(-3%,0,0) rotate(-16deg) scale(1); } to { opacity: .32; transform: translate3d(4%,3%,0) rotate(-10deg) scale(1.08); } }
+    @keyframes auroraB { from { opacity: .16; transform: translate3d(2%,1%,0) rotate(-14deg) scale(1.02); } to { opacity: .28; transform: translate3d(-4%,-3%,0) rotate(-18deg) scale(1.1); } }
+    @keyframes moonGlow { from { opacity: .34; transform: scale(.92); } to { opacity: .56; transform: scale(1.06); } }
+    @keyframes meteorA { 0%, 68% { opacity: 0; transform: rotate(32deg) translate3d(0,0,0); } 72% { opacity: .9; } 82%, 100% { opacity: 0; transform: rotate(32deg) translate3d(980px,420px,0); } }
+    @keyframes meteorB { 0%, 76% { opacity: 0; transform: rotate(28deg) translate3d(0,0,0); } 80% { opacity: .7; } 89%, 100% { opacity: 0; transform: rotate(28deg) translate3d(760px,300px,0); } }
+    .tree-legend { display: flex; gap: 15px; color: #9bada0; font-size: 10px; }
+    .tree-compose { margin-top: 16px; padding: 13px; border: 1px solid #405652; border-radius: 5px; background: rgba(21,43,42,.86); }
+    .tree-compose textarea { width: 100%; min-height: 72px; resize: vertical; outline: 0; border: 0; color: #f0efe6; background: transparent; line-height: 1.65; }
+    .tree-compose textarea::placeholder { color: #93a298; }
+    .compose-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 9px; border-top: 1px solid #40534e; }
+    .toggle-group { display: flex; flex-wrap: wrap; gap: 13px; color: #b7c3b8; font-size: 11px; }
+    .toggle-group label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+    .toggle-group input { accent-color: #d9bd72; }
+    .send-star { min-height: 36px; padding: 0 13px; border: 0; border-radius: 4px; background: #d9bd72; color: #26332e; font-weight: 700; cursor: pointer; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 30; display: none; place-items: center; padding: 18px; background: rgba(24,31,27,.42); backdrop-filter: blur(3px); }
+    .modal-backdrop.open { display: grid; }
+    .modal { width: min(560px, 100%); max-height: min(86vh, 760px); overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 24px 80px rgba(0,0,0,.2); animation: arrive .2s ease both; }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 17px 20px; border-bottom: 1px solid var(--line); }
+    .modal-head h2 { margin: 0; font: 700 18px var(--serif); }
+    .close-btn { width: 34px; height: 34px; border: 1px solid var(--line); background: transparent; border-radius: 50%; cursor: pointer; }
+    .modal-body { padding: 20px; }
+    .field-label { display: block; margin-bottom: 8px; color: #69746c; font-size: 11px; font-weight: 700; }
+    .field-input, .field-textarea { width: 100%; padding: 11px 12px; outline: 0; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
+    .field-input:focus, .field-textarea:focus { border-color: #93b19b; box-shadow: 0 0 0 3px rgba(53,107,83,.08); }
+    .field-textarea { min-height: 190px; resize: vertical; line-height: 1.8; }
+    .form-row { margin-bottom: 17px; }
+    .check-row { display: flex; flex-wrap: wrap; gap: 18px; padding: 2px 0; color: #68716a; font-size: 12px; }
+    .check-row label { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; }
+    .check-row input { accent-color: var(--green); }
+    .modal-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
+    .modal-message { padding: 20px; color: #4f5b52; font: 16px/1.9 var(--serif); white-space: pre-wrap; }
+    .modal-meta { padding: 0 20px 18px; color: #999e95; font-size: 11px; }
+    .comment-box { padding: 0 20px 20px; }
+    .comment-box textarea { width: 100%; min-height: 72px; padding: 10px; border: 1px solid var(--line); border-radius: 4px; resize: vertical; }
+    .comment-list { padding: 0 20px 18px; }
+    .comment { padding: 11px 0; border-top: 1px solid var(--line); color: #6a746d; font-size: 12px; line-height: 1.7; }
+    .comment strong { color: var(--ink); margin-right: 8px; }
+    .empty { padding: 48px 12px; text-align: center; color: var(--muted); }
+    .toast { position: fixed; left: 50%; bottom: 94px; z-index: 40; transform: translate(-50%, 10px); padding: 11px 16px; opacity: 0; pointer-events: none; color: white; background: #263a30; border-radius: 4px; box-shadow: var(--shadow); transition: .2s ease; font-size: 12px; }
+    .toast.show { transform: translate(-50%, 0); opacity: 1; }
+    .bottom-nav { display: none; }
+    .bottom-nav[hidden] { display: none; }
+    .site-support { width: min(1180px, calc(100% - 48px)); margin: 28px auto 0; padding: 16px 0 4px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11.5px; line-height: 1.7; text-align: center; letter-spacing: .02em; }
+    .site-support a { color: var(--green); font-weight: 700; text-decoration: none; }
+    .site-support a:hover { text-decoration: underline; }
+    .forum-gate { min-height: 100dvh; display: grid; place-items: center; padding: 22px; background: radial-gradient(circle at 75% 15%, rgba(53,107,83,.12), transparent 34%), var(--paper); }
+    .forum-gate[hidden] { display: none; }
+    .gate-card { width: min(430px, 100%); padding: 28px; border: 1px solid var(--line); background: var(--surface); border-radius: 7px; box-shadow: var(--shadow); }
+    .gate-title { margin: 18px 0 5px; font: 700 25px var(--serif); }
+    .gate-description { margin: 0 0 20px; color: var(--muted); font-size: 12px; line-height: 1.7; }
+    .gate-field { display: grid; gap: 7px; margin: 13px 0; color: #69746c; font-size: 11px; font-weight: 700; }
+    .gate-field[hidden] { display: none; }
+    .gate-input { width: 100%; height: 42px; padding: 0 11px; border: 1px solid var(--line); border-radius: 4px; outline: 0; background: white; }
+    .gate-input:focus { border-color: #93b19b; box-shadow: 0 0 0 3px rgba(53,107,83,.08); }
+    .gate-error { min-height: 18px; color: #b45848; font-size: 12px; }
+    .gate-switch { padding-top: 15px; text-align: center; color: var(--muted); font-size: 12px; }
+    .gate-switch button { padding: 0; border: 0; background: transparent; color: var(--green); font-weight: 700; cursor: pointer; }
+    .gate-home { display: inline-block; margin-top: 15px; color: var(--muted); font-size: 11px; }
+    @media (max-width: 1020px) {
+      .layout { grid-template-columns: 180px minmax(0,1fr); width: min(900px, calc(100% - 36px)); gap: 23px; }
+      .right-rail { display: none; }
+      .topbar { padding: 0 22px; }
+      .site-support { width: min(900px, calc(100% - 36px)); }
+    }
+    @media (max-width: 680px) {
+      .shell { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+      .site-support { width: calc(100% - 30px); margin-top: 22px; padding-bottom: 12px; font-size: 11px; }
+      .topbar { height: 58px; padding: 0 15px; gap: 10px; }
+      .brand { min-width: unset; gap: 8px; }
+      .brand-mark { width: 31px; height: 31px; font-size: 18px; }
+      .brand-name { font-size: 17px; }
+      .brand-caption { display: none; }
+      .top-search { width: auto; flex: 1; height: 36px; padding: 0 10px; }
+      .top-actions { gap: 8px; }
+      .top-actions .icon-btn { width: 35px; height: 35px; }
+      .avatar { width: 32px; height: 32px; }
+      .layout { display: block; width: auto; margin: 0; }
+      .side-nav { display: none; }
+      main { padding: 16px 16px 0; }
+      .welcome { min-height: 180px; padding: 22px 20px; margin-bottom: 16px; }
+      .welcome h1 { max-width: 300px; font-size: 24px; }
+      .welcome p { max-width: 265px; font-size: 12px; }
+      .welcome::after { right: -9px; top: -26px; font-size: 170px; }
+      .welcome .compose-btn { right: 18px; bottom: 17px; min-height: 38px; padding: 0 12px; font-size: 12px; }
+      .feed-tools { padding-top: 11px; }
+      .post { padding: 16px 0; }
+      .post-title { font-size: 17px; }
+      .post-excerpt { font-size: 12px; }
+      .tree-view { min-height: calc(100dvh - 154px); padding: 19px 15px; }
+      .sky-aurora { filter: blur(26px); opacity: .2; }
+      .sky-glow { top: 7%; right: 8%; width: 30px; height: 30px; }
+      .sky-meteor { width: 108px; }
+      .sky-meteor-b { width: 78px; }
+      .tree-head h1 { font-size: 24px; }
+      .tree-field { height: 42vh; min-height: 250px; max-height: 390px; margin: 2px -5px; }
+      .tree-compose { padding: 11px; }
+      .compose-controls { align-items: flex-end; }
+      .toggle-group { gap: 9px; flex-direction: column; }
+      .bottom-nav { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; height: calc(62px + env(safe-area-inset-bottom)); padding: 5px 10px env(safe-area-inset-bottom); display: grid; grid-template-columns: repeat(5, 1fr); background: rgba(255,254,250,.97); border-top: 1px solid var(--line); backdrop-filter: blur(14px); }
+      .bottom-link { display: grid; place-items: center; align-content: center; gap: 2px; border: 0; background: transparent; color: #8b928a; cursor: pointer; font-size: 9px; }
+      .bottom-link span:first-child { font-size: 19px; line-height: 1.15; }
+      .bottom-link.active { color: var(--green); font-weight: 700; }
+      .bottom-link.create { color: var(--green); }
+      .bottom-link.create span:first-child { width: 31px; height: 31px; display: grid; place-items: center; color: #fff; background: var(--green); border-radius: 50%; font-size: 21px; }
+      .bottom-icon { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+      .bottom-link.create .bottom-icon { width: 17px; height: 17px; color: #fff; background: var(--green); border-radius: 50%; padding: 7px; box-sizing: content-box; }
+      .modal-backdrop { padding: 0; align-items: end; }
+      .modal { width: 100%; max-height: 90dvh; border-radius: 12px 12px 0 0; padding-bottom: env(safe-area-inset-bottom); }
+      .toast { bottom: calc(78px + env(safe-area-inset-bottom)); white-space: nowrap; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  </style>
+  <script src="/login-gateway/client.js" defer></script>
+  <script src="/lucide-icons.js?v=1"></script>
+  <script src="/slide-widget.js"></script>
+</head>
+<body>
+  <section class="forum-gate" id="forumGate" aria-labelledby="gateTitle">
+    <form class="gate-card" id="gateForm">
+      <a class="brand" href="/" aria-label="返回同频主站"><span class="brand-mark">同</span><span><span class="brand-name">同频</span><span class="brand-caption">校园论坛 · 星空树洞</span></span></a>
+      <h1 class="gate-title" id="gateTitle">登录后进入校园社区</h1>
+      <p class="gate-description">使用统一登录服务访问同频。注册需要一次安全验证；进入论坛后，发帖、评论和树洞不再重复验证。</p>
+      <label class="gate-field" id="gateUsernameField">用户名<input class="gate-input" id="gateUsername" autocomplete="username" minlength="3" maxlength="24" /></label>
+      <label class="gate-field" id="gatePasswordField">密码<input class="gate-input" id="gatePassword" type="password" autocomplete="current-password" minlength="10" /></label>
+      <label class="gate-field" id="gateSlideField">安全验证<div id="gateSlide"></div></label>
+      <div class="gate-error" id="gateError" role="alert"></div>
+      <button class="button-primary" id="gateSubmit" type="submit" style="width:100%">登录</button>
+      <div class="gate-switch" id="gateSwitch">还没有账号？ <button type="button" data-gate-switch>创建账号</button></div>
+      <a class="gate-home" href="/"><svg class="inline-icon" data-lucide="arrow-left" aria-hidden="true"></svg> 返回主站</a>
+    </form>
+  </section>
+  <div class="shell" id="forumApp" hidden>
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="同频首页"><span class="brand-mark">同</span><span><span class="brand-name">同频</span><span class="brand-caption">校园里，认真听见彼此</span></span></a>
+      <label class="top-search"><svg class="top-icon" data-lucide="search" aria-hidden="true"></svg><input id="searchInput" type="search" placeholder="搜索帖子、标签…" aria-label="搜索帖子和标签" /></label>
+      <div class="top-actions"><button class="icon-btn" id="notificationBtn" aria-label="消息通知"><svg class="top-icon" data-lucide="bell" aria-hidden="true"></svg></button><div class="avatar" aria-label="我的主页">同</div></div>
+    </header>
+    <div class="layout">
+      <aside class="side-nav" aria-label="主导航">
+        <div class="side-label">校园广场</div>
+        <button class="nav-link active" data-view="home"><svg class="nav-symbol" data-lucide="home" aria-hidden="true"></svg>首页</button>
+        <button class="nav-link" data-view="tags"><svg class="nav-symbol" data-lucide="tag" aria-hidden="true"></svg>标签发现</button>
+        <button class="nav-link" data-view="tree"><svg class="nav-symbol" data-lucide="sparkles" aria-hidden="true"></svg>星空树洞</button>
+        <button class="nav-link" data-view="notifications"><svg class="nav-symbol" data-lucide="bell" aria-hidden="true"></svg>消息<span class="nav-count" hidden></span></button>
+        <div class="side-divider"></div>
+        <div class="side-label">我的空间</div>
+        <button class="nav-link" data-view="profile"><svg class="nav-symbol" data-lucide="user" aria-hidden="true"></svg>个人主页</button>
+        <div class="sidebar-note"><strong>说出来，就有人听见</strong><p>可以匿名，也可以留下名字。这里没有标准答案，只有真实的校园生活。</p><a class="text-link" href="#tree" data-open-view="tree">去星空树洞 <svg class="inline-icon" data-lucide="external-link" aria-hidden="true"></svg></a></div>
+      </aside>
+      <main>
+        <section class="view active" id="view-home">
+          <div class="welcome"><div class="eyebrow">CAMPUS COMMUNITY · 同频校园社区</div><h1>在这里，遇见同频的人。</h1><p>课程、社团、生活里的小事，都值得被认真听见。</p><a class="welcome-tree-link" href="#tree" data-open-view="tree">今晚，把心事寄给星空 <svg class="inline-icon" data-lucide="external-link" aria-hidden="true"></svg></a><button class="button-primary compose-btn" data-compose><svg class="inline-icon" data-lucide="plus" aria-hidden="true"></svg> 发一条帖子</button></div>
+          <div class="tag-strip" id="tagStrip" aria-label="按标签筛选"></div>
+          <div class="feed-tools"><span class="feed-count" id="feedCount"></span><div class="sort-tabs"><button class="sort-btn active" data-sort="new">最新</button><button class="sort-btn" data-sort="hot">热门</button><button class="sort-btn" data-sort="help">求助未解决</button></div></div>
+          <div class="post-list" id="postList"></div>
+        </section>
+        <section class="view" id="view-tags"><div class="page-heading"><h1>标签发现</h1><p>从一个话题開始，找到正在经历相似事情的人。</p></div><div class="tag-strip" id="allTags" style="margin-top:16px;flex-wrap:wrap;overflow:visible"></div><div class="post-list" id="tagPostList"></div></section>
+        <section class="view" id="view-tree">
+          <div class="tree-view">
+            <div class="tree-sky" aria-hidden="true">
+              <span class="sky-aurora sky-aurora-a"></span>
+              <span class="sky-aurora sky-aurora-b"></span>
+              <span class="sky-glow"></span>
+              <span class="sky-meteor sky-meteor-a"></span>
+              <span class="sky-meteor sky-meteor-b"></span>
+            </div>
+            <div class="tree-head"><div><div class="eyebrow" style="color:#e4c777">A QUIET PLACE</div><h1>星空树洞</h1><p>留下一句话，让它变成一颗星。<br />不必署名，也不必解释。</p></div><button class="tree-toggle" id="mineToggle">只看我的星</button></div>
+            <div class="tree-field" id="starField" aria-label="悄悄话星空"></div>
+            <div class="tree-legend"><span><svg class="inline-icon" data-lucide="sparkles" aria-hidden="true"></svg> 点击星星，听一段心事</span><span id="starCount"></span></div>
+            <form class="tree-compose" id="treeForm"><textarea id="treeContent" maxlength="280" required placeholder="说点什么…"></textarea><div class="compose-controls"><div class="toggle-group"><label><input id="treeAnonymous" type="checkbox" checked />匿名</label><label><input id="treeReply" type="checkbox" />允许回复</label></div><button class="send-star" type="submit">送去星空 <svg class="inline-icon" data-lucide="arrow-up-right" aria-hidden="true"></svg></button></div></form>
+          </div>
+        </section>
+        <section class="view" id="view-notifications"><div class="page-heading"><h1>消息</h1><p>有人回应了你的声音。</p></div><div id="notificationList" class="post-list"></div></section>
+        <section class="view" id="view-profile"><div class="page-heading"><h1>我的空间</h1><p>你的发帖、收藏与回应。</p></div><div class="sort-tabs" style="justify-content:flex-start;padding:14px 0"><button class="sort-btn active" data-profile-tab="posts">我的帖子</button><button class="sort-btn" data-profile-tab="saved">我的收藏</button></div><div id="profilePosts" class="post-list"></div></section>
+      </main>
+      <aside class="right-rail">
+        <section class="rail-block"><div class="rail-heading">本周热议 <span class="rail-sub">校园话题</span></div><div id="hotTopics"></div></section>
+        <section class="tree-teaser"><h3>今晚，星星也在听。</h3><p>把不方便说出口的话，寄给这片星空。</p><a class="tree-link" href="#tree" data-open-view="tree">进入树洞 <svg class="inline-icon" data-lucide="arrow-up-right" aria-hidden="true"></svg></a></section>
+        <section class="rail-block"><div class="rail-heading">社区提示</div><p class="right-note">帖子与互动保存在社区服务端。登录后即可发布，请勿分享他人隐私或发布伤害性内容。</p></section>
+        <section class="rail-block"><div class="rail-heading">这里的约定</div><p class="right-note">尊重彼此，不传播他人隐私。匿名不代表免责，请勿发布伤害他人的内容。遇到紧急危险，请及时联系可信任的成年人或当地紧急服务。<a href="/community-guidelines.html">查看《同频社区公约》</a></p></section>
+      </aside>
+    </div>
+    <footer class="site-support">由<a href="/" target="_blank" rel="noopener">「智枢」网站</a>提供技术与服务支持</footer>
+  </div>
+  <nav class="bottom-nav" id="forumBottomNav" aria-label="移动导航" hidden>
+    <button class="bottom-link active" data-view="home"><svg class="bottom-icon" data-lucide="home" aria-hidden="true"></svg><span>首页</span></button>
+    <button class="bottom-link" data-view="tags"><svg class="bottom-icon" data-lucide="tag" aria-hidden="true"></svg><span>标签</span></button>
+    <button class="bottom-link create" data-compose><svg class="bottom-icon" data-lucide="plus" aria-hidden="true"></svg><span>发帖</span></button>
+    <button class="bottom-link" data-view="notifications"><svg class="bottom-icon" data-lucide="bell" aria-hidden="true"></svg><span>消息</span></button>
+    <button class="bottom-link" data-view="profile"><svg class="bottom-icon" data-lucide="user" aria-hidden="true"></svg><span>我的</span></button>
+  </nav>
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><section class="modal"><header class="modal-head"><h2 id="modalTitle">写一条新帖子</h2><button class="close-btn" id="modalClose" aria-label="关闭"><svg class="inline-icon" data-lucide="x" aria-hidden="true"></svg></button></header><div id="modalContent"></div></section></div>
+  <div class="toast" id="toast" role="status"></div>
+  <script>
+    (() => {
+      const tags = ['全部', '课程学习', '社团活动', '校园生活', '求助', '经验分享', '情绪角落', '失物招领'];
+      const TOKEN_KEY = 'ai_gateway_token';
+      const USER_KEY = 'ai_gateway_user';
+      let token = localStorage.getItem(TOKEN_KEY) || '';
+      let currentUser = null;
+      let gateMode = 'login';
+      let gateSlideWidget = null;
+      let posts = [];
+      let treeholes = [];
+      let comments = {};
+      let selectedTag = '全部';
+      let sort = 'new';
+      let searchTerm = '';
+      let searchTimer = null;
+      let postsRequest = 0;
+      let onlyMine = false;
+      let profileTab = 'posts';
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+      const ico = (name, cls = 'forum-icon') => window.NexusIcon ? NexusIcon(name, cls) : '';
+      const esc = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+      function toast(message) { const el = $('#toast'); el.textContent = message; el.classList.add('show'); clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove('show'), 2200); }
+      function formatTime(timestamp) { const seconds = Math.max(0, Math.floor(Date.now() / 1000 - Number(timestamp || 0))); if (seconds < 60) return '刚刚'; if (seconds < 3600) return `${Math.floor(seconds / 60)} 分钟前`; if (seconds < 86400) return `${Math.floor(seconds / 3600)} 小时前`; return new Date(Number(timestamp) * 1000).toLocaleDateString('zh-CN'); }
+      const excerpt = (value, max = 180) => {
+        const text = String(value || '').replace(/\s+/g, ' ').trim();
+        return text.length > max ? `${text.slice(0, max).trimEnd()}…` : text;
+      };
+      const hotScore = post => Number(post.like_count || 0) + Number(post.comment_count || 0) * 2;
+      async function readResponse(response) { const text = await response.text(); let payload = {}; try { payload = text ? JSON.parse(text) : {}; } catch { throw new Error('服务暂不可用，请稍后重试'); } if (!response.ok) throw new Error(payload.detail || payload.message || `请求失败 (${response.status})`); return payload; }
+      async function api(path, options = {}) {
+        const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+        if (token) headers.Authorization = `Bearer ${token}`;
+        const response = await fetch(path, { ...options, headers });
+        if (response.status === 401) { token = ''; localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(USER_KEY); showGate(); }
+        const payload = await readResponse(response);
+        if (payload.ok === false) throw new Error(payload.message || '请求未成功');
+        return payload;
+      }
+      function mountSlide(host, onToken, onReset) {
+        if (!window.SlideWidget || typeof window.SlideWidget.mount !== 'function') {
+          if (host) host.innerHTML = '<div class="gate-error">安全验证组件加载失败，请刷新页面重试</div>';
+          return null;
+        }
+        try {
+          return window.SlideWidget.mount(host, { apiBase: '', onToken: onToken || (() => {}), onReset: onReset || (() => {}) });
+        } catch (error) {
+          if (host) host.innerHTML = `<div class="gate-error">${esc(error.message || '安全验证初始化失败，请刷新页面重试')}</div>`;
+          return null;
+        }
+      }
+      async function showGate(message = '') {
+        $('#forumGate').hidden = false;
+        $('#forumApp').hidden = true;
+        $('#forumBottomNav').hidden = true;
+        $('#gateError').textContent = message;
+        $('#gateUsernameField').hidden = gateMode !== 'register';
+        $('#gatePasswordField').hidden = gateMode !== 'register';
+        $('#gateSlideField').hidden = gateMode !== 'register';
+        if ($('#gateSubmit')) $('#gateSubmit').textContent = gateMode === 'register' ? '创建账号' : '统一登录';
+        if ($('#gateTitle')) $('#gateTitle').textContent = gateMode === 'register' ? '创建同频账号' : '登录后进入校园社区';
+        if ($('#gateSwitch')) $('#gateSwitch').innerHTML = gateMode === 'register' ? '已有账号？ <button type="button" data-gate-switch>返回登录</button>' : '还没有账号？ <button type="button" data-gate-switch>创建账号</button>';
+        $('#gatePassword').minLength = gateMode === 'register' ? 10 : 1;
+        $('#gatePassword').autocomplete = gateMode === 'register' ? 'new-password' : 'current-password';
+        if (gateMode === 'register') {
+          if (gateSlideWidget) gateSlideWidget.reset();
+          else gateSlideWidget = mountSlide($('#gateSlide'), () => {}, () => {});
+        }
+      }
+      function forumParams() {
+        const params = new URLSearchParams();
+        if (selectedTag !== '全部') params.set('tag', selectedTag);
+        if (searchTerm) params.set('q', searchTerm);
+        if (sort === 'hot') params.set('sort', 'hot');
+        if (sort === 'help') params.set('unresolved', 'true');
+        return params;
+      }
+      async function loadPosts() {
+        const list = $('#postList');
+        const requestId = ++postsRequest;
+        list?.setAttribute('aria-busy', 'true');
+        try {
+          const payload = await api(`/v1/forum/posts?${forumParams()}`);
+          if (requestId !== postsRequest) return; // 搜索/筛选快速切换时丢弃过期响应
+          posts = payload.posts || [];
+          renderFeed();
+        } finally {
+          if (requestId === postsRequest) list?.removeAttribute('aria-busy');
+        }
+      }
+      async function loadTreeholes() {
+        const payload = await api('/v1/forum/treeholes');
+        treeholes = (payload.treeholes || []).map(item => ({ ...item, mine: item.is_mine, anonymous: item.is_anonymous, allowReply: item.allow_reply, time: formatTime(item.created_at), replies: item.replies || [] }));
+        renderStars();
+      }
+      async function loadForumData() {
+        await Promise.all([loadPosts(), loadTreeholes()]);
+      }
+      function setUnreadCount(count) {
+        $$('.nav-count').forEach(el => { el.textContent = count || ''; el.hidden = !count; });
+      }
+      async function refreshUnreadCount() {
+        try { const payload = await api('/v1/forum/notifications'); setUnreadCount(payload.unread_count); } catch {}
+      }
+      let broadcastAbortController = null;
+function startBroadcastStream() {
+    if (!token) return;
+    if (broadcastAbortController) {
+        broadcastAbortController.abort();
+    }
+    broadcastAbortController = new AbortController();
+
+    fetch('/v1/broadcast/subscribe', {
+        method: 'GET',
+        headers: {
+            'Authorization': 'Bearer ' + token, // 安全：Token 放在 Header 里
+            'Accept': 'text/event-stream'
+        },
+        signal: broadcastAbortController.signal
+    }).then(response => {
+        if (response.status === 401) {
+            token = '';
+            localStorage.removeItem(TOKEN_KEY);
+            localStorage.removeItem(USER_KEY);
+            showGate('登录已过期，请重新登录');
+            return;
+        }
+        if (!response.ok) throw new Error('HTTP status ' + response.status);
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder('utf-8');
+        let buffer = '';
+
+        function read() {
+            reader.read().then(({ done, value }) => {
+                if (done) {
+                    setTimeout(startBroadcastStream, 3000); // 断开后自动重连
+                    return;
+                }
+                buffer += decoder.decode(value, { stream: true });
+                let index;
+                while ((index = buffer.indexOf('\n\n')) !== -1) {
+                    const chunk = buffer.slice(0, index);
+                    buffer = buffer.slice(index + 2);
+                    
+                    let eventType = 'message';
+                    let dataStr = '';
+                    const lines = chunk.split('\n');
+                    for (const line of lines) {
+                        if (line.startsWith('event: ')) eventType = line.slice(7).trim();
+                        else if (line.startsWith('data: ')) dataStr = line.slice(6).trim();
+                    }
+                    
+                    if (eventType === 'broadcast') {
+                        try {
+                            const item = JSON.parse(dataStr);
+                            toast(`站点广播：${item.message}`);
+                        } catch (e) { 
+                            toast('收到一条站点广播'); 
+                        }
+                    }
+                }
+                read(); // 继续读下一块
+            }).catch(err => {
+                if (err.name === 'AbortError') return;
+                setTimeout(startBroadcastStream, 3000);
+            });
+        }
+        read();
+    }).catch(err => {
+        if (err.name === 'AbortError') return;
+        setTimeout(startBroadcastStream, 3000);
+    });
+}
+
+      function renderForumIdentity(payload) {
+        currentUser = payload;
+        const name = String(payload.display_name || payload.nickname || payload.username || '同').trim() || '同';
+        const avatar = $('.avatar[aria-label="我的主页"]');
+        if (!avatar) return;
+        avatar.innerHTML = '';
+        if (payload.avatar_url) {
+          const img = new Image();
+          img.alt = '';
+          img.src = payload.avatar_url;
+          avatar.appendChild(img);
+        } else {
+          avatar.textContent = name.charAt(0).toUpperCase();
+        }
+      }
+
+      async function authenticateForum() {
+        const payload = await api('/v1/auth/me');
+        renderForumIdentity(payload);
+        $('#forumGate').hidden = true;
+        $('#forumApp').hidden = false;
+        $('#forumBottomNav').hidden = false;
+        await Promise.all([loadForumData(), refreshUnreadCount()]);
+        startBroadcastStream();
+      }
+
+      async function refreshForumIdentity() {
+        if (!token || !currentUser) return;
+        try {
+          const payload = await api('/v1/auth/me');
+          renderForumIdentity(payload);
+          await loadForumData();
+        } catch (error) { /* 保持当前界面，等下一次刷新 */ }
+      }
+
+      const profileChannel = typeof BroadcastChannel === 'function'
+        ? new BroadcastChannel('nexus-profile') : null;
+      if (profileChannel) profileChannel.onmessage = () => { refreshForumIdentity(); };
+      window.addEventListener('storage', event => {
+        if (event.key === 'nexus.profile.rev') refreshForumIdentity();
+      });
+      window.addEventListener('pageshow', event => {
+        if (event.persisted) refreshForumIdentity();
+      });
+      $('#gateForm').addEventListener('submit', async event => {
+        event.preventDefault();
+        const button = $('#gateSubmit');
+        button.disabled = true;
+        $('#gateError').textContent = '';
+        if (gateMode === 'login') {
+          try {
+            if (!window.LoginGateway) throw new Error('统一登录服务尚未加载，请刷新页面重试');
+            const result = await window.LoginGateway.loginWithGateway('campus-forum', window.location.origin);
+            token = result.token;
+            localStorage.setItem(TOKEN_KEY, token);
+            localStorage.setItem(USER_KEY, result.username);
+            await authenticateForum();
+          } catch (error) {
+            $('#gateError').textContent = error.message || '登录失败，请重试';
+          } finally {
+            button.disabled = false;
+          }
+          return;
+        }
+        if (!gateSlideWidget || !gateSlideWidget.getToken()) {
+          $('#gateError').textContent = '请完成安全验证';
+          button.disabled = false;
+          return;
+        }
+        const credentials = {
+          username: $('#gateUsername').value.trim(),
+          password: $('#gatePassword').value,
+          slide_token: gateSlideWidget.getToken(),
+        };
+        try {
+          if (gateMode === 'register') {
+            await api('/v1/auth/register', { method: 'POST', body: JSON.stringify(credentials) });
+            gateMode = 'login';
+            $('#gatePassword').value = '';
+            if (gateSlideWidget) gateSlideWidget.reset();
+            await showGate('账号创建成功，请登录');
+            return;
+          }
+        } catch (error) {
+          $('#gateError').textContent = error.message;
+          if (gateSlideWidget) gateSlideWidget.reset();
+        } finally {
+          button.disabled = false;
+        }
+      });
+      $('#gateSwitch').addEventListener('click', event => {
+        if (!event.target.closest('[data-gate-switch]')) return;
+        gateMode = gateMode === 'login' ? 'register' : 'login';
+        showGate();
+      });
+      function changeView(name) {
+        $$('.view').forEach(view => view.classList.toggle('active', view.id === `view-${name}`));
+        $$('[data-view]').forEach(link => link.classList.toggle('active', link.dataset.view === name));
+        if (name === 'tree') renderStars();
+        if (name === 'tags') renderTagPage();
+        if (name === 'profile') renderProfile();
+        if (name === 'notifications') renderNotifications();
+        if (location.hash !== `#${name}`) history.replaceState(null, '', `#${name}`);
+      }
+      function currentPosts() {
+        let result = [...posts];
+        if (selectedTag !== '全部') result = result.filter(post => (post.tags || []).includes(selectedTag));
+        if (searchTerm) { const needle = searchTerm.toLowerCase(); result = result.filter(post => `${post.title || ''} ${post.content || ''} ${(post.tags || []).join(' ')}`.toLowerCase().includes(needle)); }
+        if (sort === 'hot') result.sort((a,b) => hotScore(b) - hotScore(a));
+        if (sort === 'help') result = result.filter(post => (post.tags || []).includes('求助') && !post.resolved);
+        return result;
+      }
+      function renderTags() {
+        $('#tagStrip').innerHTML = tags.map(tag => `<button class="tag-chip ${tag === selectedTag ? 'active' : ''}" data-tag="${esc(tag)}">${tag === '全部' ? '全部动态' : `# ${esc(tag)}`}</button>`).join('');
+        $('#allTags').innerHTML = tags.slice(1).map(tag => `<button class="tag-chip ${tag === selectedTag ? 'active' : ''}" data-tag="${esc(tag)}"># ${esc(tag)}</button>`).join('');
+      }
+      function postCard(post) {
+        const author = post.author || '同学';
+        const avatar = post.is_anonymous ? '匿' : author.charAt(0).toUpperCase();
+        const tags = post.tags || [];
+        const liked = Boolean(post.liked);
+        const saved = Boolean(post.favorited);
+        return `<article class="post" data-post="${post.id}" aria-label="打开帖子：${esc(post.title || '')}"><div class="post-meta"><span class="post-avatar ${post.is_anonymous ? 'rose' : ''}">${esc(avatar)}</span><span class="${post.is_anonymous ? 'anonymous-mark' : ''}">${esc(author)}</span>${post.developer_badge ? '<span class="developer-badge">开发者</span>' : ''}<span class="meta-dot">·</span><span>${esc(formatTime(post.created_at))}</span></div><h2 class="post-title">${esc(post.title)}</h2><p class="post-excerpt">${esc(excerpt(post.content))}</p><div class="post-tags">${tags.map(tag => `<span class="post-tag"># ${esc(tag)}</span>`).join('')}</div><div class="post-footer"><button class="post-action ${liked ? 'liked' : ''}" data-like="${post.id}" aria-label="点赞" aria-pressed="${liked}">${ico('heart')} <span>${post.like_count || 0}</span></button><button class="post-action" data-comment="${post.id}" aria-label="评论">${ico('message-circle')} <span>${post.comment_count || 0}</span></button><span class="post-stat">${ico('eye')} ${post.view_count || 0}</span><button class="post-action ${saved ? 'saved' : ''}" data-save="${post.id}" aria-label="收藏" aria-pressed="${saved}">${ico('bookmark')}</button>${post.is_mine || currentUser?.role === 'admin' ? `<button class="post-action" data-delete-post="${post.id}" aria-label="删除帖子">${ico('trash-2')}</button>` : ''}</div></article>`;
+      }
+      function renderFeed() {
+        renderTags();
+        const result = currentPosts();
+        $('#feedCount').textContent = searchTerm
+          ? `搜索“${searchTerm}” · ${result.length} 条`
+          : `${result.length} 条校园动态`;
+        $('#postList').innerHTML = result.length ? result.map(postCard).join('') : '<div class="empty">没有找到相关内容，换个关键词试试。</div>';
+        if ($('#view-tags').classList.contains('active')) {
+          $('#tagPostList').innerHTML = result.map(postCard).join('') || '<div class="empty">这个标签下还没有帖子。</div>';
+        }
+        const hot = [...posts].sort((a,b) => hotScore(b) - hotScore(a)).slice(0,4);
+        $('#hotTopics').innerHTML = hot.length ? hot.map((post,index) => {
+          const topicTag = (post.tags || [])[0] || '校园';
+          const topicTitle = (post.title || '未命名帖子').slice(0,16);
+          return `<div class="topic-row"><span class="topic-num">0${index+1}</span><span class="topic-name">${esc(topicTag)} · ${esc(topicTitle)}</span><span class="topic-count">${post.comment_count || 0}</span></div>`;
+        }).join('') : '<p class="right-note">还没有热议，来发第一条帖子吧。</p>';
+      }
+      function renderTagPage() { renderTags(); $('#tagPostList').innerHTML = currentPosts().map(postCard).join('') || '<div class="empty">选择上方标签浏览校园话题。</div>'; }
+      function renderProfile() { const result = profileTab === 'saved' ? posts.filter(post => post.favorited) : posts.filter(post => post.is_mine); $('#profilePosts').innerHTML = result.map(postCard).join('') || `<div class="empty">${profileTab === 'saved' ? '收藏的帖子会出现在这里。' : '你发布的帖子会出现在这里。'}</div>`; }
+      async function renderNotifications() { try { const payload = await api('/v1/forum/notifications'); const items = payload.notifications || []; setUnreadCount(payload.unread_count); $('#notificationList').innerHTML = items.map(item => `<article class="post"><div class="post-meta">${item.is_read ? '已读' : '未读'} · ${esc(formatTime(item.created_at))}</div><h2 class="post-title" style="font-size:16px">${esc(item.content)}</h2>${item.is_read ? '' : `<button class="button-plain" data-read-notification="${item.id}">标记已读</button>`}</article>`).join('') || '<div class="empty">暂时没有新消息。</div>'; } catch (error) { $('#notificationList').innerHTML = `<div class="empty">${esc(error.message)}</div>`; } }
+      function formFeedback() { return '<div class="gate-error" data-form-error role="alert"></div>'; }
+      function openModal(title, content) {
+        $('#modalTitle').textContent = title;
+        $('#modalContent').innerHTML = content;
+        $('#modalBackdrop').classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+      function closeModal() {
+        $('#modalContent').innerHTML = '';
+        $('#modalBackdrop').classList.remove('open');
+        document.body.style.overflow = '';
+      }
+      function openCompose() {
+        openModal('写一条新帖子', `<form class="modal-body" id="postForm"><div class="form-row"><label class="field-label" for="postTitle">标题</label><input class="field-input" id="postTitle" maxlength="80" required placeholder="用一句话说清楚你想分享什么" /></div><div class="form-row"><label class="field-label" for="postContent">正文</label><textarea class="field-textarea" id="postContent" maxlength="5000" required placeholder="把你的想法慢慢说出来…"></textarea></div><div class="form-row"><span class="field-label">选择标签（最多 3 个）</span><div class="check-row">${tags.slice(1).map(tag => `<label><input type="checkbox" name="postTag" value="${esc(tag)}" /># ${esc(tag)}</label>`).join('')}</div></div><div class="form-row"><div class="check-row"><label><input type="checkbox" id="postAnonymous" checked />匿名发布</label></div></div>${formFeedback()}<div class="modal-footer"><span class="rail-sub">请尊重他人，不发布隐私信息。</span><button class="button-primary" type="submit">发布帖子</button></div></form>`);
+        const form = $('#postForm');
+        form.addEventListener('submit', async event => {
+          event.preventDefault();
+          const button = $('button[type="submit"]', form);
+          button.disabled = true;
+          try {
+            const chosen = $$('[name="postTag"]:checked', form).map(input => input.value).slice(0,3);
+            const payload = await api('/v1/forum/posts', { method:'POST', body:JSON.stringify({ title:$('#postTitle').value.trim(), content:$('#postContent').value.trim(), tags:chosen.length ? chosen : ['校园生活'], is_anonymous:$('#postAnonymous').checked }) });
+            closeModal();
+            selectedTag = '全部'; sort = 'new'; searchTerm = '';
+            const searchBox = $('#searchInput'); if (searchBox) searchBox.value = '';
+            $$('.sort-btn[data-sort]').forEach(btn => btn.classList.toggle('active', btn.dataset.sort === 'new'));
+            await loadPosts();
+            changeView('home');
+            toast(payload.post.developer_badge ? '帖子已发布 · 开发者' : '帖子已发布');
+          } catch (error) {
+            $('[data-form-error]', form).textContent = error.message;
+            button.disabled = false;
+          }
+        });
+        setTimeout(() => $('#postTitle')?.focus(), 50);
+      }
+      async function openPost(id, focusComment = false) {
+        try {
+          const post = (await api(`/v1/forum/posts/${id}`)).post;
+          const replies = post.comments || [];
+          const author = post.author || '同学';
+          const avatar = post.is_anonymous ? '匿' : author.charAt(0).toUpperCase();
+          openModal('帖子详情', `<div class="modal-message"><div class="post-meta" style="margin-bottom:13px"><span class="post-avatar ${post.is_anonymous ? 'rose' : ''}">${esc(avatar)}</span><span>${esc(author)}</span>${post.developer_badge ? '<span class="developer-badge">开发者</span>' : ''}<span>·</span><span>${esc(formatTime(post.created_at))}</span></div><strong>${esc(post.title)}</strong><br /><br />${esc(post.content)}<div class="post-tags">${(post.tags || []).map(tag => `<span class="post-tag"># ${esc(tag)}</span>`).join('')}</div></div><div class="modal-meta">${post.like_count || 0} 人觉得有共鸣 · ${replies.length} 条回应 <button class="post-action" data-report-post="${post.id}">举报</button></div><div class="comment-list">${replies.map(reply => `<div class="comment"><strong>${esc(reply.author)}</strong>${reply.developer_badge ? '<span class="developer-badge">开发者</span>' : ''} ${esc(reply.content)} <button class="post-action" data-mention="${esc(reply.author)}">回复</button></div>`).join('') || '<div class="comment">还没有回应，写下第一条吧。</div>'}</div><form class="comment-box" id="commentForm"><textarea id="commentInput" maxlength="500" required placeholder="友善地回应…"></textarea>${formFeedback()}<div style="display:flex;justify-content:flex-end;margin-top:9px"><button class="button-primary" type="submit">发送回应</button></div></form>`);
+          const form = $('#commentForm');
+          form.addEventListener('submit', async event => {
+            event.preventDefault();
+            const button = $('button[type="submit"]', form);
+            button.disabled = true;
+            try {
+              await api(`/v1/forum/posts/${post.id}/comments`, { method:'POST', body:JSON.stringify({ content:$('#commentInput').value.trim(), is_anonymous:true }) });
+              const target = posts.find(item => String(item.id) === String(post.id));
+              if (target) target.comment_count = Number(target.comment_count || 0) + 1;
+              renderFeed();
+              await openPost(post.id);
+              toast('回应已发送');
+            } catch (error) {
+              $('[data-form-error]', form).textContent = error.message;
+              button.disabled = false;
+            }
+          });
+          if (focusComment) setTimeout(() => $('#commentInput')?.focus(), 80);
+        } catch (error) { toast(error.message); }
+      }
+      function seededPosition(id, index) {
+        const hash = (value) => {
+          const raw = Math.sin(value * 12.9898) * 43758.5453;
+          return raw - Math.floor(raw);
+        };
+        const seed = Number(id) || index + 1;
+        const randX = hash(seed);
+        const randY = hash(seed + 17.3);
+        const randSize = hash(seed + 41.7);
+        const randDepth = hash(seed + 73.1);
+        return {
+          x: 7 + randX * 86,
+          y: 9 + randY * 78,
+          size: 2 + Math.round(randSize * 4),
+          opacity: .32 + randDepth * .5
+        };
+      }
+      function renderStars() {
+        const field = $('#starField'); const visible = treeholes.filter(item => !onlyMine || item.mine); $('#starCount').textContent = `${visible.length} 颗星`;
+        field.innerHTML = visible.map((item,index) => { const pos = seededPosition(item.id,index); return `<button class="star ${item.mine ? 'mine' : ''} ${item.allowReply ? 'pulse' : ''}" data-star="${item.id}" style="left:${pos.x}%;top:${pos.y}%;--size:${pos.size}px;--star-opacity:${pos.opacity};--drift-x:${(index % 7) - 3}px;--drift-duration:${7 + (index % 5)}s;--star-color:${item.mine ? '#e7c97c' : index % 3 === 0 ? '#f3d7a1' : '#dce9dc'}" aria-label="查看一段悄悄话"></button>`; }).join('');
+      }
+      async function openStar(id) {
+        const item = treeholes.find(entry => entry.id === Number(id)); if (!item) return;
+        const repliesMarkup = item.allowReply ? `<div class="comment-list">${item.replies.map(reply => `<div class="comment"><strong>${esc(reply.author || '匿名同学')}</strong>${esc(reply.content || '')}</div>`).join('') || '<div class="comment">还没有回应。</div>'}</div><form class="comment-box" id="starReplyForm"><textarea id="starReply" maxlength="200" required placeholder="留下一句温柔的回应…"></textarea>${formFeedback()}<div style="display:flex;justify-content:flex-end;margin-top:9px"><button class="button-primary" type="submit">回应这颗星</button></div></form>` : '<div class="modal-meta">这颗星暂时只想安静地被看见。</div>';
+        openModal('一段悄悄话', `<div class="modal-message">${esc(item.content)}</div><div class="modal-meta">${esc(item.time)} · ${item.anonymous ? '匿名同学' : '同学'} · ${item.allowReply ? '允许回应' : '仅供阅读'}</div>${repliesMarkup}`);
+        const form = $('#starReplyForm');
+        if (form) {
+          form.addEventListener('submit', async event => {
+            event.preventDefault();
+            const button = $('button[type="submit"]', form);
+            button.disabled = true;
+            try {
+              await api(`/v1/forum/treeholes/${item.id}/replies`, { method: 'POST', body: JSON.stringify({ content: $('#starReply').value.trim(), is_anonymous: true }) });
+              await loadTreeholes();
+              await openStar(item.id);
+              toast('回应已送达');
+            } catch (error) {
+              $('[data-form-error]', form).textContent = error.message;
+              button.disabled = false;
+            }
+          });
+        }
+      }
+      function flyText(text, source, target, finish) {
+        const start = source.getBoundingClientRect(); const end = target.getBoundingClientRect(); const flyer = document.createElement('div'); flyer.textContent = text.slice(0,24); flyer.style.cssText = `position:fixed;z-index:50;left:${start.left}px;top:${start.top}px;max-width:220px;padding:8px 12px;color:#f1dfaa;background:#203a35;border:1px solid #587369;border-radius:4px;font:12px/1.5 var(--sans);pointer-events:none;box-shadow:0 0 18px #e8cd7933;`; document.body.append(flyer);
+        const dx = end.left - start.left; const dy = end.top - start.top; const animation = flyer.animate([{ transform:'translate(0,0) scale(1)',opacity:1,offset:0 },{ transform:`translate(${dx*.45}px,${dy-72}px) scale(.88)`,opacity:.9,offset:.55 },{ transform:`translate(${dx}px,${dy}px) scale(.12)`,opacity:0,offset:1 }], { duration:1050, easing:'cubic-bezier(.22,.7,.2,1)' }); animation.onfinish = () => { flyer.remove(); finish(); };
+      }
+      const treeForm = $('#treeForm');
+      treeForm.addEventListener('submit', async event => {
+        event.preventDefault();
+        const button = $('button[type="submit"]', treeForm);
+        const content = $('#treeContent').value.trim();
+        if (!content) return;
+        button.disabled = true;
+        try {
+          const result = await api('/v1/forum/treeholes', { method: 'POST', body: JSON.stringify({ content, is_anonymous: $('#treeAnonymous').checked, allow_reply: $('#treeReply').checked }) });
+          const source = $('#treeContent');
+          $('#treeContent').value = '';
+          onlyMine = false;
+          $('#mineToggle').textContent = '只看我的星';
+          await loadTreeholes();
+          const item = treeholes.find(entry => entry.id === result.treehole.id);
+          const target = item && $(`[data-star="${item.id}"]`);
+          target?.classList.add('pulse');
+          if (target) flyText(content, source, target, () => toast('你的话已经变成一颗星'));
+          else toast('你的话已经送去星空');
+        } catch (error) {
+          toast(error.message);
+        } finally {
+          button.disabled = false;
+        }
+      });
+      $('#mineToggle').addEventListener('click', () => { onlyMine = !onlyMine; $('#mineToggle').textContent = onlyMine ? '查看全部星星' : '只看我的星'; $('#mineToggle').style.borderColor = onlyMine ? '#d9bd72' : ''; renderStars(); });
+      document.addEventListener('click', async event => {
+        const viewBtn = event.target.closest('[data-view]'); if (viewBtn) { changeView(viewBtn.dataset.view); return; }
+        const openLink = event.target.closest('[data-open-view]'); if (openLink) { event.preventDefault(); changeView(openLink.dataset.openView); return; }
+        if (event.target.closest('[data-compose]')) { openCompose(); return; }
+        const tagBtn = event.target.closest('[data-tag]'); if (tagBtn) { selectedTag = tagBtn.dataset.tag; if (tagBtn.closest('#allTags')) changeView('tags'); loadPosts().catch(error => toast(error.message)); return; }
+        const sortBtn = event.target.closest('[data-sort]'); if (sortBtn) { sort = sortBtn.dataset.sort; $$('.sort-btn[data-sort]').forEach(btn => btn.classList.toggle('active', btn === sortBtn)); loadPosts().catch(error => toast(error.message)); return; }
+        const likeBtn = event.target.closest('[data-like]'); if (likeBtn) { event.stopPropagation(); likeBtn.disabled = true; try { const result = await api(`/v1/forum/posts/${likeBtn.dataset.like}/like`, { method: 'POST' }); const post = posts.find(item => String(item.id) === String(likeBtn.dataset.like)); if (post) { post.liked = result.active; post.like_count = result.like_count; } renderFeed(); } catch (error) { toast(error.message); } finally { likeBtn.disabled = false; } return; }
+        const saveBtn = event.target.closest('[data-save]'); if (saveBtn) { event.stopPropagation(); saveBtn.disabled = true; try { const result = await api(`/v1/forum/posts/${saveBtn.dataset.save}/favorite`, { method: 'POST' }); const post = posts.find(item => String(item.id) === String(saveBtn.dataset.save)); if (post) post.favorited = result.active; renderFeed(); if ($('#view-profile').classList.contains('active')) renderProfile(); toast(result.active ? '已加入收藏' : '已取消收藏'); } catch (error) { toast(error.message); } finally { saveBtn.disabled = false; } return; }
+        const deleteBtn = event.target.closest('[data-delete-post]'); if (deleteBtn) { event.stopPropagation(); if (!confirm('确定删除这条帖子吗？')) return; deleteBtn.disabled = true; try { await api(`/v1/forum/posts/${deleteBtn.dataset.deletePost}`, { method: 'DELETE' }); posts = posts.filter(item => String(item.id) !== String(deleteBtn.dataset.deletePost)); renderFeed(); if ($('#view-profile').classList.contains('active')) renderProfile(); toast('帖子已删除'); } catch (error) { toast(error.message); deleteBtn.disabled = false; } return; }
+        const reportBtn = event.target.closest('[data-report-post]'); if (reportBtn) { event.stopPropagation(); const reason = prompt('请简要说明举报原因（至少 3 个字）'); if (!reason) return; try { await api('/v1/forum/reports', { method: 'POST', body: JSON.stringify({ target_type: 'post', target_id: Number(reportBtn.dataset.reportPost), reason: reason.trim() }) }); toast('举报已提交'); } catch (error) { toast(error.message); } return; }
+        const readBtn = event.target.closest('[data-read-notification]'); if (readBtn) { readBtn.disabled = true; try { await api(`/v1/forum/notifications/${readBtn.dataset.readNotification}/read`, { method: 'POST' }); await renderNotifications(); } catch (error) { toast(error.message); readBtn.disabled = false; } return; }
+        const commentBtn = event.target.closest('[data-comment]'); if (commentBtn) { event.stopPropagation(); openPost(commentBtn.dataset.comment,true); return; }
+        const postEl = event.target.closest('[data-post]'); if (postEl) { openPost(postEl.dataset.post); return; }
+        const star = event.target.closest('[data-star]'); if (star) { openStar(star.dataset.star); return; }
+      });
+      $('#modalClose').addEventListener('click', closeModal); $('#modalBackdrop').addEventListener('click', event => { if (event.target === $('#modalBackdrop')) closeModal(); });
+      document.addEventListener('keydown', event => { if (event.key === 'Escape') closeModal(); });
+      $('#searchInput').addEventListener('input', event => { searchTerm = event.target.value.trim(); clearTimeout(searchTimer); searchTimer = setTimeout(() => loadPosts().catch(error => toast(error.message)), 250); });
+      $('#notificationBtn').addEventListener('click', () => changeView('notifications'));
+      $$('[data-profile-tab]').forEach(button => button.addEventListener('click', () => { profileTab = button.dataset.profileTab; $$('[data-profile-tab]').forEach(tab => tab.classList.toggle('active', tab === button)); renderProfile(); }));
+      if (location.hash === '#tree') changeView('tree');
+      renderFeed(); renderStars();
+      if (token) authenticateForum().catch(error => { token = ''; localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(USER_KEY); showGate(error.message); });
+      else showGate();
+    })();
+  </script>
+</body>
+</html>

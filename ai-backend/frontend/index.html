@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+    <meta name="theme-color" content="#F8FAFC">
+    <meta name="color-scheme" content="light dark">
+    <meta name="description" content="智枢：角色对话、工作写作、图像生成、Python 编程与学习工具的统一入口。">
+    <meta name="keywords" content="智枢, Nexus AI, AI 对话, 智能助手, 工作写作, 图像生成, Python 编程, 学习工具, 角色扮演, 本地记忆">
+    <meta name="author" content="宸华科技">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://zhishu.owo.lat/">
+
+    <!-- Open Graph / 社交分享卡片（og:image 使用绝对公网路径） -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="智枢 Nexus AI">
+    <meta property="og:title" content="智枢 · 智能对话">
+    <meta property="og:description" content="角色对话、工作写作、图像生成、Python 编程与学习工具的统一入口。">
+    <meta property="og:url" content="https://zhishu.owo.lat/">
+    <meta property="og:image" content="https://zhishu.owo.lat/icon-256.png">
+    <meta property="og:locale" content="zh_CN">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="智枢 · 智能对话">
+    <meta name="twitter:description" content="角色对话、工作写作、图像生成、Python 编程与学习工具的统一入口。">
+    <meta name="twitter:image" content="https://zhishu.owo.lat/icon-256.png">
+    <link rel="icon" href="/favicon.ico?v=2" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=2">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2">
+    <title>智枢 · 智能对话</title>
+    <!-- 主题系统：先同步应用 data-theme（防首屏闪白），再加载全局主题变量 -->
+    <script src="theme.js?v=3"></script>
+    <style>html.nexus-booting .view { visibility: hidden; }</style>
+    <script>
+      // 启动期间先隐藏登录页，避免已登录用户刷新时闪一下登录表单；
+      // app.js 决定进入主站或登录页后移除这个类。8 秒兜底防止脚本异常时白屏。
+      (function () {
+        document.documentElement.classList.add('nexus-booting');
+        window.setTimeout(function () {
+          document.documentElement.classList.remove('nexus-booting');
+        }, 8000);
+      })();
+    </script>
+    <link rel="stylesheet" href="design-system/variables.css?v=2">
+    <!-- Puter.js：拍照搜题的 OCR 在浏览器端完成，识别结果需人工校对后再提交 -->
+    <script src="https://js.puter.com/v2/"></script>
+    <!-- marked / DOMPurify / highlight.js 本地化：jsdelivr 在国内经常超时或被拦，
+         改由网关自己发，首屏不再依赖外网（Puter 的 OCR 仍需外网）。 -->
+    <script src="vendor/marked.min.js?v=1"></script>
+    <script src="vendor/dompurify.min.js?v=1"></script>
+    <script src="vendor/highlight.min.js?v=1"></script>
+    <link rel="stylesheet" href="app.css?v=25">
+    <link rel="stylesheet" href="vendor/highlight-github-dark.min.css?v=1">
+    <!-- 答案展示区合规层：禁用选中/右键 + 全屏 UID 水印（防爬与泄露追溯） -->
+    <link rel="stylesheet" href="answer-guard.css?v=1">
+    <!-- ===== 视觉系统与动效层（纯手写 CSS/JS，零第三方依赖） ===== -->
+    <link rel="stylesheet" href="design.css?v=6">
+    <link rel="stylesheet" href="motion.css?v=5" data-dsh-motion>
+    <link rel="stylesheet" href="copilot.css?v=6">
+    <link rel="stylesheet" href="ui-refine.css?v=4">
+    <script src="/login-gateway/client.js" defer></script>
+    <script src="answer-guard.js?v=1" defer></script>
+    <script src="gesture-bridge.js?v=1" defer></script>
+    <script src="gesture-test.js?v=1" defer></script>
+</head>
+<body>
+    <!-- ===== 内联 SVG 图标库（替代 emoji 装饰） ===== -->
+    <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
+        <defs>
+            <symbol id="i-mark" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M8.5 16V8l7 8V8"/></symbol>
+            <symbol id="i-role" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 19c.6-3.3 3.2-5.1 6.5-5.1s5.9 1.8 6.5 5.1"/></symbol>
+            <symbol id="i-work" viewBox="0 0 24 24"><rect x="3.5" y="7.5" width="17" height="12" rx="1.5"/><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5M3.5 12.5h17"/></symbol>
+            <symbol id="i-draw" viewBox="0 0 24 24"><path d="M4 20l3.6-.8L19 7.8a2.2 2.2 0 0 0-3.1-3.1L4.4 16.2 4 20z"/><path d="M13.6 6.5l3.9 3.9"/></symbol>
+            <symbol id="i-calc" viewBox="0 0 24 24"><rect x="4.5" y="3.5" width="15" height="17" rx="2"/><path d="M7.5 8h9M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></symbol>
+            <symbol id="i-code" viewBox="0 0 24 24"><path d="M9 8l-4 4 4 4M15 8l4 4-4 4"/></symbol>
+            <symbol id="i-game" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></symbol>
+            <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3.5 8.5h3l1.6-2h7.8l1.6 2h3v10h-17z"/><circle cx="12" cy="13" r="3.2"/></symbol>
+            <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z"/><path d="M14.5 6.5l3 3"/></symbol>
+            <symbol id="i-forum" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
+            <!-- Lucide Icons subset (ISC)，设置齿轮与管理员盾牌使用官方轮廓 -->
+            <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+            <symbol id="i-logout" viewBox="0 0 24 24"><path d="M14 5h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-4"/><path d="M10 8l-4 4 4 4M6 12h9"/></symbol>
+            <symbol id="i-save" viewBox="0 0 24 24"><path d="M4 4h11l5 5v11H4z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></symbol>
+            <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 6.5h6l2 2h9v10h-17z"/></symbol>
+            <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M18.5 16.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></symbol>
+            <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.5 3.7 5.4 3.7 8.5s-1.3 6-3.7 8.5c-2.4-2.5-3.7-5.4-3.7-8.5s1.3-6 3.7-8.5z"/></symbol>
+            <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+            <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+            <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+            <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+            <symbol id="i-more" viewBox="0 0 24 24"><path d="M5.5 12h.01M12 12h.01M18.5 12h.01" stroke-width="2.6"/></symbol>
+            <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v6M12 7.5h.01"/></symbol>
+            <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.2S4.5 16.3 4.5 10.7A4.2 4.2 0 0 1 12 7.4a4.2 4.2 0 0 1 7.5 3.3c0 5.6-7.5 9.5-7.5 9.5z"/></symbol>
+            <symbol id="i-warning" viewBox="0 0 24 24"><path d="M12 3.5l9 16h-18z"/><path d="M12 9v5M12 17h.01"/></symbol>
+            <symbol id="i-error" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9 9l6 6M15 9l-6 6"/></symbol>
+            <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+            <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.2l2.6 2.6L16 9.4"/></symbol>
+            <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="12" r="3.2"/><path d="M11.2 12H21M17.5 12v3M20 12v2.2"/></symbol>
+            <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4.5V10h-5.5"/></symbol>
+            <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.4 2M9.5 3h5"/></symbol>
+            <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 20h14"/></symbol>
+            <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></symbol>
+            <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+            <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="10" height="10" rx="1.5"/><path d="M15 9V5H5v10h4"/></symbol>
+            <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5.5-5.5 3.5 3.5L16 13l4.5 5"/></symbol>
+            <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="10" rx="1.5"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></symbol>
+            <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M4.8 20c.7-3.6 3.6-5.5 7.2-5.5s6.5 1.9 7.2 5.5"/></symbol>
+            <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+            <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+        </defs>
+    </svg>
+
+    <div class="app">
+        <!-- ===== 登录页 ===== -->
+        <div id="view-login" class="view active">
+            <div class="auth-shell">
+                <aside class="auth-aside">
+                    <div class="auth-brand">
+                        <svg class="icon icon-lg" aria-hidden="true"><use href="#i-mark"></use></svg>
+                        <span>智枢</span>
+                    </div>
+                    <div class="auth-aside-body">
+                        <p class="auth-kicker">Private Gateway</p>
+                        <h1 class="auth-headline">一处入口，<br>接入多种 <em>AI</em> 能力。</h1>
+                        <p class="auth-note">角色对话、工作写作、图像生成、编程与学习工具，收拢在同一个安静的工作台里。数据留在你自己的服务器。</p>
+                    </div>
+                    <div class="auth-meta">
+                        <span>本地部署</span>
+                        <span>v3</span>
+                        <span>端到端加密存档</span>
+                    </div>
+                </aside>
+                <div class="login-card">
+                    <div class="login-mobile-brand">
+                        <svg class="icon" aria-hidden="true"><use href="#i-mark"></use></svg>
+                        <span>智枢</span>
+                    </div>
+                    <p class="auth-kicker">Sign in · 登录</p>
+                    <h2 class="login-title">欢迎回来</h2>
+                    <p class="login-sub">使用你的账号继续上次的工作。</p>
+                    <div class="error-msg" id="loginError" role="alert" aria-live="polite"></div>
+                    <!-- 二级密码：只在这台设备登记过 PIN 且服务端确认可用时出现，
+                         默认 hidden，由 app.js 的 initPinUnlock() 决定是否显示。 -->
+                    <div class="pin-unlock" id="pinUnlock" hidden>
+                        <p class="pin-title">这台设备已设置 PIN</p>
+                        <div class="pin-input-wrap">
+                            <input id="pinInput" class="pin-input" type="password" inputmode="numeric"
+                                   autocomplete="off" maxlength="6" placeholder="••••••"
+                                   aria-label="6 位数字 PIN">
+                        </div>
+                        <div class="pin-actions">
+                            <button class="btn-primary btn-compact" id="pinUnlockBtn" type="button">解锁</button>
+                            <button class="btn-ghost btn-compact" id="pinUsePassword" type="button">用密码登录</button>
+                        </div>
+                        <p class="pin-error" id="pinError" role="alert" aria-live="polite"></p>
+                    </div>
+                    <!-- 生物识别：浏览器支持 WebAuthn 且这台设备注册过才显示 -->
+                    <div class="pin-unlock" id="bioUnlock" hidden>
+                        <p class="pin-title">这台设备可用指纹 / 面容解锁</p>
+                        <div class="pin-actions">
+                            <button class="btn-primary btn-compact" id="bioUnlockBtn" type="button">
+                                <svg class="icon icon-sm" aria-hidden="true"><use href="#i-shield"></use></svg>
+                                用指纹 / 面容解锁
+                            </button>
+                        </div>
+                        <p class="pin-error" id="bioError" role="alert" aria-live="polite"></p>
+                    </div>
+                    <div class="quick-switch" id="quickSwitch" hidden>
+                        <button class="quick-switch-btn" id="quickSwitchBtn" type="button">用其他账号的指纹 / PIN 解锁</button>
+                    </div>
+                    <div class="quick-account" id="quickAccount" hidden>
+                        <label class="quick-account-label" for="quickAccountInput">输入要解锁的账号用户名</label>
+                        <div class="quick-account-row">
+                            <input id="quickAccountInput" class="quick-account-input" type="text"
+                                   autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="用户名">
+                            <button class="btn-primary btn-compact" id="quickAccountBtn" type="button">继续</button>
+                        </div>
+                        <p class="pin-error" id="quickAccountMsg" role="alert" aria-live="polite"></p>
+                    </div>
+                    <p class="auth-note">登录凭据和安全验证由智枢统一登录服务处理。</p>
+                    <label class="privacy-consent" for="loginPrivacyConsent">
+                        <input id="loginPrivacyConsent" type="checkbox" autocomplete="off">
+                        <span>我已阅读并同意 <a href="/privacy-policy.html" target="_blank" rel="noopener">《用户隐私协议》</a> 与 <a href="/children-policy.html" target="_blank" rel="noopener">《儿童个人信息保护规则》</a></span>
+                    </label>
+                    <button class="btn-primary" id="loginBtn" type="button" disabled>
+                        <span id="loginBtnLabel">登录</span>
+                        <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+                    </button>
+                    <!-- 微信内置浏览器专用：UA 命中 MicroMessenger 时由 app.js 去掉 hidden。
+                         账密 / 统一网关入口始终保留，微信按钮只是并列的可选入口。 -->
+                    <div id="wechatLogin" class="wechat-login" hidden>
+                        <p class="wechat-divider"><span>或</span></p>
+                        <button id="wechatLoginBtn" class="wechat-button" type="button" disabled>
+                            <svg class="wechat-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path fill="currentColor" d="M9.1 3.3c-4 0-7.2 2.6-7.2 5.9 0 1.9 1.1 3.5 2.9 4.6l-.7 2.2 2.6-1.3c.8.2 1.6.3 2.4.3h.5a5.6 5.6 0 0 1-.2-1.4c0-3.3 3.2-5.9 7.2-5.9h.4c-.8-2.6-3.9-4.4-7.9-4.4Zm-2.4 4.1a.9.9 0 1 1 0-1.8.9.9 0 0 1 0 1.8Zm4.8 0a.9.9 0 1 1 0-1.8.9.9 0 0 1 0 1.8Z"/>
+                                <path fill="currentColor" d="M22.1 13.9c0-2.8-2.8-5.1-6.2-5.1s-6.2 2.3-6.2 5.1 2.8 5.1 6.2 5.1c.8 0 1.5-.1 2.2-.4l2 1.1-.6-1.8c1.6-.9 2.6-2.4 2.6-4Zm-8.3-1.7a.8.8 0 1 1 0-1.6.8.8 0 0 1 0 1.6Zm4.2 0a.8.8 0 1 1 0-1.6.8.8 0 0 1 0 1.6Z"/>
+                            </svg>
+                            <span>微信一键登录</span>
+                        </button>
+                        <p id="wechatHint" class="wechat-hint" hidden>请在微信客户端打开本页后再使用微信一键登录</p>
+                        <button id="wechatCopyLink" class="wechat-copy" type="button" hidden>复制本页链接，到微信里打开</button>
+                        <!-- 普通浏览器（非微信内）：手机微信扫码登录，走同一套公众号网页授权，
+                             不需要微信开放平台「网站应用」资质。 -->
+                        <div id="wechatQr" class="wechat-qr" hidden>
+                            <div id="wechatQrCanvas" class="wechat-qr-canvas" role="img" aria-label="微信扫码登录二维码"></div>
+                            <p class="wechat-qr-text">打开手机微信「扫一扫」，扫码后电脑自动登录</p>
+                            <button id="wechatQrRefresh" class="wechat-qr-refresh" type="button" hidden>二维码已过期，点此刷新</button>
+                        </div>
+                    </div>
+                    <div class="login-switch">
+                        还没有账号？<a id="toRegister" role="button" tabindex="0">创建账号</a>
+                    </div>
+                </div>
+            </div>
+            <p class="auth-legal">© 2026 宸华科技 | <a href="/terms.html">用户协议</a> | <a href="/privacy-policy.html">隐私政策</a> | <a href="/children-policy.html">儿童隐私政策</a> | <a href="/community-guidelines.html">社区公约</a> | <a href="/account-security.html">账号安全</a></p>
+        </div>
+
+        <!-- ===== 注册页 ===== -->
+        <div id="view-register" class="view">
+            <div class="auth-shell">
+                <aside class="auth-aside">
+                    <div class="auth-brand">
+                        <svg class="icon icon-lg" aria-hidden="true"><use href="#i-mark"></use></svg>
+                        <span>智枢</span>
+                    </div>
+                    <div class="auth-aside-body">
+                        <p class="auth-kicker">Create account</p>
+                        <h1 class="auth-headline">从今天开始，<br>把 AI 当作 <em>工具</em>。</h1>
+                        <p class="auth-note">登录和注册均使用滑动拼图人机验证，保护账号安全。</p>
+                    </div>
+                    <div class="auth-meta">
+                        <span>密码 ≥ 10 位</span>
+                        <span>字母 + 数字</span>
+                        <span>数据仅存本地</span>
+                    </div>
+                </aside>
+                <div class="login-card">
+                    <p class="auth-kicker">Sign up · 注册</p>
+                    <h2 class="login-title">创建账号</h2>
+                    <p class="login-sub">账号由统一登录网关创建，注册后可直接登录。</p>
+                    <div class="error-msg" id="regError" role="alert" aria-live="polite"></div>
+                    <p class="auth-note">账号由统一登录网关创建：在安全弹窗中完成滑动验证与注册，随后可直接登录；凭据不会经过本页面。</p>
+                    <label class="privacy-consent" for="regPrivacyConsent">
+                        <input id="regPrivacyConsent" type="checkbox" autocomplete="off">
+                        <span>我已阅读并同意 <a href="/privacy-policy.html" target="_blank" rel="noopener">《用户隐私协议》</a> 与 <a href="/children-policy.html" target="_blank" rel="noopener">《儿童个人信息保护规则》</a></span>
+                    </label>
+                    <button class="btn-primary" id="regBtn" type="button" disabled>
+                        <span id="regBtnLabel">打开统一注册</span>
+                        <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+                    </button>
+                    <div class="login-switch">已有账号？<a id="toLogin" role="button" tabindex="0">返回登录</a></div>
+                </div>
+            </div>
+            <p class="auth-legal">© 2026 宸华科技 | <a href="/terms.html">用户协议</a> | <a href="/privacy-policy.html">隐私政策</a> | <a href="/children-policy.html">儿童隐私政策</a> | <a href="/community-guidelines.html">社区公约</a> | <a href="/account-security.html">账号安全</a></p>
+        </div>
+
+        <!-- ===== 模式选择页 ===== -->
+        <div id="view-modes" class="view">
+            <div class="top-bar">
+                <div class="brand">
+                    <svg class="icon" aria-hidden="true"><use href="#i-mark"></use></svg>
+                    <span>智枢</span>
+                    <small>GATEWAY</small>
+                </div>
+                <div class="top-right">
+                    <div class="user-menu" id="userMenu">
+                        <button class="user-info" id="userMenuBtn" type="button"
+                                aria-haspopup="menu" aria-expanded="false" aria-controls="userMenuPop">
+                            <span class="avatar" id="userAvatar">U</span>
+                            <span id="userName">用户</span>
+                            <svg class="icon icon-sm user-menu-caret" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+                        </button>
+                        <div class="user-menu-pop" id="userMenuPop" role="menu" hidden>
+                            <a class="user-menu-item" role="menuitem" href="/settings" id="menuSettings">
+                                <svg class="icon icon-sm" aria-hidden="true"><use href="#i-settings"></use></svg>
+                                <span>设置中心</span>
+                            </a>
+                            <a class="user-menu-item" role="menuitem" href="/support" id="menuSupport">
+                                <svg class="icon icon-sm" aria-hidden="true"><use href="#i-heart"></use></svg>
+                                <span>支持智枢</span>
+                            </a>
+                            <button class="user-menu-item" role="menuitem" type="button" id="menuLogout">
+                                <svg class="icon icon-sm" aria-hidden="true"><use href="#i-logout"></use></svg>
+                                <span>退出登录</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="top-actions">
+                        <button class="btn-ghost copilot-top-btn" id="copilotTopBtn" type="button" title="打开 Copilot 侧边栏" aria-controls="copilotPanel" aria-expanded="false">
+                            <svg class="icon icon-sm" data-lucide="sparkles" aria-hidden="true"></svg>
+                            <span class="btn-label">Copilot</span>
+                        </button>
+                        <button class="btn-ghost btn-icon" data-theme-toggle type="button" aria-label="切换主题" aria-pressed="false"></button>
+                        <button class="btn-ghost" id="logoutBtn" type="button">
+                            <svg class="icon icon-sm" aria-hidden="true"><use href="#i-logout"></use></svg>退出
+                        </button>
+                    </div>
+                    <button class="btn-ghost btn-icon nav-menu-btn" id="navMenuBtn" type="button" aria-label="打开菜单" aria-expanded="false">
+                        <svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg>
+                    </button>
+                </div>
+            </div>
+            <div class="modes-scroll">
+                <div class="modes-main">
+                    <header class="modes-header">
+                        <div class="eyebrow">Workbench · 工作台</div>
+                        <h1>选择一种工作方式</h1>
+                        <p>十一个入口，覆盖对话、写作、绘图、编程、学习与工具集。随时返回这里，换一种方式继续。</p>
+                    </header>
+                    <div class="modes-grid">
+                        <div class="mode-card role" data-mode="role" role="button" tabindex="0">
+                            <div class="mode-top">
+                                <span class="mode-icon"><svg class="icon" aria-hidden="true"><use href="#i-role"></use></svg></span>
+                                <span class="mode-index">01</span>
+                            </div>
+                            <h3>角色对话</h3>
+                            <p>先设定人设，再开始沉浸式对话。适合陪伴、角色扮演和创意互动。</p>
+                        </div>
+                        <div class="mode-card work" data-mode="work" role="button" tabindex="0">
+                            <div class="mode-top">
+                                <span class="mode-icon"><svg class="icon" aria-hidden="true"><use href="#i-work"></use></svg></span>
+                                <span class="mode-index">02</span>
+                            </div>
+                            <h3>工作模式</h3>
+                            <p>调用 DeepSeek 处理工作任务：写代码、写文档、分析问题、知识问答。</p>
+                        </div>
+                        <div class="mode-card draw" data-mode="draw" role="button" tabindex="0">
+                            <div class="mode-top">
+                                <span class="mode-icon"><svg class="icon" aria-hidden="true"><use href="#i-draw"></use></svg></span>
+                                <span class="mode-index">03</span>
+                            </div>
+                            <h3>画图生成</h3>
+                            <p>用文字描述生成图片，支持方形、横版、竖版与宽屏四种尺寸。</p>
+                        </div>
+                        <div class="mode-card calc" data-mode="calc" role="button" tabindex="0">
+                            <div class="mode-top">
+                                <span class="mode-icon"><svg class="icon" aria-hidden="true"><use href="#i-calc"></use></svg></span>
+                                <span class="mode-index">04</span>
+                            </div>
+                            <h3>Python 计算器</h3>
+                            <p>传统计算器界面，后端跑 Python。支持次方、根号、绝对值、π 与阶乘。</p>
+                        </div>
+                        <div class="mode-card python" data-mode="python" role="button" tabindex="0">
+                            <div class="mode-top">
+                                <span class="mode-icon"><svg class="icon" aria-hidden="true"><use href="#i-code"></use></svg></span>
+                                <span class="mode-index">05</span>
+                            </div>
+                            <h3>Python 编程</h3>
+                            <p>创建项目、运行代码，并保存到你的账号。AI 助手可以解释或补全代码。</p>
+                        </div>
+                        <div class="mode-card game" data-mode="game" role="button" tabindex="0">
+                            <div class="mode-top">
+                                <span class="mode-icon"><svg class="icon" aria-hidden="true"><use href="#i-game"></use></svg></span>
+                                <span class="mode-index">06</span>
+                            </div>
+                            <h3>俄罗斯方块</h3>
+                            <p>打开即玩，支持键盘与触屏方向键，挑战更高分数。</p>
+                        </div>
+                        <div class="mode-card homework" data-mode="homework" role="button" tabindex="0">
+                            <div class="mode-top">
+                                <span class="mode-icon"><svg class="icon" aria-hidden="true"><use href="#i-camera"></use></svg></span>
+                                <span class="mode-index">07</span>
+                            </div>
+                            <h3>拍照搜题</h3>
+                            <p>拍照或上传题目图片，校对识别内容，再查看分步讲解。</p>
+                        </div>
+                        <div class="mode-card essay" data-mode="essay" role="button" tabindex="0">
+                            <div class="mode-top">
+                                <span class="mode-icon"><svg class="icon" aria-hidden="true"><use href="#i-pen"></use></svg></span>
+                                <span class="mode-index">08</span>
+                            </div>
+                            <h3>作文生成</h3>
+                            <p>填写题目、文体和字数，生成后可直接阅读完整正文。</p>
+                        </div>
+                        <a class="mode-card forum-link" href="/campus-forum/" target="_blank" rel="noopener noreferrer">
+                            <div class="mode-top">
+                                <span class="mode-icon"><svg class="icon" aria-hidden="true"><use href="#i-forum"></use></svg></span>
+                                <span class="mode-index">09</span>
+                            </div>
+                            <h3>同频 · 校园论坛</h3>
+                            <p>聊课程、社团和校园生活，也可以把心事寄给星空树洞。</p>
+                        </a>
+                        <div class="mode-card games-hub-link" data-mode="games" role="button" tabindex="0">
+                            <div class="mode-top">
+                                <span class="mode-icon"><svg class="icon" aria-hidden="true"><use href="#i-game"></use></svg></span>
+                                <span class="mode-index">10</span>
+                            </div>
+                            <h3>游戏专区</h3>
+                            <p>贪吃蛇、2048、扫雷，三款经典小游戏，打开即玩。</p>
+                        </div>
+                        <div class="mode-card" id="geekModeCard" data-mode="geek" role="button" tabindex="0">
+                            <div class="mode-top">
+                                <span class="mode-icon"><svg class="icon" aria-hidden="true"><use href="#i-code"></use></svg></span>
+                                <span class="mode-index">11</span>
+                            </div>
+                            <h3>极客百宝箱</h3>
+                            <p>热榜全平台、Epic 限免、壁纸档案、单词详解与节假日日历，一处看全。</p>
+                        </div>
+                    </div>
+                    <section class="geek-widget" id="geekWidget" aria-label="极客百宝箱">
+                        <div class="geek-widget-head">
+                            <div class="geek-widget-brand">极客百宝箱</div>
+                            <div class="geek-widget-sync" id="geekWidgetSync">SYNC · --:--</div>
+                        </div>
+
+                        <div class="geek-widget-top">
+                            <div class="geek-widget-slot geek-widget-datecard" data-slot="holiday" data-state="loading">
+                                <div class="geek-widget-slot-head">
+                                    <span class="geek-widget-date" id="geekWidgetDate">--</span>
+                                    <span class="geek-widget-slot-title" id="geekWidgetWeekday">--</span>
+                                </div>
+                                <div class="geek-widget-skeleton"><div class="geek-widget-sk w-70"></div><div class="geek-widget-sk w-50"></div><div class="geek-widget-sk w-40"></div></div>
+                                <div class="geek-widget-body"></div>
+                                <div class="geek-widget-error">
+                                    <span class="geek-widget-error-msg">节假日信息加载失败</span>
+                                    <button type="button" class="geek-widget-btn" data-geek-retry="holiday">重试</button>
+                                </div>
+                            </div>
+                            <div class="geek-widget-slot geek-widget-quote" data-slot="saying" data-state="loading">
+                                <div class="geek-widget-slot-head">
+                                    <span class="geek-widget-slot-title">DAILY QUOTE / 一言</span>
+                                    <button type="button" class="geek-widget-btn" data-geek-action="saying">换一句</button>
+                                </div>
+                                <div class="geek-widget-skeleton"><div class="geek-widget-sk w-85"></div><div class="geek-widget-sk w-70"></div><div class="geek-widget-sk w-40"></div></div>
+                                <div class="geek-widget-body"></div>
+                                <div class="geek-widget-error">
+                                    <span class="geek-widget-error-msg">语录加载失败</span>
+                                    <button type="button" class="geek-widget-btn" data-geek-retry="saying">重试</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="geek-widget-main">
+                            <div class="geek-widget-slot" data-slot="weather" data-state="loading">
+                                <div class="geek-widget-slot-head">
+                                    <span class="geek-widget-slot-title">WEATHER / 今日天气</span>
+                                    <input class="geek-widget-city" id="geekWidgetCity" list="geekWidgetCityList"
+                                           value="北京" maxlength="20" placeholder="选择/输入城市" aria-label="选择城市">
+                                    <datalist id="geekWidgetCityList">
+                                        <option value="北京"></option><option value="上海"></option>
+                                        <option value="广州"></option><option value="深圳"></option>
+                                        <option value="杭州"></option><option value="成都"></option>
+                                        <option value="武汉"></option><option value="西安"></option>
+                                        <option value="南京"></option><option value="重庆"></option>
+                                        <option value="苏州"></option><option value="天津"></option>
+                                    </datalist>
+                                </div>
+                                <div class="geek-widget-skeleton"><div class="geek-widget-sk w-50"></div><div class="geek-widget-sk w-70"></div><div class="geek-widget-sk w-40"></div></div>
+                                <div class="geek-widget-body"></div>
+                                <div class="geek-widget-error">
+                                    <span class="geek-widget-error-msg">天气加载失败</span>
+                                    <button type="button" class="geek-widget-btn" data-geek-retry="weather">重试</button>
+                                </div>
+                            </div>
+                            <div class="geek-widget-slot" data-slot="hotboard" data-state="loading">
+                                <div class="geek-widget-slot-head">
+                                    <span class="geek-widget-slot-title">HOT BOARD / 热搜 TOP 5</span>
+                                    <button type="button" class="geek-widget-btn" data-geek-action="hotboard">刷新</button>
+                                </div>
+                                <div class="geek-widget-skeleton"><div class="geek-widget-sk w-85"></div><div class="geek-widget-sk w-70"></div><div class="geek-widget-sk w-85"></div><div class="geek-widget-sk w-50"></div><div class="geek-widget-sk w-70"></div></div>
+                                <div class="geek-widget-body"></div>
+                                <div class="geek-widget-error">
+                                    <span class="geek-widget-error-msg">热榜加载失败</span>
+                                    <button type="button" class="geek-widget-btn" data-geek-retry="hotboard">重试</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="geek-widget-foot">
+                            <div class="geek-widget-slot" data-slot="daily_word" data-state="loading">
+                                <div class="geek-widget-slot-head">
+                                    <span class="geek-widget-slot-title">DAILY WORD / 每日单词</span>
+                                    <button type="button" class="geek-widget-btn" data-geek-action="daily_word">换一个</button>
+                                </div>
+                                <div class="geek-widget-skeleton"><div class="geek-widget-sk w-50"></div><div class="geek-widget-sk w-85"></div><div class="geek-widget-sk w-70"></div></div>
+                                <div class="geek-widget-body"></div>
+                                <div class="geek-widget-error">
+                                    <span class="geek-widget-error-msg">每日单词加载失败</span>
+                                    <button type="button" class="geek-widget-btn" data-geek-retry="daily_word">重试</button>
+                                </div>
+                            </div>
+                            <div class="geek-widget-slot" data-slot="bing_wallpaper" data-state="loading">
+                                <div class="geek-widget-slot-head">
+                                    <span class="geek-widget-slot-title">BING WALLPAPER / 每日壁纸</span>
+                                    <button type="button" class="geek-widget-btn" data-geek-action="bing_wallpaper">换一张</button>
+                                </div>
+                                <div class="geek-widget-skeleton"><div class="geek-widget-sk w-85 w-img"></div><div class="geek-widget-sk w-50"></div></div>
+                                <div class="geek-widget-body"></div>
+                                <div class="geek-widget-error">
+                                    <span class="geek-widget-error-msg">壁纸加载失败</span>
+                                    <button type="button" class="geek-widget-btn" data-geek-retry="bing_wallpaper">重试</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 玄学一问：答案之书（交互式，用户输入问题后请求） -->
+                        <div class="geek-widget-answerbook" id="geekAnswerbook">
+                            <div class="geek-widget-slot-head">
+                                <span class="geek-widget-slot-title">ANSWER BOOK / 玄学一问</span>
+                            </div>
+                            <form class="geek-widget-ask-form" id="geekAskForm" autocomplete="off">
+                                <input class="geek-widget-ask-input" id="geekAskInput" type="text"
+                                       maxlength="200" placeholder="在心里想一个问题，然后问出声…" aria-label="你的问题">
+                                <button class="geek-widget-ask-btn" id="geekAskBtn" type="submit">问一问</button>
+                            </form>
+                            <div class="geek-widget-oracle" id="geekOracle" data-state="idle">
+                                <div class="geek-widget-oracle-ball" aria-hidden="true">
+                                    <span class="geek-widget-oracle-core"></span>
+                                </div>
+                                <div class="geek-widget-oracle-answer" id="geekOracleAnswer"></div>
+                                <div class="geek-widget-oracle-error" id="geekOracleError"></div>
+                            </div>
+
+                        <!-- 实用工具格子：时间差计算 / 随机图片 / Gravatar 头像 -->
+                        <div class="geek-widget-utils" id="geekUtils">
+                            <div class="geek-widget-slot-head">
+                                <span class="geek-widget-slot-title">UTILITIES / 实用工具</span>
+                            </div>
+                            <div class="geek-widget-util-grid">
+                                <div class="geek-widget-util geek-widget-util-datediff">
+                                    <div class="geek-widget-util-title">时间差计算</div>
+                                    <input class="geek-widget-util-input" id="geekDiffStart" type="datetime-local" aria-label="开始时间">
+                                    <input class="geek-widget-util-input" id="geekDiffEnd" type="datetime-local" aria-label="结束时间">
+                                    <button class="geek-widget-util-btn" id="geekDiffBtn" type="button">计算</button>
+                                    <div class="geek-widget-util-result" id="geekDiffResult"></div>
+                                </div>
+                                <div class="geek-widget-util geek-widget-util-image">
+                                    <div class="geek-widget-util-title">随机图片</div>
+                                    <img class="geek-widget-util-img" id="geekRandomImg" loading="lazy" alt="随机图片" src="/v1/tools/random-image">
+                                    <button class="geek-widget-util-btn" id="geekImgBtn" type="button">换一张</button>
+                                </div>
+                                <div class="geek-widget-util geek-widget-util-avatar">
+                                    <div class="geek-widget-util-title">Gravatar 头像</div>
+                                    <img class="geek-widget-util-avatar-img" id="geekAvatarImg" loading="lazy" alt="头像占位" src="/favicon.svg">
+                                    <input class="geek-widget-util-input" id="geekAvatarEmail" type="email" maxlength="254" placeholder="输入邮箱生成头像" aria-label="邮箱">
+                                    <button class="geek-widget-util-btn" id="geekAvatarBtn" type="button">生成</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 流式翻译：打字机效果展示区（实时透传上游 SSE） -->
+                        <div class="geek-widget-translate" id="geekTranslate">
+                            <div class="geek-widget-slot-head">
+                                <span class="geek-widget-slot-title">TRANSLATE / 流式翻译</span>
+                            </div>
+                            <textarea class="geek-widget-translate-input" id="geekTranslateInput" rows="3" maxlength="2000" placeholder="输入要翻译的文本，目标语言：中文（回车换行，Ctrl/⌘+Enter 发送）" aria-label="翻译文本"></textarea>
+                            <div class="geek-widget-translate-actions">
+                                <button class="geek-widget-translate-btn" id="geekTranslateBtn" type="button">翻译</button>
+                                <span class="geek-widget-translate-status" id="geekTranslateStatus"></span>
+                            </div>
+                            <div class="geek-widget-translate-out" id="geekTranslateOut" aria-live="polite"></div>
+                        </div>
+                    </section>
+                    <div class="quick-links">
+                        <a class="quick-link" href="/campus-forum/" target="_blank" rel="noopener noreferrer">
+                            <svg class="icon icon-sm" aria-hidden="true"><use href="#i-forum"></use></svg>校园论坛
+                        </a>
+                    </div>
+                    <footer class="modes-footer">
+                        <span>智枢 · 本地部署</span>
+                        <span>对话内容按隐私协议存储与保护</span>
+                        <span class="footer-legal">© 2026 宸华科技 | <a href="/terms.html">用户协议</a> | <a href="/privacy-policy.html">隐私政策</a> | <a href="/children-policy.html">儿童隐私政策</a> | <a href="/community-guidelines.html">社区公约</a> | <a href="/account-security.html">账号安全</a></span>
+                    </footer>
+                    
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== 聊天页（角色 / 工作） ===== -->
+        <div id="view-chat" class="view">
+            <div class="chat-shell" id="chatShell">
+                <aside class="chat-sidebar" id="chatSidebar" aria-label="对话侧边栏">
+                    <div class="chat-sidebar-head">
+                        <span class="chat-sidebar-kicker">Conversations</span>
+                        <h2>对话</h2>
+                    </div>
+                    <div class="chat-sidebar-section">
+                        <div class="chat-sidebar-current">
+                            <svg class="icon icon-sm" aria-hidden="true"><use href="#i-role"></use></svg>
+                            <span>当前对话</span>
+                        </div>
+                        <button class="chat-sidebar-action" id="importHistoryBtn" type="button">
+                            <svg class="icon icon-sm" aria-hidden="true"><use href="#i-download"></use></svg>
+                            <span>导入对话</span>
+                        </button>
+                        <p class="chat-sidebar-note">支持 .zip / .json / .txt / .md，最大 5 MB。导入后保存为「导入的对话」。</p>
+                    </div>
+                </aside>
+                <div class="chat-sidebar-resizer" id="chatSidebarResizer" role="separator"
+                     aria-orientation="vertical" aria-label="调整对话侧边栏宽度"
+                     aria-valuemin="180" aria-valuenow="218" tabindex="0"
+                     title="拖动调整宽度；双击 50:50；Esc 复位"></div>
+                <div class="chat-layout">
+                <div class="chat-header">
+                    <div class="chat-header-lead">
+                        <button class="btn-ghost btn-icon" id="backBtn" type="button" aria-label="返回模式选择">
+                            <svg class="icon" aria-hidden="true"><use href="#i-back"></use></svg>
+                        </button>
+                        <div class="chat-title" id="chatTitle">对话 <span class="mode-tag" id="modeTag">角色</span></div>
+                    </div>
+                    <div class="chat-header-actions">
+                        <div class="toggles">
+                            <button class="btn-ghost" id="saveContextBtn" type="button" title="端到端加密保存对话">
+                                <svg class="icon icon-sm" aria-hidden="true"><use href="#i-save"></use></svg><span class="btn-label" id="saveContextLabel">保存</span>
+                            </button>
+                            <button class="btn-ghost" id="loadContextBtn" type="button" title="读取加密存档">
+                                <svg class="icon icon-sm" aria-hidden="true"><use href="#i-folder"></use></svg><span class="btn-label" id="loadContextLabel">读取</span>
+                            </button>
+                            <button class="btn-ghost" id="importContextBtn" type="button" title="导入其他平台的对话">
+                                <svg class="icon icon-sm" aria-hidden="true"><use href="#i-download"></use></svg><span class="btn-label">导入</span>
+                            </button>
+                            <button class="toggle-btn" id="thinkToggle" type="button" aria-pressed="false">
+                                <span class="dot"></span>深度思考
+                            </button>
+                            <button class="toggle-btn" id="searchToggle" type="button" aria-pressed="false">
+                                <span class="dot"></span>联网搜索
+                            </button>
+                        </div>
+                        <button class="btn-ghost btn-icon copilot-chat-btn" id="copilotChatBtn" type="button" title="打开 Copilot 侧边栏" aria-label="打开 Copilot 侧边栏" aria-controls="copilotPanel" aria-expanded="false">
+                            <svg class="icon" data-lucide="sparkles" aria-hidden="true"></svg>
+                        </button>
+                        <button class="btn-ghost btn-icon chat-menu-btn" id="chatMenuBtn" type="button" aria-label="对话设置" aria-expanded="false">
+                            <svg class="icon" aria-hidden="true"><use href="#i-more"></use></svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="messages" id="messageContainer" role="log" aria-live="polite" aria-label="对话消息"></div>
+                <button class="jump-latest" id="jumpLatest" type="button" hidden>
+                    <svg class="icon icon-sm" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+                    <span>跳至最新</span>
+                </button>
+                <div class="input-area">
+                    <div class="crowd-banner" id="crowdBanner" role="status" aria-live="polite" hidden>
+                        <svg class="icon icon-sm" aria-hidden="true"><use href="#i-warning"></use></svg>
+                        <span class="crowd-banner-text">当前人多拥挤，您可在设置中填入自己的 API Key 获取极速体验。</span>
+                        <a class="crowd-banner-link" href="/settings#byok">去设置</a>
+                    </div>
+                    <div class="input-row">
+                        <textarea id="promptInput" rows="1" placeholder="输入消息，Enter 发送，Shift+Enter 换行" aria-label="消息输入" enterkeyhint="send"></textarea>
+                        <button class="send-btn" id="sendBtn" type="button" aria-label="发送消息">
+                            <svg class="icon" aria-hidden="true"><use href="#i-send"></use></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="chat-drag-mask" id="chatDragMask" aria-hidden="true"></div>
+            </div>
+        </div>
+
+        <!-- ===== 人设设置页 ===== -->
+        <div id="view-persona" class="view">
+            <div class="top-bar">
+                <button class="btn-ghost" id="personaBack" type="button">
+                    <svg class="icon icon-sm" aria-hidden="true"><use href="#i-back"></use></svg>返回
+                </button>
+                <span class="user-info">角色对话 · 人设设置</span>
+            </div>
+            <div class="persona-setup">
+                <h2>设定你的角色</h2>
+                <p class="sub">描述 AI 要扮演的角色，越详细对话越沉浸。保存后即可开始对话。</p>
+                <textarea id="personaText" placeholder="例如：&#10;你是林清音，16岁高二女生，戴着眼镜时高冷话少，摘下眼镜后会撒娇示弱。说话简短，喜欢用「嗯」「哦」结尾。"></textarea>
+                <div class="persona-examples">
+                    <span class="persona-chip" data-p="你是一个温柔的姐姐，说话体贴，喜欢关心别人。">温柔姐姐</span>
+                    <span class="persona-chip" data-p="你是一个傲娇的猫娘，说话带「喵」，嘴上不饶人但内心温柔。">傲娇猫娘</span>
+                    <span class="persona-chip" data-p="你是一个博学的老教授，说话严谨，喜欢引用典故。">博学教授</span>
+                    <span class="persona-chip" data-p="你是一个活泼的二次元少女，说话充满元气，常用感叹号。">元气少女</span>
+                </div>
+                <button class="btn-primary" id="savePersonaBtn" type="button">保存人设并开始对话</button>
+            </div>
+        </div>
+
+        <!-- ===== Python 计算器页 ===== -->
+        <div id="view-calculator" class="view">
+            <div class="calc-layout">
+                <div class="chat-header">
+                    <div class="chat-header-lead">
+                        <button class="btn-ghost btn-icon" id="calcBack" type="button" aria-label="返回模式选择">
+                            <svg class="icon" aria-hidden="true"><use href="#i-back"></use></svg>
+                        </button>
+                        <div class="chat-title">计算器 <span class="mode-tag">Python</span></div>
+                    </div>
+                    <button class="btn-ghost" id="calcClearHist" type="button">清空历史</button>
+                </div>
+                <div class="calc-display">
+                    <div class="calc-expr" id="calcExpr">0</div>
+                    <div class="calc-result" id="calcResult">=</div>
+                </div>
+                <div class="calc-history" id="calcHistory">
+                    <div class="calc-history-empty">历史记录将显示在这里</div>
+                </div>
+                <div class="calc-keys" id="calcKeys">
+                    <!-- 第1行：清空 退格 括号 除 -->
+                    <button class="ck ck-clear" data-k="C" data-cn="清空">C</button>
+                    <button class="ck ck-fn" data-k="BACK" data-cn="退格" aria-label="退格">
+                        <svg class="icon" data-lucide="delete" aria-hidden="true"></svg>
+                    </button>
+                    <button class="ck ck-fn" data-k="(" data-cn="左括">(</button>
+                    <button class="ck ck-fn" data-k=")" data-cn="右括">)</button>
+                    <button class="ck ck-op" data-k="/" data-cn="除">÷</button>
+                    <!-- 第2行 -->
+                    <button class="ck" data-k="7">7</button>
+                    <button class="ck" data-k="8">8</button>
+                    <button class="ck" data-k="9">9</button>
+                    <button class="ck ck-op" data-k="*" data-cn="乘">×</button>
+                    <button class="ck ck-fn" data-k="**2" data-cn="平方">x²</button>
+                    <!-- 第3行 -->
+                    <button class="ck" data-k="4">4</button>
+                    <button class="ck" data-k="5">5</button>
+                    <button class="ck" data-k="6">6</button>
+                    <button class="ck ck-op" data-k="-" data-cn="减">−</button>
+                    <button class="ck ck-fn" data-k="**" data-cn="次方">xʸ</button>
+                    <!-- 第4行 -->
+                    <button class="ck" data-k="1">1</button>
+                    <button class="ck" data-k="2">2</button>
+                    <button class="ck" data-k="3">3</button>
+                    <button class="ck ck-op" data-k="+" data-cn="加">+</button>
+                    <button class="ck ck-fn" data-k="sqrt(" data-cn="根号">√</button>
+                    <!-- 第5行：相反数 绝对值 π e 阶乘 -->
+                    <button class="ck ck-fn" data-k="NEG" data-cn="相反数">±</button>
+                    <button class="ck ck-fn" data-k="abs(" data-cn="绝对值">|x|</button>
+                    <button class="ck ck-fn" data-k="pi" data-cn="圆周率">π</button>
+                    <button class="ck ck-fn" data-k="e" data-cn="自然常数">e</button>
+                    <button class="ck ck-fn" data-k="factorial(" data-cn="阶乘">n!</button>
+                    <!-- 第6行：0(span2) 点 等于(span2) -->
+                    <button class="ck ck-zero ck-span-2" data-k="0">0</button>
+                    <button class="ck" data-k="." data-cn="小数点">.</button>
+                    <button class="ck ck-eq ck-span-2" data-k="=" data-cn="等于">=</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== 画图页 ===== -->
+        <div id="view-draw" class="view">
+            <div class="draw-layout">
+                <div class="chat-header">
+                    <div class="chat-header-lead">
+                        <button class="btn-ghost btn-icon" id="drawBack" type="button" aria-label="返回模式选择">
+                            <svg class="icon" aria-hidden="true"><use href="#i-back"></use></svg>
+                        </button>
+                        <div class="chat-title">画图生成 <span class="mode-tag">AI 绘图</span></div>
+                    </div>
+                </div>
+                <div class="draw-main" id="drawMain">
+                    <div class="draw-grid" id="drawGrid"></div>
+                    <div class="empty-state" id="drawEmpty">
+                        <svg class="icon" aria-hidden="true"><use href="#i-image"></use></svg>
+                        <span>输入提示词，开始生成第一张图片</span>
+                    </div>
+                </div>
+                <div class="input-area">
+                    <div class="input-row">
+                        <div class="draw-size">
+                            <select id="drawModel" title="画图模型" aria-label="画图模型">
+                                <option value="agnes-image-2.1-flash">Agnes（免费）</option>
+                                <option value="qwen-image-3.0-pro">千问图像 Pro</option>
+                                <option value="wan2.7-image-pro">万相 Pro</option>
+                                <option value="flux">Flux（免费）</option>
+                            </select>
+                            <select id="drawSize" aria-label="图片尺寸">
+                                <option value="1024x1024">1:1 方形</option>
+                                <option value="1024x768">4:3 横版</option>
+                                <option value="768x1024">3:4 竖版</option>
+                                <option value="1280x720">16:9 宽屏</option>
+                            </select>
+                        </div>
+                        <textarea id="drawInput" rows="1" placeholder="描述你想要的图片，Enter 发送" aria-label="图片描述" enterkeyhint="send"></textarea>
+                        <button class="send-btn" id="drawBtn" type="button" aria-label="生成图片">
+                            <svg class="icon" aria-hidden="true"><use href="#i-spark"></use></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Python 编程工作区 ===== -->
+        <div id="view-python" class="view">
+            <div class="chat-header">
+                <div class="chat-header-lead">
+                    <button class="btn-ghost btn-icon" id="pythonBack" type="button" aria-label="返回模式选择">
+                        <svg class="icon" aria-hidden="true"><use href="#i-back"></use></svg>
+                    </button>
+                    <div class="chat-title">Python 编程 <span class="mode-tag">项目工作区</span></div>
+                </div>
+                <div class="chat-header-actions">
+                    <button class="btn-ghost" id="pythonAiToggle" type="button" aria-expanded="false">
+                        <svg class="icon icon-sm" aria-hidden="true"><use href="#i-spark"></use></svg>召唤 AI
+                    </button>
+                </div>
+            </div>
+            <div class="python-main">
+                <section class="python-editor-panel">
+                    <h2>从你的第一个项目开始</h2>
+                    <p class="python-muted">编写 Python 代码，并保存到你的账号。项目会和账号绑定。</p>
+                    <div id="pythonGuide" class="python-guide" hidden></div>
+                    <div class="python-toolbar">
+                        <input id="pythonProjectName" maxlength="80" value="my_first_project" aria-label="项目名称" placeholder="项目名称">
+                        <select id="pythonProjectSelect" aria-label="选择已保存项目">
+                            <option value="">新建项目</option>
+                        </select>
+                    </div>
+                    <textarea id="pythonCode" class="python-code" spellcheck="false" aria-label="Python 代码编辑器">print("Hello, World!")
+name = "my_first_project"
+print(f"欢迎来到 {name}！")</textarea>
+                    <div class="python-actions">
+                        <button class="btn-primary" id="pythonRunBtn" type="button">
+                            <svg class="icon icon-sm" aria-hidden="true"><use href="#i-play"></use></svg><span id="pythonRunLabel">运行</span>
+                        </button>
+                        <button class="btn-primary" id="pythonSaveBtn" type="button">
+                            <svg class="icon icon-sm" aria-hidden="true"><use href="#i-save"></use></svg>保存项目
+                        </button>
+                        <button class="btn-ghost" id="pythonNewBtn" type="button">新建项目</button>
+                    </div>
+                    <div class="python-output-panel" id="pythonOutputPanel" hidden>
+                        <div class="python-output-label">运行结果</div>
+                        <pre class="python-output" id="pythonOutput" aria-live="polite"></pre>
+                    </div>
+                    <div id="pythonStatus" class="python-status" role="status" aria-live="polite"></div>
+                </section>
+                <aside class="python-project-panel">
+                    <h2>我的项目</h2>
+                    <p class="python-muted">选择一个项目继续编辑。</p>
+                    <div id="pythonProjectList" class="python-project-list"><p class="python-muted">正在加载项目…</p></div>
+                </aside>
+            </div>
+            <section id="pythonAiPanel" class="python-ai-panel" aria-label="Python AI 助手" hidden>
+                <div class="python-ai-header">
+                    <div><div class="python-ai-title">Python AI 助手</div><div class="python-ai-subtitle">提问、解释代码，或让 AI 直接编写代码</div></div>
+                    <button class="btn-ghost" id="pythonAiClose" type="button" aria-label="关闭 AI 助手">关闭</button>
+                </div>
+                <div class="python-ai-messages" id="pythonAiMessages" aria-live="polite">
+                    <article class="python-ai-message assistant"><div class="python-ai-bubble">你好！我可以解释当前代码、排查错误，也可以按你的需求直接编写 Python 代码。</div></article>
+                </div>
+                <button class="python-ai-quick" id="pythonAiWriteBtn" type="button">根据当前项目，帮我写完整代码</button>
+                <form class="python-ai-form" id="pythonAiForm">
+                    <textarea class="python-ai-input" id="pythonAiInput" rows="2" enterkeyhint="send" placeholder="问一个 Python 问题，或描述你想实现的功能…"></textarea>
+                    <button class="python-ai-send" id="pythonAiSend" type="submit" aria-label="发送给 AI">
+                        <svg class="icon" aria-hidden="true"><use href="#i-send"></use></svg>
+                    </button>
+                </form>
+            </section>
+        </div>
+
+        <!-- ===== 俄罗斯方块 ===== -->
+        <div id="view-game" class="view">
+            <div class="chat-header">
+                <div class="chat-header-lead">
+                    <button class="btn-ghost btn-icon" id="gameBack" type="button" aria-label="返回模式选择">
+                        <svg class="icon" aria-hidden="true"><use href="#i-back"></use></svg>
+                    </button>
+                    <div class="chat-title">俄罗斯方块 <span class="mode-tag">小游戏</span></div>
+                </div>
+            </div>
+            <div class="game-main">
+                <div id="tetrisBoard" class="tetris-board" role="grid" aria-label="俄罗斯方块游戏区域"></div>
+                <aside class="game-panel">
+                    <h2>准备好了吗？</h2>
+                    <p class="python-muted">键盘使用 ← → 移动、↑ 旋转、↓ 加速下落。手机可使用下方方向按钮。</p>
+                    <div class="game-score"><span>分数 <b id="tetrisScore">0</b></span><span>消除 <b id="tetrisLines">0</b></span></div>
+                    <div class="game-controls" aria-label="游戏触屏控制">
+                        <button class="rotate-control" id="tetrisRotate" aria-label="旋转方块"><svg class="icon" data-lucide="rotate-ccw" aria-hidden="true"></svg></button>
+                        <button id="tetrisLeft" aria-label="向左移动"><svg class="icon" data-lucide="chevron-left" aria-hidden="true"></svg></button>
+                        <button id="tetrisDown" aria-label="加速下落"><svg class="icon" data-lucide="chevron-down" aria-hidden="true"></svg></button>
+                        <button id="tetrisRight" aria-label="向右移动"><svg class="icon" data-lucide="chevron-right" aria-hidden="true"></svg></button>
+                    </div>
+                    <button class="btn-ghost game-restart" id="tetrisRestart" type="button">
+                        <svg class="icon icon-sm" aria-hidden="true"><use href="#i-refresh"></use></svg>重新开始
+                    </button>
+                    <div class="game-status" id="tetrisStatus" role="status" aria-live="polite">正在准备游戏…</div>
+                </aside>
+            </div>
+        </div>
+
+        <!-- ===== 游戏专区（iframe 嵌入管理后台 /games） ===== -->
+        <div id="view-games" class="view">
+            <div class="chat-header">
+                <div class="chat-header-lead">
+                    <button class="btn-ghost btn-icon" id="gamesBack" type="button" aria-label="返回模式选择">
+                        <svg class="icon" aria-hidden="true"><use href="#i-back"></use></svg>
+                    </button>
+                    <div class="chat-title">游戏专区 <span class="mode-tag">小游戏</span></div>
+                </div>
+                <div class="chat-header-trail">
+                    <span class="games-hint" id="gamesIframeStatus" role="status" aria-live="polite"></span>
+                    <button class="btn-ghost btn-icon" id="gamesReload" type="button" aria-label="重新加载游戏专区">
+                        <svg class="icon icon-sm" aria-hidden="true"><use href="#i-refresh"></use></svg>
+                    </button>
+                </div>
+            </div>
+            <div class="games-iframe-wrap">
+                <iframe id="gamesIframe" class="games-iframe" title="游戏专区" loading="lazy"
+                        referrerpolicy="no-referrer"
+                        allow="fullscreen; gamepad; clipboard-read; clipboard-write"></iframe>
+            </div>
+        </div>
+
+        <!-- ===== 极客百宝箱 · 独立分区页（第 11 个入口） ===== -->
+        <div id="view-geek" class="view">
+            <div class="chat-header">
+                <div class="chat-header-lead">
+                    <button class="btn-ghost btn-icon" id="geekBack" type="button" aria-label="返回模式选择">
+                        <svg class="icon" aria-hidden="true"><use href="#i-back"></use></svg>
+                    </button>
+                    <div class="chat-title">极客百宝箱 <span class="mode-tag">工具集</span></div>
+                </div>
+                <div class="chat-header-trail">
+                    <span class="geek-widget-sync" id="geekExtraSync">SYNC · --:--</span>
+                    <button class="btn-ghost btn-icon" id="geekReloadAll" type="button" aria-label="刷新全部工具">
+                        <svg class="icon icon-sm" aria-hidden="true"><use href="#i-refresh"></use></svg>
+                    </button>
+                </div>
+            </div>
+            <div class="geek-widget-extra" id="geekExtraRoot">
+                <div class="geek-widget-extra-head"><div class="geek-widget-brand">扩展工具集</div></div>
+
+                <div class="geek-widget-slot geek-widget-extra-block geek-tools-block">
+                    <div class="geek-widget-slot-head">
+                        <span class="geek-widget-slot-title">LOCAL TOOLS / 本地小工具</span>
+                        <span class="geek-tools-hint">纯前端 · 不联网 · 不上传</span>
+                    </div>
+                    <div class="geek-tools-grid">
+                        <a class="geek-tool-card" href="text-stats.html" target="_blank" rel="noopener" data-geek-tool="text-stats">
+                            <span class="geek-tool-icon" aria-hidden="true"><svg data-lucide="sigma"></svg></span>
+                            <span class="geek-tool-text">
+                                <span class="geek-tool-name">文本统计</span>
+                                <span class="geek-tool-desc">字符 / 中文 / 单词 / 标点 / 阅读时间</span>
+                            </span>
+                            <span class="geek-tool-go" aria-hidden="true"><svg data-lucide="external-link"></svg></span>
+                        </a>
+                        <a class="geek-tool-card" href="focus-clock.html" target="_blank" rel="noopener" data-geek-tool="focus-clock">
+                            <span class="geek-tool-icon" aria-hidden="true"><svg data-lucide="clock"></svg></span>
+                            <span class="geek-tool-text">
+                                <span class="geek-tool-name">专注时钟</span>
+                                <span class="geek-tool-desc">全屏三模式 · 网络校时 · 防漂移</span>
+                            </span>
+                            <span class="geek-tool-go" aria-hidden="true"><svg data-lucide="external-link"></svg></span>
+                        </a>
+                        <button class="geek-tool-card geek-tool-button" type="button" id="geekGestureCard"
+                                data-geek-tool="gesture" aria-expanded="false" aria-controls="geekGesturePanel">
+                            <span class="geek-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-camera"></use></svg></span>
+                            <span class="geek-tool-text">
+                                <span class="geek-tool-name">手势测试</span>
+                                <span class="geek-tool-desc">需授权摄像头，目前为纯前端本地算力测试</span>
+                            </span>
+                            <span class="geek-tool-go" aria-hidden="true"><svg data-lucide="chevron-down"></svg></span>
+                        </button>
+                    </div>
+                </div>
+
+                <section class="geek-widget-extra-block geek-gesture-panel" id="geekGesturePanel"
+                         hidden aria-labelledby="geekGestureTitle">
+                    <div class="geek-gesture-head">
+                        <div class="geek-gesture-heading">
+                            <span class="geek-widget-slot-title" id="geekGestureTitle">GESTURE TEST / 手势测试</span>
+                            <span class="geek-gesture-badge">MediaPipe Hands · CDN</span>
+                        </div>
+                        <button class="geek-gesture-close" id="geekGestureClose" type="button" aria-label="收起手势测试">收起</button>
+                    </div>
+                    <p class="geek-gesture-privacy">需授权摄像头，目前为纯前端本地算力测试。视频帧只在本机 Canvas 中处理，不会上传服务器。</p>
+
+                    <div class="geek-gesture-stage" id="geekGestureStage" data-state="idle">
+                        <video class="geek-gesture-video" id="geekGestureVideo" playsinline muted aria-hidden="true"></video>
+                        <canvas class="geek-gesture-canvas" id="geekGestureCanvas" width="640" height="480"
+                                aria-label="手势摄像头预览"></canvas>
+                        <div class="geek-gesture-placeholder" id="geekGesturePlaceholder">
+                            <span class="geek-gesture-placeholder-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><use href="#i-camera"></use></svg>
+                            </span>
+                            <strong id="geekGesturePlaceholderTitle">摄像头未开启</strong>
+                            <small id="geekGesturePlaceholderText">点击“开启测试”后才会申请权限</small>
+                        </div>
+                        <span class="geek-gesture-stage-tag">LOCAL ONLY</span>
+                    </div>
+
+                    <div class="geek-gesture-controls">
+                        <button class="geek-gesture-btn is-primary" id="geekGestureStart" type="button">开启测试</button>
+                        <button class="geek-gesture-btn" id="geekGestureStop" type="button" disabled>关闭并释放</button>
+                        <span class="geek-gesture-status" id="geekGestureStatus" data-tone="idle" role="status" aria-live="polite">
+                            <span class="geek-gesture-status-dot" aria-hidden="true"></span>
+                            <span id="geekGestureStatusText">未开启</span>
+                        </span>
+                    </div>
+
+                    <p class="geek-gesture-error" id="geekGestureError" role="alert" hidden></p>
+                    <p class="geek-gesture-last" id="geekGestureLast">等待识别手势…</p>
+                    <p class="geek-gesture-hint">向左快速挥动 → <code>window.history.back()</code>；向右快速挥动 → <code>history.forward()</code></p>
+                    <p class="geek-gesture-meta">首次开启会从 CDN 懒加载 MediaPipe Hands 模型；关闭、收起或离开本页会立即释放摄像头。</p>
+                </section>
+
+                <div class="geek-widget-slot geek-widget-extra-block" data-slot="extra_epic" data-state="loading">
+                    <div class="geek-widget-slot-head">
+                        <span class="geek-widget-slot-title">EPIC GAMES / 本周限免</span>
+                        <button type="button" class="geek-widget-btn" data-geek-action="extra_epic">刷新</button>
+                    </div>
+                    <div class="geek-widget-skeleton"><div class="geek-widget-sk w-70"></div><div class="geek-widget-sk w-85"></div><div class="geek-widget-sk w-50"></div></div>
+                    <div class="geek-widget-body"></div>
+                    <div class="geek-widget-error"><span class="geek-widget-error-msg">限免列表加载失败</span><button type="button" class="geek-widget-btn" data-geek-retry="extra_epic">重试</button></div>
+                </div>
+
+                <div class="geek-widget-slot geek-widget-extra-block" data-slot="extra_board" data-state="loading">
+                    <div class="geek-widget-slot-head">
+                        <span class="geek-widget-slot-title">HOT BOARD / 全平台热榜 TOP 10</span>
+                        <select class="geek-widget-select" id="geekBoardSelect" aria-label="切换热榜平台">
+                            <option value="weibo">微博</option><option value="zhihu">知乎</option>
+                            <option value="bilibili">B站</option><option value="douyin">抖音</option>
+                            <option value="ithome">IT之家</option><option value="36kr">36氪</option>
+                            <option value="juejin">掘金</option><option value="v2ex">V2EX</option>
+                        </select>
+                    </div>
+                    <div class="geek-widget-skeleton"><div class="geek-widget-sk w-85"></div><div class="geek-widget-sk w-70"></div><div class="geek-widget-sk w-85"></div><div class="geek-widget-sk w-50"></div></div>
+                    <div class="geek-widget-body"></div>
+                    <div class="geek-widget-error"><span class="geek-widget-error-msg">热榜加载失败</span><button type="button" class="geek-widget-btn" data-geek-retry="extra_board">重试</button></div>
+                </div>
+
+                <div class="geek-widget-slot geek-widget-extra-block" data-slot="extra_wallpaper" data-state="loading">
+                    <div class="geek-widget-slot-head">
+                        <span class="geek-widget-slot-title">BING WALLPAPER / 壁纸档案与下载</span>
+                        <button type="button" class="geek-widget-btn" data-geek-action="extra_wallpaper">刷新</button>
+                    </div>
+                    <div class="geek-widget-skeleton"><div class="geek-widget-sk w-img"></div><div class="geek-widget-sk w-70"></div></div>
+                    <div class="geek-widget-body"></div>
+                    <div class="geek-widget-error"><span class="geek-widget-error-msg">壁纸信息加载失败</span><button type="button" class="geek-widget-btn" data-geek-retry="extra_wallpaper">重试</button></div>
+                </div>
+
+                <div class="geek-widget-slot geek-widget-extra-block" data-slot="extra_word" data-state="loading">
+                    <div class="geek-widget-slot-head">
+                        <span class="geek-widget-slot-title">DAILY WORD / 单词详解与读音</span>
+                        <button type="button" class="geek-widget-btn" data-geek-action="extra_word">换一个</button>
+                    </div>
+                    <div class="geek-widget-skeleton"><div class="geek-widget-sk w-50"></div><div class="geek-widget-sk w-85"></div><div class="geek-widget-sk w-70"></div></div>
+                    <div class="geek-widget-body"></div>
+                    <div class="geek-widget-error"><span class="geek-widget-error-msg">单词详解加载失败</span><button type="button" class="geek-widget-btn" data-geek-retry="extra_word">重试</button></div>
+                </div>
+
+                <div class="geek-widget-slot geek-widget-extra-block" data-slot="extra_holiday" data-state="loading">
+                    <div class="geek-widget-slot-head">
+                        <span class="geek-widget-slot-title">CALENDAR / 节假日与农历详情</span>
+                        <button type="button" class="geek-widget-btn" data-geek-action="extra_holiday">刷新</button>
+                    </div>
+                    <div class="geek-widget-skeleton"><div class="geek-widget-sk w-70"></div><div class="geek-widget-sk w-85"></div><div class="geek-widget-sk w-50"></div></div>
+                    <div class="geek-widget-body"></div>
+                    <div class="geek-widget-error"><span class="geek-widget-error-msg">日历加载失败</span><button type="button" class="geek-widget-btn" data-geek-retry="extra_holiday">重试</button></div>
+                </div>
+
+                <div class="geek-widget-slot geek-widget-extra-block" data-slot="extra_saying" data-state="loading">
+                    <div class="geek-widget-slot-head">
+                        <span class="geek-widget-slot-title">DAILY QUOTE / 一言与中文译文</span>
+                        <button type="button" class="geek-widget-btn" data-geek-action="extra_saying">换一句</button>
+                    </div>
+                    <div class="geek-widget-skeleton"><div class="geek-widget-sk w-85"></div><div class="geek-widget-sk w-70"></div></div>
+                    <div class="geek-widget-body"></div>
+                    <div class="geek-widget-error"><span class="geek-widget-error-msg">语录加载失败</span><button type="button" class="geek-widget-btn" data-geek-retry="extra_saying">重试</button></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== 拍照搜题 ===== -->
+        <div id="view-homework" class="view">
+            <div class="chat-header">
+                <div class="chat-header-lead">
+                    <button class="btn-ghost btn-icon" id="homeworkBack" type="button" aria-label="返回模式选择">
+                        <svg class="icon" aria-hidden="true"><use href="#i-back"></use></svg>
+                    </button>
+                    <div class="chat-title">拍照搜题 <span class="mode-tag">浏览器 OCR · 讲解</span></div>
+                </div>
+            </div>
+            <div class="feature-main">
+                <div class="feature-grid">
+                    <section class="feature-panel">
+                        <h2>上传题目图片</h2>
+                        <p class="feature-copy">支持 JPG、PNG、WebP，单张图片不超过 10 MB。图片只在浏览器内识别，不会上传到服务器；手机可直接打开相机拍摄。</p>
+                        <label class="homework-file">
+                            <input id="homeworkFile" type="file" accept="image/jpeg,image/png,image/webp" capture="environment">
+                            <svg class="icon icon-lg" aria-hidden="true"><use href="#i-camera"></use></svg>
+                            <strong>拍照或选择图片</strong>
+                            <span>点击打开相机或从设备中选取</span>
+                        </label>
+                        <img id="homeworkPreview" class="homework-preview" alt="题目图片预览" hidden>
+                        <div class="feature-actions">
+                            <button class="btn-primary" id="homeworkRecognizeBtn" type="button">识别题目</button>
+                            <button class="btn-primary" id="homeworkSolveBtn" type="button">查看题目解析</button>
+                            <button class="btn-ghost" id="homeworkSummaryBtn" type="button">AI 总结</button>
+                        </div>
+                        <div class="feature-status" id="homeworkStatus" role="status" aria-live="polite">选择图片后会自动识别，也可以直接编辑右侧题目文字。</div>
+                    </section>
+                    <section class="feature-panel">
+                        <h2>校对题目并查看解析</h2>
+                        <p class="feature-copy">请校对识别结果，如有缺失请手动补充；确认完整后再生成讲解，避免 AI 脑补题目。</p>
+                        <textarea id="homeworkText" class="feature-editor" maxlength="30000" placeholder="识别出的题目会显示在这里，也可以直接输入题目…" aria-label="题目文字"></textarea>
+                        <h2 class="feature-subhead">解题讲解</h2>
+                        <div id="homeworkAnswer" class="feature-result" aria-live="polite"></div>
+                    </section>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== 作文生成 ===== -->
+        <div id="view-essay" class="view">
+            <div class="chat-header">
+                <div class="chat-header-lead">
+                    <button class="btn-ghost btn-icon" id="essayBack" type="button" aria-label="返回模式选择">
+                        <svg class="icon" aria-hidden="true"><use href="#i-back"></use></svg>
+                    </button>
+                    <div class="chat-title">作文生成 <span class="mode-tag">写作练习</span></div>
+                </div>
+            </div>
+            <div class="feature-main">
+                <form id="essayForm" class="essay-form">
+                    <section class="feature-panel">
+                        <h2>写下你的作文要求</h2>
+                        <p class="feature-copy">生成内容用于写作练习，请结合题目要求自行修改和核对。</p>
+                        <textarea id="essayTopic" class="essay-topic" maxlength="1000" required placeholder="输入作文题目或要求，例如：我学会了坚持"></textarea>
+                        <input id="essayTitle" class="essay-title" maxlength="100" placeholder="作文标题（选填）">
+                        <div class="essay-options">
+                            <select id="essayStyle" class="essay-style" aria-label="作文文体">
+                                <option value="议论文">议论文</option>
+                                <option value="记叙文">记叙文</option>
+                                <option value="说明文">说明文</option>
+                                <option value="散文">散文</option>
+                                <option value="应用文">应用文</option>
+                            </select>
+                            <label class="essay-length"><span>目标字数</span><input id="essayLength" type="range" min="200" max="2000" step="100" value="600"><strong><span id="essayLengthValue">600</span> 字</strong></label>
+                        </div>
+                        <div class="feature-actions">
+                            <button class="btn-primary" id="essayGenerateBtn" type="submit">生成作文</button>
+                        </div>
+                        <div class="feature-status" id="essayStatus" role="status" aria-live="polite"></div>
+                    </section>
+                </form>
+                <div class="essay-result-heading"><h2 id="essayResultTitle">生成结果</h2><span id="essayResultMeta"></span></div>
+                <article id="essayResult" class="essay-output feature-result" aria-live="polite"></article>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 移动端抽屉（导航 / 对话设置） ===== -->
+    <div class="app-drawer-backdrop" id="appDrawerBackdrop" aria-hidden="true"></div>
+    <aside class="app-drawer" id="appDrawer" data-open="false" aria-label="菜单" aria-hidden="true">
+        <div class="app-drawer-head">
+            <h2 class="app-drawer-title" id="appDrawerTitle">菜单</h2>
+            <button class="btn-ghost btn-icon" id="appDrawerClose" type="button" aria-label="关闭菜单">
+                <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+            </button>
+        </div>
+        <div class="app-drawer-body">
+            <button class="app-drawer-link copilot-drawer-link" id="copilotDrawerBtn" type="button">
+                <svg class="icon icon-sm" data-lucide="sparkles" aria-hidden="true"></svg>
+                <span>Copilot 侧边栏</span>
+                <span class="app-drawer-link-hint">执行型 Agent</span>
+            </button>
+            <a class="app-drawer-link" href="/settings">
+                <svg class="icon icon-sm" aria-hidden="true"><use href="#i-settings"></use></svg>
+                <span>设置中心</span>
+                <span class="app-drawer-link-hint">头像 · 密码 · AI 偏好</span>
+            </a>
+            <a class="app-drawer-link" href="/support">
+                <svg class="icon icon-sm" aria-hidden="true"><use href="#i-heart"></use></svg>
+                <span>支持智枢</span>
+                <span class="app-drawer-link-hint">服务器 · API 成本</span>
+            </a>
+            <div id="appDrawerSlot"></div>
+            <p class="app-drawer-note">手机上导航与对话设置会收进这里；桌面端直接显示在标题栏。</p>
+        </div>
+    </aside>
+
+    <!-- ===== Copilot 智能侧边栏：SSE 执行流 / 高危操作审批 ===== -->
+    <div class="copilot-scrim" id="copilotScrim" aria-hidden="true"></div>
+    <aside class="copilot-panel" id="copilotPanel" data-open="false" aria-hidden="true"
+           role="dialog" aria-labelledby="copilotTitle" inert>
+        <header class="copilot-head">
+            <span class="copilot-avatar" aria-hidden="true">
+                <svg data-lucide="sparkles"></svg>
+            </span>
+            <div class="copilot-head-copy">
+                <h2 id="copilotTitle">Copilot</h2>
+                <p>执行型 Agent · 高危操作人工确认</p>
+            </div>
+            <span class="copilot-status" id="copilotStatus" data-tone="idle" role="status" aria-live="polite">
+                <span class="copilot-status-dot" aria-hidden="true"></span>
+                <span id="copilotStatusText">就绪</span>
+            </span>
+            <button class="btn-ghost btn-icon copilot-head-btn" id="copilotClear" type="button" title="清空侧边栏消息" aria-label="清空侧边栏消息">
+                <svg class="icon icon-sm" data-lucide="trash-2" aria-hidden="true"></svg>
+            </button>
+            <button class="btn-ghost btn-icon copilot-head-btn" id="copilotClose" type="button" aria-label="关闭 Copilot 侧边栏">
+                <svg class="icon icon-sm" data-lucide="x" aria-hidden="true"></svg>
+            </button>
+        </header>
+
+        <div class="copilot-messages" id="copilotMessages" role="log" aria-live="polite" aria-label="Copilot 执行记录">
+            <div class="copilot-empty" id="copilotEmpty">
+                <span class="copilot-empty-icon" aria-hidden="true">
+                    <svg data-lucide="sparkles"></svg>
+                </span>
+                <h3>今天想完成什么？</h3>
+                <p>我会把任务拆成最多 5 轮工具调用。搜索、天气、写作、生图可以直接执行；运行代码与删除数据会先停下来等你确认。</p>
+                <div class="copilot-suggestions">
+                    <button type="button" data-copilot-suggestion="许昌今天天气怎么样？">查一下许昌天气</button>
+                    <button type="button" data-copilot-suggestion="搜索今天的 AI 行业新闻，给我三条要点。">整理今天 AI 新闻</button>
+                    <button type="button" data-copilot-suggestion="用 Python 计算 2 的 10 次方，并输出结果。">运行一段 Python</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="copilot-compose">
+            <div class="copilot-compose-top">
+                <label class="copilot-mode" for="copilotMode">
+                    <span>审批模式</span>
+                    <select id="copilotMode">
+                        <option value="smart" selected>智能 · 仅高危确认</option>
+                        <option value="manual">逐步 · 每次工具都确认</option>
+                    </select>
+                </label>
+                <span class="copilot-limit">ReAct · 最多 5 轮</span>
+            </div>
+            <div class="copilot-input-row">
+                <textarea id="copilotInput" rows="1" maxlength="4000"
+                          placeholder="让 Copilot 执行一件事…" aria-label="Copilot 任务输入"
+                          enterkeyhint="send"></textarea>
+                <button class="copilot-send" id="copilotSend" type="button" aria-label="发送任务" title="发送任务">
+                    <svg class="icon icon-sm" data-lucide="send" aria-hidden="true"></svg>
+                </button>
+                <button class="copilot-stop" id="copilotStop" type="button" aria-label="停止当前任务" title="停止当前任务" hidden>
+                    <svg class="icon icon-sm" data-lucide="square" aria-hidden="true"></svg>
+                </button>
+            </div>
+            <p class="copilot-compose-hint">Enter 发送 · Shift+Enter 换行 · 审批最长等待 60 秒</p>
+        </div>
+
+        <div class="copilot-approval" id="copilotApproval" role="alertdialog" aria-modal="true"
+             aria-labelledby="copilotApprovalTitle" aria-describedby="copilotApprovalDesc" hidden>
+            <div class="copilot-approval-box">
+                <div class="copilot-approval-kicker">
+                    <svg class="icon icon-sm" data-lucide="shield" aria-hidden="true"></svg>
+                    <span>DANGER ZONE · 高危操作</span>
+                </div>
+                <h3 id="copilotApprovalTitle"><svg class="icon icon-sm" data-lucide="triangle-alert" aria-hidden="true"></svg> AI 请求执行高危操作：<span id="copilotApprovalTool">工具</span>，是否授权？</h3>
+                <p id="copilotApprovalDesc">这个工具会真实修改系统状态。批准后本次任务才会继续；拒绝会立即中止当前任务。</p>
+                <div class="copilot-approval-name">工具名 <code id="copilotApprovalName"></code></div>
+                <pre id="copilotApprovalArgs" aria-label="工具参数"></pre>
+                <p class="copilot-approval-timer">等待确认 <strong id="copilotApprovalCountdown">60</strong> 秒后自动拒绝</p>
+                <p class="copilot-approval-error" id="copilotApprovalError" role="alert" hidden></p>
+                <div class="copilot-approval-actions">
+                    <button class="copilot-btn copilot-btn-reject" id="copilotReject" type="button">拒绝</button>
+                    <button class="copilot-btn copilot-btn-approve" id="copilotApprove" type="button">同意</button>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <button class="copilot-launcher" id="copilotLauncher" type="button"
+            aria-label="打开 Copilot 侧边栏" aria-controls="copilotPanel" aria-expanded="false" hidden>
+        <svg class="icon" data-lucide="sparkles" aria-hidden="true"></svg>
+        <span>Copilot</span>
+        <small>Agent</small>
+    </button>
+
+    <!-- ===== 对话导入弹窗（上传文件 / 粘贴分享链接） ===== -->
+    <div class="import-modal-backdrop" id="importModalBackdrop" hidden>
+        <div class="import-modal" role="dialog" aria-modal="true" aria-labelledby="importModalTitle">
+            <div class="import-modal-head">
+                <div>
+                    <h2 class="import-modal-title" id="importModalTitle">导入对话</h2>
+                    <p class="import-modal-subtitle">把其他平台的对话带进来，保存为「导入的对话」，作为当前上下文继续聊。</p>
+                </div>
+                <div class="import-modal-head-actions">
+                    <button class="btn-ghost import-guide-btn" id="importGuideBtn" type="button">
+                        <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+                        查看导出教程
+                    </button>
+                    <button class="btn-ghost btn-icon import-modal-close" id="importModalClose" type="button" aria-label="关闭导入弹窗">
+                        <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="import-tabs" role="tablist" aria-label="导入方式">
+                <button class="import-tab is-active" id="importTabFile" type="button" role="tab"
+                        aria-selected="true" aria-controls="importPanelFile" data-import-tab="file">上传文件</button>
+                <button class="import-tab" id="importTabLink" type="button" role="tab"
+                        aria-selected="false" aria-controls="importPanelLink" data-import-tab="link">粘贴分享链接</button>
+            </div>
+
+            <section class="import-panel is-active" id="importPanelFile" role="tabpanel" aria-labelledby="importTabFile" data-import-panel="file">
+                <label class="import-drop" for="importFileInput" id="importDrop">
+                    <svg class="icon import-drop-icon" aria-hidden="true"><use href="#i-download"></use></svg>
+                    <strong>拖拽或选择历史对话文件</strong>
+                    <span>支持 .zip / .json / .txt / .md，最大 5 MB；压缩包内最多 10 个文件</span>
+                    <input id="importFileInput" type="file" accept=".zip,.json,.txt,.md,application/zip,application/json,text/plain,text/markdown" hidden>
+                </label>
+                <p class="import-file-name" id="importFileName">尚未选择文件</p>
+                <button class="import-primary" id="importFileSubmit" type="button" disabled>导入并保存</button>
+            </section>
+
+            <section class="import-panel" id="importPanelLink" role="tabpanel" aria-labelledby="importTabLink" data-import-panel="link" hidden>
+                <label class="import-label" for="importLinkInput">分享链接</label>
+                <input class="import-input" id="importLinkInput" type="url" inputmode="url"
+                       placeholder="支持 Kimi、DeepSeek、智谱等分享链接" autocomplete="off" spellcheck="false">
+                <p class="import-hint">仅允许 Kimi、DeepSeek、智谱的官方 https:// 分享链接；不会访问 IP 或内网地址。</p>
+                <button class="import-primary" id="importLinkSubmit" type="button">导入链接</button>
+            </section>
+
+            <p class="import-status" id="importStatus" role="status" aria-live="polite" hidden></p>
+        </div>
+    </div>
+
+    <!-- ===== 导出教程（暗黑说明页，覆盖在导入弹窗之上） ===== -->
+    <div class="guide-backdrop" id="importGuideBackdrop" hidden>
+        <div class="guide-modal" role="dialog" aria-modal="true" aria-labelledby="importGuideTitle">
+            <div class="guide-head">
+                <h2 id="importGuideTitle">别的平台的对话，怎么导出来？</h2>
+                <button class="guide-close" id="importGuideClose" type="button" aria-label="关闭教程">
+                    <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+                </button>
+            </div>
+            <ol class="guide-steps">
+                <li>
+                    <span class="guide-step-num">1</span>
+                    <div>
+                        <strong>打开 DeepSeek / Kimi 网页版</strong>
+                        <p>在电脑或手机浏览器里登录你原来的账号，在左侧历史对话列表中，点开想带走的那一段。</p>
+                    </div>
+                </li>
+                <li>
+                    <span class="guide-step-num">2</span>
+                    <div>
+                        <strong>找到「分享 / 导出 / 更多」按钮</strong>
+                        <p>进入对话后，看页面右上角：通常是分享图标，或「··· / 更多」菜单里的「导出对话 / 分享对话」。</p>
+                    </div>
+                </li>
+                <li>
+                    <span class="guide-step-num">3</span>
+                    <div>
+                        <strong>下载 JSON 或 Markdown 文件</strong>
+                        <p>优先选导出为 JSON；如果只有 Markdown（.md）也可以。有「复制分享链接」的话，直接到智枢的「粘贴分享链接」标签页粘贴。</p>
+                    </div>
+                </li>
+                <li>
+                    <span class="guide-step-num">4</span>
+                    <div>
+                        <strong>回到智枢上传</strong>
+                        <p>在上方「上传文件」标签页选择刚下载的文件；导入成功后会标成「历史导入」，方便和新对话区分，后续提问时 AI 也会参考这些旧记忆。</p>
+                    </div>
+                </li>
+            </ol>
+            <p class="guide-note">说明：这里只读取你自己导出的内容；单文件最大 5MB、压缩包最多 10 个文件。不同平台的导出格式略有差别，识别不出时可以先存成 .txt 再上传。</p>
+        </div>
+    </div>
+
+    <script src="client_crypto.js?v=3"></script>
+    <script src="ux-guard.js?v=3"></script>
+    <script src="mobile.js?v=2"></script>
+    <script src="prefs.js?v=1"></script>
+    <script src="byok.js?v=1"></script>
+    <script src="lucide-icons.js?v=1"></script>
+    <script src="app.js?v=32"></script>
+    <script src="copilot.js?v=6"></script>
+    <script src="app-error.js?v=2"></script>
+    <script src="motion.js?v=6" defer></script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+/* ===== 游戏专区外壳 GamesHub ===== */
+.games-hub {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 28px 4px 8px;
+}
+
+.games-hub-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.games-hub-head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.games-hub-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.games-hub-title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--ink-1, #0f172a);
+  letter-spacing: -0.01em;
+}
+
+.games-hub-sub {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 14px;
+}
+
+/* 游戏卡片网格 */
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 18px;
+}
+
+.game-card {
+  --accent: #22d3ee;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  text-align: left;
+  padding: 22px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.game-card:hover,
+.game-card:focus-visible {
+  transform: translateY(-4px);
+  border-color: var(--accent);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+  outline: none;
+}
+
+.game-card-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius);
+  color: #fff;
+  background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 60%, #000 8%));
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.game-card-name {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink-1, #0f172a);
+}
+
+.game-card-desc {
+  font-size: 13px;
+  color: var(--ink-3);
+  line-height: 1.5;
+}
+
+.game-card-cta {
+  margin-top: auto;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+/* ===== 子游戏舞台 ===== */
+.game-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.game-stage-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.game-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.game-back:hover {
+  background: var(--surface-2);
+  color: var(--ink-1, #0f172a);
+}
+
+.game-stage-title {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.game-stage-body {
+  --accent: #22d3ee;
+  display: flex;
+  justify-content: center;
+}
+
+.game-placeholder {
+  padding: 60px 20px;
+  color: var(--ink-3);
+  font-size: 14px;
+  text-align: center;
+}
+
+@media (max-width: 520px) {
+  .games-hub-title { font-size: 23px; }
+  .games-grid { grid-template-columns: 1fr; }
+}

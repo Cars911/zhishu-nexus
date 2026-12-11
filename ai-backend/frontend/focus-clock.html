@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0f172a" />
+<title>专注 · Focus State</title>
+<!--
+  全屏沉浸式专注时钟（Flow State）
+  ---------------------------------------------------------------
+  单文件、零依赖、零后端算力。三种模式：
+    1) 世界时间  —— 基于「网络校准时间」，设备时间不准也不影响
+    2) 倒计时    —— 记录「绝对结束时间戳」，息屏/切后台回来仍然准
+    3) 秒表      —— 基于 performance.now()，改系统时间也不影响
+  设计原则：
+    · 不做「每秒减一」的累加式计时（后台节流 + 定时器漂移会毁掉精度）
+    · 所有时间显示都由「绝对时间 - 当前时间」现算，任何时刻都能瞬间对齐
+    · 渲染用 requestAnimationFrame，毫秒位丝滑且不浪费后台 CPU
+-->
+<style>
+  /* ============ 基础重置与主题变量 ============ */
+  :root {
+    --bg: #0f172a;            /* 深色底：全屏专注时用 */
+    --bg-deep: #070b16;
+    --fg: #e8eefc;
+    --muted: #7c8aa8;
+    --accent: #7dd3fc;
+    --accent-2: #a78bfa;
+    --danger: #f87171;
+    --ok: #34d399;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: radial-gradient(1200px 800px at 50% 0%, #131c33 0%, var(--bg) 45%, var(--bg-deep) 100%);
+    color: var(--fg);
+    font-family: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
+    overflow: hidden;                 /* 专注模式不需要滚动条 */
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* 全屏时鼠标闲置：连光标一起藏起来，避免视觉干扰 */
+  body.focus.idle { cursor: none; }
+
+  /* ============ 舞台布局 ============ */
+  .stage {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    padding: 24px;
+    text-align: center;
+  }
+
+  /* ============ 时间显示 ============ */
+  .display { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .clock {
+    font-family: var(--mono);
+    /* 等宽 + 数字等宽：秒数跳动时宽度不抖 */
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+    font-size: clamp(64px, 17vw, 220px);
+    line-height: .95;
+    letter-spacing: .01em;
+    color: #f2f6ff;
+    /* 微弱发光：强度控制在「有呼吸感但不刺眼」 */
+    text-shadow: 0 0 18px rgba(125, 211, 252, .28), 0 0 64px rgba(125, 211, 252, .12);
+    transition: color .25s ease, text-shadow .25s ease;
+    white-space: nowrap;
+  }
+  /* 毫秒部分刻意压暗，视线焦点落在秒上 */
+  .clock .ms { font-size: .42em; color: var(--muted); text-shadow: none; margin-left: .06em; }
+  /* 专注模式：数字更大，占满视野 */
+  body.focus .clock { font-size: clamp(76px, 21vw, 300px); }
+  /* 倒计时最后一分钟：转暖色提醒 */
+  .clock.warn { color: #fde68a; text-shadow: 0 0 20px rgba(253, 230, 138, .3), 0 0 70px rgba(253, 230, 138, .12); }
+  /* 结束瞬间的一次性闪烁 */
+  .clock.done { animation: doneFlash .9s ease-out 2; color: var(--ok); }
+  @keyframes doneFlash {
+    0%   { opacity: 1; }
+    35%  { opacity: .35; }
+    100% { opacity: 1; }
+  }
+
+  .caption {
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    min-height: 1.2em;
+  }
+
+  /* ============ 顶部 Tab（全屏时隐藏） ============ */
+  .tabs {
+    position: fixed;
+    top: max(18px, env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 6px;
+    padding: 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .04);
+    border: 1px solid rgba(255, 255, 255, .07);
+    backdrop-filter: blur(12px);
+    z-index: 3;
+    transition: opacity .35s ease, transform .35s ease;
+  }
+  .tabs button {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 13px;
+    padding: 7px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: color .2s, background .2s;
+  }
+  .tabs button:hover { color: var(--fg); }
+  .tabs button[aria-selected="true"] { color: #08111f; background: var(--accent); font-weight: 600; }
+  /* 全屏专注：Tab 整体淡出（需求：全屏下隐藏 Tab） */
+  body.focus .tabs { opacity: 0; pointer-events: none; transform: translate(-50%, -8px); }
+
+  /* ============ 控制区（3 秒无操作自动淡出） ============ */
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    transition: opacity .45s ease, transform .45s ease;
+    min-height: 46px;
+  }
+  body.focus.idle .controls { opacity: 0; transform: translateY(10px); pointer-events: none; }
+
+  button.btn {
+    appearance: none;
+    font: inherit;
+    font-size: 14px;
+    padding: 10px 18px;
+    border-radius: 12px;
+    cursor: pointer;
+    color: var(--fg);
+    background: rgba(255, 255, 255, .05);
+    border: 1px solid rgba(255, 255, 255, .1);
+    transition: background .18s, border-color .18s, transform .06s;
+    font-variant-numeric: tabular-nums;
+  }
+  button.btn:hover { background: rgba(125, 211, 252, .12); border-color: rgba(125, 211, 252, .45); }
+  button.btn:active { transform: translateY(1px); }
+  button.btn.primary {
+    background: linear-gradient(135deg, rgba(125, 211, 252, .95), rgba(167, 139, 250, .95));
+    color: #08111f;
+    border-color: transparent;
+    font-weight: 650;
+  }
+  button.btn[disabled] { opacity: .35; cursor: not-allowed; }
+  button.btn.ghost { background: transparent; border-color: transparent; color: var(--muted); padding: 8px 10px; }
+  button.btn.ghost:hover { color: var(--fg); background: rgba(255, 255, 255, .06); }
+
+  /* 预设时长 */
+  .presets { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+
+  /* ============ 右上角状态（同步 / 离线） ============ */
+  .status {
+    position: fixed;
+    top: max(20px, env(safe-area-inset-top));
+    right: max(20px, env(safe-area-inset-right));
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1.6;
+    color: var(--muted);
+    text-align: right;
+    opacity: .8;
+    z-index: 4;
+    pointer-events: none;
+    transition: opacity .3s;
+  }
+  .status b { color: var(--accent); font-weight: 600; }
+  .status .offline { color: #fbbf24; }
+  body.focus.idle .status { opacity: .18; }   /* 专注时只留一点余光 */
+
+  /* ============ 首屏「开始专注」 ============ */
+  .cover {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 26px;
+    background: radial-gradient(900px 600px at 50% 30%, #16213c 0%, #0b1224 60%, #060a15 100%);
+    z-index: 10;
+    transition: opacity .5s ease, visibility .5s;
+  }
+  .cover.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+  .cover h1 {
+    margin: 0;
+    font-size: clamp(26px, 4vw, 40px);
+    font-weight: 600;
+    letter-spacing: .06em;
+  }
+  .cover p { margin: 0; color: var(--muted); font-size: 14px; letter-spacing: .08em; }
+  .start-btn {
+    appearance: none;
+    font: inherit;
+    font-size: 16px;
+    letter-spacing: .1em;
+    padding: 16px 40px;
+    border-radius: 999px;
+    cursor: pointer;
+    color: #06101f;
+    background: linear-gradient(135deg, #7dd3fc, #a78bfa);
+    border: 0;
+    box-shadow: 0 10px 40px rgba(125, 211, 252, .25);
+    transition: transform .12s ease, box-shadow .2s ease;
+  }
+  .start-btn:hover { transform: translateY(-1px); box-shadow: 0 14px 46px rgba(167, 139, 250, .3); }
+  .start-btn:active { transform: translateY(1px); }
+  .cover .tip { font-size: 12px; color: #5b6a88; }
+
+  /* 键盘提示（首屏显示一次，进入后不再打扰） */
+  .keys { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; font-size: 12px; color: #5b6a88; }
+  .keys kbd {
+    font-family: var(--mono);
+    border: 1px solid rgba(255, 255, 255, .12);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    padding: 1px 6px;
+    margin-right: 4px;
+    color: #93a3c4;
+  }
+
+  /* 跳秒动画：给「秒」变化一个极轻的呼吸，避免盯着数字发呆时毫无反馈 */
+  @media (prefers-reduced-motion: reduce) {
+    .clock, .tabs, .controls { transition: none !important; animation: none !important; }
+  }
+  /* ===== 移动端：手机没有键盘，快捷键提示换成手指能点的按钮 ===== */
+  .mobile-actions { display: none; }
+  .mobile-tip { display: none; }
+  @media (max-width: 768px) {
+    .keys, .tip, .tabs { display: none; }
+    .mobile-tip { display: block; margin-top: 12px; font-size: 12px; color: #5b6a88; }
+    .mobile-actions {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(18px + env(safe-area-inset-bottom));
+      display: flex;
+      gap: 10px;
+      z-index: 20;              /* 要压过 .cover 的 z-index:10，否则首屏看不到按钮 */
+      transition: opacity .25s ease;
+    }
+    body.idle .mobile-actions { opacity: 0; pointer-events: none; }
+    .mobile-actions button {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      line-height: 1;
+      color: #cfd8ea;
+      background: rgba(18, 24, 44, .82);
+      border: 1px solid rgba(120, 140, 190, .32);
+      border-radius: 50%;
+      backdrop-filter: blur(6px);
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .mobile-actions button:active { transform: scale(.94); }
+    .mobile-actions button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+    .mobile-actions button.primary { color: #08111f; background: var(--accent); border-color: transparent; }
+    .mobile-actions button:disabled { opacity: .4; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 右上角：时间同步状态（离线时会显示「离线模式」） -->
+<div class="status" id="status" aria-live="polite">
+  <div id="syncState">校准中…</div>
+  <div id="syncDetail"></div>
+</div>
+
+<!-- 模式切换（全屏专注时自动隐藏，仍可用键盘 1/2/3 切换） -->
+<nav class="tabs" role="tablist" aria-label="模式">
+  <button role="tab" data-mode="clock" aria-selected="true">世界时间</button>
+  <button role="tab" data-mode="countdown" aria-selected="false">倒计时</button>
+  <button role="tab" data-mode="stopwatch" aria-selected="false">秒表</button>
+</nav>
+
+<main class="stage">
+  <div class="display">
+    <div class="clock" id="clock">--:--</div>
+    <div class="caption" id="caption">世界时间</div>
+  </div>
+
+  <!-- 控制区内容按模式动态渲染 -->
+  <div class="controls" id="controls"></div>
+
+</main>
+<!-- 移动端触摸按钮（桌面端隐藏）：滑动之外给一个明确可点的入口 -->
+<nav class="mobile-actions" id="mobileActions" aria-label="触摸操作">
+  <button type="button" data-step="-1" aria-label="上一个模式，在世界时间再按一次回主站"><svg class="icon" data-lucide="chevron-left" aria-hidden="true"></svg></button>
+  <button type="button" data-action="toggle" id="mToggle" class="primary" aria-label="开始或暂停"><svg class="icon" data-lucide="play" aria-hidden="true"></svg></button>
+  <button type="button" data-action="reset" id="mReset" aria-label="重置"><svg class="icon" data-lucide="rotate-ccw" aria-hidden="true"></svg></button>
+  <button type="button" data-action="home" aria-label="返回主站"><svg class="icon" data-lucide="home" aria-hidden="true"></svg></button>
+  <button type="button" data-step="1" aria-label="下一个模式"><svg class="icon" data-lucide="chevron-right" aria-hidden="true"></svg></button>
+</nav>
+
+<!-- 首屏遮罩：点击后请求全屏并进入专注 -->
+<div class="cover" id="cover">
+  <h1>专注状态</h1>
+  <p>戒断多巴胺 · 一次只做一件事</p>
+  <button class="start-btn" id="startBtn">进入专注</button>
+  <div class="keys">
+    <span><kbd>Space</kbd>开始/暂停</span>
+    <span><kbd>R</kbd>重置</span>
+    <span><kbd>F</kbd>全屏</span>
+    <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd>切换模式</span>
+    <span><kbd>Esc</kbd>退出</span>
+  </div>
+  <div class="tip">鼠标静止 3 秒，控制按钮自动隐藏</div>
+  <div class="mobile-tip">左右滑动切换模式 · 在「世界时间」再向左滑回主站</div>
+</div>
+
+<script src="/lucide-icons.js?v=1"></script>
+<script>
+(function () {
+  "use strict";
+
+  /* ================================================================
+   * 0. 全局状态
+   * ================================================================ */
+  const MODES = { CLOCK: "clock", COUNTDOWN: "countdown", STOPWATCH: "stopwatch" };
+
+  const state = {
+    mode: MODES.CLOCK,
+    focus: false,          // 是否处于专注（全屏）模式
+    idle: false,           // 控制栏是否已因闲置隐藏
+    // —— 时间校准 ——
+    timeOffset: 0,         // 真实网络时间 - 本地系统时间（毫秒）
+    synced: false,         // 是否成功用服务器时间校准
+    rtt: 0,
+    // —— 倒计时 ——
+    countdown: {
+      durationMs: 25 * 60 * 1000,
+      remainingMs: 25 * 60 * 1000,
+      endAt: 0,            // 绝对结束时间戳（网络校准时间轴）
+      running: false
+    },
+    // —— 秒表 ——
+    stopwatch: {
+      startedAt: 0,        // performance.now() 起点
+      accumulatedMs: 0,    // 暂停累计的时长
+      running: false
+    }
+  };
+
+  /* 顶部栏闲置判定：3 秒无操作就淡出 */
+  const IDLE_MS = 3000;
+  let idleTimer = 0;
+
+  /* ================================================================
+   * 1. 网络时间校准
+   *    思路：HEAD 一个同源小文件，用「响应里的 Date 头 + RTT/2」推算服务器
+   *    绝对时间，再与本地时钟相减得到 timeOffset。
+   *    注意：HTTP Date 只到「秒」，所以精度 ≈ ±500ms；对专注时钟够用，
+   *    状态栏会把 offset 如实显示出来，不假装自己精确到毫秒。
+   * ================================================================ */
+  const SYNC_TIMEOUT_MS = 1500;
+
+  async function calibrateTime() {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), SYNC_TIMEOUT_MS);
+
+    // 发请求前先打点（t0），响应头和 RTT 都基于这两个点
+    const t0 = Date.now();
+    try {
+      const res = await fetch("/favicon.ico", {
+        method: "HEAD",
+        cache: "no-store",
+        signal: controller.signal
+      });
+      const t1 = Date.now();
+      const rtt = t1 - t0;
+      const dateHeader = res.headers.get("date");
+      const serverMs = dateHeader ? Date.parse(dateHeader) : NaN;
+
+      if (!res.ok || !Number.isFinite(serverMs)) {
+        throw new Error("no usable Date header");
+      }
+
+      // 假设往返对称：服务器时间 ≈ 收到响应时 - RTT/2
+      // 等价写法：offset = serverMs - (t0 + t1) / 2
+      state.timeOffset = Math.round(serverMs - (t0 + t1) / 2);
+      state.synced = true;
+      state.rtt = rtt;
+      renderSyncState();
+    } catch (err) {
+      // 断网 / 超时 / 跨域 / 没有 Date 头：一律降级本地时间
+      state.synced = false;
+      state.timeOffset = 0;
+      state.rtt = 0;
+      renderSyncState();
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  /** 校准后的「当前绝对时间」（毫秒）。所有世界时间/倒计时都走它。 */
+  function netNow() {
+    return Date.now() + state.timeOffset;
+  }
+
+  function renderSyncState() {
+    const stateEl = document.getElementById("syncState");
+    const detailEl = document.getElementById("syncDetail");
+    if (state.synced) {
+      const offset = state.timeOffset;
+      const sign = offset >= 0 ? "+" : "−";
+      stateEl.innerHTML = "已同步 <b>服务器时间</b>";
+      detailEl.textContent =
+        "RTT " + state.rtt + " ms · 设备偏差 " + sign + (Math.abs(offset) / 1000).toFixed(2) + " s";
+    } else {
+      // 需求：降级时角落显示极小的「离线模式」提示
+      stateEl.innerHTML = '<span class="offline">离线模式</span>';
+      detailEl.textContent = "使用本地时钟";
+    }
+  }
+
+  /* ================================================================
+   * 2. 时间格式化
+   * ================================================================ */
+  const pad = (n, len = 2) => String(Math.floor(n)).padStart(len, "0");
+
+  /** 世界时间：HH:MM:SS */
+  function fmtClock(ms) {
+    const d = new Date(ms);
+    return pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+  }
+
+  /**
+   * 倒计时/秒表：MM:SS.mmm（超过 1 小时自动补 HH:）
+   * 返回值拆成「主体 + 毫秒」，毫秒用 <span class="ms"> 单独压暗。
+   */
+  function fmtDuration(ms) {
+    const clamped = Math.max(0, ms);
+    const totalSeconds = Math.floor(clamped / 1000);
+    const millis = Math.floor(clamped % 1000);
+    const h = Math.floor(totalSeconds / 3600);
+    const m = Math.floor((totalSeconds % 3600) / 60);
+    const s = totalSeconds % 60;
+
+    const main = h > 0
+      ? pad(h) + ":" + pad(m) + ":" + pad(s)
+      : pad(m) + ":" + pad(s);
+    return { main, ms: "." + pad(millis, 3) };
+  }
+
+  /* ================================================================
+   * 3. 渲染（requestAnimationFrame 单循环）
+   *    每一帧都「现算」而不是累加，所以：
+   *      · 切后台被节流 → 回到前台第一帧立刻正确
+   *      · 息屏再点亮 → 立刻正确
+   *      · 系统时间被改 → 秒表不受影响（performance.now），世界时间随校准时间走
+   * ================================================================ */
+  const clockEl = document.getElementById("clock");
+  const captionEl = document.getElementById("caption");
+
+  let lastSecond = -1;
+
+  function renderFrame() {
+    if (state.mode === MODES.CLOCK) {
+      const now = netNow();
+      const text = fmtClock(now);
+      if (text !== clockEl.dataset.value) {
+        clockEl.textContent = text;
+        clockEl.dataset.value = text;
+      }
+      clockEl.classList.remove("warn", "done");
+      captionEl.textContent = state.synced ? "世界时间 · 已校准" : "世界时间";
+      document.title = text;
+    } else if (state.mode === MODES.COUNTDOWN) {
+      const cd = state.countdown;
+      const remain = cd.running ? cd.endAt - netNow() : cd.remainingMs;
+      const shown = Math.max(0, remain);
+      paintDuration(shown, clockEl);
+      clockEl.classList.toggle("warn", cd.running && shown > 0 && shown <= 60 * 1000);
+      captionEl.textContent = cd.running ? "专注中" : (shown === 0 ? "完成" : "倒计时");
+      document.title = (cd.running ? "专注中 " : "") + fmtDuration(shown).main;
+
+      // 到点：结束计时并鸣响（只触发一次）
+      if (cd.running && remain <= 0) finishCountdown();
+    } else {
+      const sw = state.stopwatch;
+      const elapsed = sw.accumulatedMs + (sw.running ? performance.now() - sw.startedAt : 0);
+      paintDuration(elapsed, clockEl);
+      clockEl.classList.remove("warn", "done");
+      captionEl.textContent = sw.running ? "计时中" : "秒表";
+      document.title = fmtDuration(elapsed).main;
+    }
+  }
+
+  /** 把时长画进大数字节点（主体 + 压暗的毫秒） */
+  function paintDuration(ms, el) {
+    const { main, ms: msText } = fmtDuration(ms);
+    const key = main + msText;
+    if (el.dataset.value === key) return;    // 相同内容不碰 DOM，省重排
+    el.dataset.value = key;
+    el.innerHTML = main + '<span class="ms">' + msText + "</span>";
+  }
+
+  function loop() {
+    renderFrame();
+    requestAnimationFrame(loop);             // 后台标签页会自动暂停，回来继续
+  }
+
+  /* ================================================================
+   * 4. 倒计时控制
+   * ================================================================ */
+  function startCountdown() {
+    const cd = state.countdown;
+    if (cd.running || cd.remainingMs <= 0) return;
+    // 关键：把「还要跑多久」换成「绝对结束时刻」，此后每帧只做减法
+    cd.endAt = netNow() + cd.remainingMs;
+    cd.running = true;
+    renderControls();
+  }
+
+  function pauseCountdown() {
+    const cd = state.countdown;
+    if (!cd.running) return;
+    cd.remainingMs = Math.max(0, cd.endAt - netNow());
+    cd.running = false;
+    renderControls();
+  }
+
+  function resetCountdown(durationMs) {
+    const cd = state.countdown;
+    cd.running = false;
+    if (typeof durationMs === "number") cd.durationMs = durationMs;
+    cd.remainingMs = cd.durationMs;
+    cd.endAt = 0;
+    clockEl.classList.remove("done");
+    renderControls();
+  }
+
+  function finishCountdown() {
+    const cd = state.countdown;
+    cd.running = false;
+    cd.remainingMs = 0;
+    clockEl.classList.add("done");
+    chime();
+    // 桌面上闪一下标题，切到别的窗口也能看到
+    document.title = "专注结束 · 智枢";
+    renderControls();
+  }
+
+  /* ================================================================
+   * 5. 秒表控制
+   * ================================================================ */
+  function startStopwatch() {
+    const sw = state.stopwatch;
+    if (sw.running) return;
+    sw.startedAt = performance.now();   // 只取单调时钟，不受系统改时间影响
+    sw.running = true;
+    renderControls();
+  }
+
+  function pauseStopwatch() {
+    const sw = state.stopwatch;
+    if (!sw.running) return;
+    sw.accumulatedMs += performance.now() - sw.startedAt;
+    sw.running = false;
+    renderControls();
+  }
+
+  function resetStopwatch() {
+    state.stopwatch.running = false;
+    state.stopwatch.startedAt = 0;
+    state.stopwatch.accumulatedMs = 0;
+    renderControls();
+  }
+
+  /* ================================================================
+   * 6. 提示音（WebAudio 合成，不依赖任何音频文件）
+   * ================================================================ */
+  let audioCtx = null;
+  function chime() {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const now = audioCtx.currentTime;
+      // 三声上行的短音，温和但不至于被忽略
+      [0, 0.22, 0.44].forEach((offset, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = [660, 880, 990][i];
+        gain.gain.setValueAtTime(0.0001, now + offset);
+        gain.gain.exponentialRampToValueAtTime(0.22, now + offset + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.5);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(now + offset);
+        osc.stop(now + offset + 0.55);
+      });
+    } catch (e) {
+      /* 浏览器禁止自动播放时静默失败：视觉上的闪烁已经提示过了 */
+    }
+  }
+
+  /* ================================================================
+   * 7. 控制区渲染（按模式切换按钮组）
+   * ================================================================ */
+  const controlsEl = document.getElementById("controls");
+
+  function el(tag, attrs, text) {
+    const node = document.createElement(tag);
+    if (attrs) for (const k in attrs) node.setAttribute(k, attrs[k]);
+    if (text != null) node.textContent = text;
+    return node;
+  }
+
+  function renderControls() {
+    controlsEl.innerHTML = "";
+
+    if (state.mode === MODES.CLOCK) {
+      const btn = el("button", { class: "btn ghost", type: "button" }, "重新校准时间");
+      btn.addEventListener("click", () => {
+        document.getElementById("syncState").textContent = "校准中…";
+        calibrateTime();
+      });
+      controlsEl.appendChild(btn);
+      return;
+    }
+
+    if (state.mode === MODES.COUNTDOWN) {
+      const cd = state.countdown;
+
+      // 预设时长：运行中禁用，避免误触改变正在跑的计时
+      const presetWrap = el("div", { class: "presets" });
+      [[5, "5 分钟"], [15, "15 分钟"], [25, "25 分钟"], [50, "50 分钟"]].forEach(([min, label]) => {
+        const b = el("button", { class: "btn", type: "button" }, label);
+        if (cd.running) b.disabled = true;
+        b.addEventListener("click", () => resetCountdown(min * 60 * 1000));
+        presetWrap.appendChild(b);
+      });
+      controlsEl.appendChild(presetWrap);
+
+      const primary = el(
+        "button",
+        { class: "btn primary", type: "button" },
+        cd.running ? "暂停" : (cd.remainingMs <= 0 ? "结束" : "开始")
+      );
+      primary.addEventListener("click", () => {
+        if (cd.remainingMs <= 0) {
+          resetCountdown();
+          return;
+        }
+        cd.running ? pauseCountdown() : startCountdown();
+      });
+      if (cd.remainingMs > 0) controlsEl.appendChild(primary);
+
+      const reset = el("button", { class: "btn ghost", type: "button" }, "重置");
+      reset.addEventListener("click", () => resetCountdown());
+      controlsEl.appendChild(reset);
+      return;
+    }
+
+    // 秒表
+    const sw = state.stopwatch;
+    const startBtn = el(
+      "button",
+      { class: "btn primary", type: "button" },
+      sw.running ? "暂停" : (sw.accumulatedMs > 0 ? "继续" : "开始")
+    );
+    startBtn.addEventListener("click", () => (sw.running ? pauseStopwatch() : startStopwatch()));
+    controlsEl.appendChild(startBtn);
+
+    const reset = el("button", { class: "btn ghost", type: "button" }, "归零");
+    reset.addEventListener("click", resetStopwatch);
+    controlsEl.appendChild(reset);
+  }
+
+  /* ================================================================
+   * 8. 模式切换
+   * ================================================================ */
+  function setMode(mode) {
+    if (!MODES[mode.toUpperCase()] && !Object.values(MODES).includes(mode)) return;
+    state.mode = mode;
+    clockEl.classList.remove("done");
+    clockEl.dataset.value = "";                 // 强制重绘，避免残留上一模式内容
+    document.querySelectorAll(".tabs button").forEach((b) => {
+      b.setAttribute("aria-selected", String(b.dataset.mode === mode));
+    });
+    renderControls();
+    syncMobile();        // 移动端按钮的可用状态跟着模式走（函数声明会提升）
+  }
+
+  document.querySelectorAll(".tabs button").forEach((btn) => {
+    btn.addEventListener("click", () => setMode(btn.dataset.mode));
+  });
+
+  /* ================================================================
+   * 9. 全屏 + 专注模式
+   *    · 优先真全屏；iOS/Safari 或用户拒绝时降级为「伪全屏」（隐藏 Tab、隐藏首屏）
+   *    · 无论哪种，只要进入专注就把 body.focus 打开，触发大字号与 Tab 淡出
+   * ================================================================ */
+  const coverEl = document.getElementById("cover");
+
+  async function enterFocus() {
+    coverEl.classList.add("hidden");
+    state.focus = true;
+    document.body.classList.add("focus");
+    bumpIdleTimer();
+
+    try {
+      if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+        await document.documentElement.requestFullscreen({ navigationUI: "hide" });
+      }
+    } catch (err) {
+      // 被拒绝（非用户手势 / 浏览器策略）：保持伪全屏，功能不受影响
+      console.warn("全屏请求被拒绝，已降级为页面内专注模式", err);
+    }
+    renderControls();
+  }
+
+  function exitFocus() {
+    state.focus = false;
+    document.body.classList.remove("focus", "idle");
+    state.idle = false;
+    coverEl.classList.remove("hidden");
+    setMode(state.mode);
+  }
+
+  document.getElementById("startBtn").addEventListener("click", enterFocus);
+
+  // 用户按 Esc 或系统手势退出全屏：同步回「非专注」状态
+  document.addEventListener("fullscreenchange", () => {
+    if (!document.fullscreenElement && state.focus) exitFocus();
+  });
+
+  /* ================================================================
+   * 10. 防干扰：3 秒无操作淡出控制栏
+   * ================================================================ */
+  function bumpIdleTimer() {
+    if (state.idle) {
+      state.idle = false;
+      document.body.classList.remove("idle");
+    }
+    clearTimeout(idleTimer);
+    if (!state.focus) return;                   // 非专注模式不隐藏
+    idleTimer = setTimeout(() => {
+      state.idle = true;
+      document.body.classList.add("idle");
+    }, IDLE_MS);
+  }
+
+  ["pointermove", "pointerdown", "wheel", "touchstart", "keydown"].forEach((evt) => {
+    window.addEventListener(evt, bumpIdleTimer, { passive: true });
+  });
+
+  /* ================================================================
+   * 11. 键盘快捷键
+   * ================================================================ */
+  window.addEventListener("keydown", (e) => {
+    if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+
+    switch (e.key.toLowerCase()) {
+      case " ":
+        e.preventDefault();
+        if (state.mode === MODES.COUNTDOWN) {
+          state.countdown.running ? pauseCountdown() : startCountdown();
+        } else if (state.mode === MODES.STOPWATCH) {
+          state.stopwatch.running ? pauseStopwatch() : startStopwatch();
+        }
+        break;
+      case "r":
+        if (state.mode === MODES.COUNTDOWN) resetCountdown();
+        if (state.mode === MODES.STOPWATCH) resetStopwatch();
+        break;
+      case "f":
+        if (state.focus) {
+          if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+          else exitFocus();
+        } else {
+          enterFocus();
+        }
+        break;
+      case "1": setMode(MODES.CLOCK); break;
+      case "2": setMode(MODES.COUNTDOWN); break;
+      case "3": setMode(MODES.STOPWATCH); break;
+      default: break;
+    }
+  });
+
+  /* ================================================================
+   * 12. 启动
+   * ================================================================ */
+  renderControls();
+  renderFrame();
+  requestAnimationFrame(loop);       // 唯一常驻动画循环
+  calibrateTime();                   // 异步校准，失败自动降级
+
+  // 页面被系统挂起再恢复时，不需要做任何补算：
+  // 所有时间都是「绝对时刻 - 现在」现算的，下一次 rAF 自然正确。
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) {
+      clockEl.dataset.value = "";    // 强制重绘一帧，避免显示陈旧数字
+      renderFrame();
+    }
+  });
+
+  /* ================================================================
+   * 11. 移动端：滑动手势 + 触摸按钮
+   *     · 手机没有键盘，Space/R/F 那排提示在窄屏上直接隐藏
+   *     · 向左滑 = 上一个模式；已经在「世界时间」时再向左滑 = 回主站
+   *     · 向右滑 = 下一个模式（最后一个模式不越界）
+   * ================================================================ */
+  const MODE_ORDER = [MODES.CLOCK, MODES.COUNTDOWN, MODES.STOPWATCH];
+  const mobileActions = document.getElementById("mobileActions");
+  const mToggle = document.getElementById("mToggle");
+  const mReset = document.getElementById("mReset");
+
+  function stepMode(delta) {
+    const index = MODE_ORDER.indexOf(state.mode);
+    const next = index + delta;
+    if (next < 0) {
+      location.href = "/";      // 用户要求：第一个模式再向左滑 -> 回主站
+      return;
+    }
+    if (next >= MODE_ORDER.length) return;
+    setMode(MODE_ORDER[next]);
+  }
+
+  function syncMobile() {
+    if (!mToggle) return;
+    const running =
+      (state.mode === MODES.COUNTDOWN && state.countdown.running) ||
+      (state.mode === MODES.STOPWATCH && state.stopwatch.running);
+    mToggle.innerHTML = window.NexusIcon ? NexusIcon(running ? "pause" : "play") : (running ? "暂停" : "开始");
+    mToggle.setAttribute("aria-label", running ? "暂停" : "开始");
+    mToggle.disabled = state.mode === MODES.CLOCK;
+    if (mReset) mReset.disabled = state.mode === MODES.CLOCK;
+  }
+
+  function togglePrimary() {
+    if (state.mode === MODES.COUNTDOWN) {
+      if (state.countdown.running) pauseCountdown();
+      else startCountdown();
+    } else if (state.mode === MODES.STOPWATCH) {
+      if (state.stopwatch.running) pauseStopwatch();
+      else startStopwatch();
+    } else {
+      enterFocus();
+    }
+    syncMobile();
+  }
+
+  function resetCurrent() {
+    if (state.mode === MODES.COUNTDOWN) resetCountdown();
+    else if (state.mode === MODES.STOPWATCH) resetStopwatch();
+    syncMobile();
+  }
+
+  if (mobileActions) {
+    mobileActions.addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      bumpIdleTimer();
+      if (btn.dataset.step) { stepMode(Number(btn.dataset.step)); return; }
+      if (btn.dataset.action === "toggle") { togglePrimary(); return; }
+      if (btn.dataset.action === "reset") { resetCurrent(); return; }
+      if (btn.dataset.action === "home") { location.href = "/"; }
+    });
+  }
+
+  // 滑动：只认「横向明显大于纵向」的短划，避免和点击、滚动打架
+  const SWIPE_MIN_PX = 46;
+  let touchOrigin = null;
+  document.addEventListener("touchstart", (e) => {
+    if (e.touches.length !== 1) { touchOrigin = null; return; }
+    touchOrigin = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  }, { passive: true });
+
+  document.addEventListener("touchend", (e) => {
+    if (!touchOrigin || !e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - touchOrigin.x;
+    const dy = e.changedTouches[0].clientY - touchOrigin.y;
+    touchOrigin = null;
+    if (Math.abs(dx) < SWIPE_MIN_PX || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    bumpIdleTimer();
+    stepMode(dx < 0 ? -1 : 1);
+  }, { passive: true });
+
+  syncMobile();
+
+  // 调试/自动化钩子（不影响正常使用）
+  window.__focus = {
+    state,
+    netNow,
+    setMode,
+    startCountdown,
+    resetCountdown,
+    startStopwatch,
+    stepMode,
+    togglePrimary,
+    syncMobile,
+    analyzeNow: () => ({
+      mode: state.mode,
+      synced: state.synced,
+      offset: state.timeOffset,
+      clockText: clockEl.textContent
+    })
+  };
+})();
+</script>
+</body>
+</html>

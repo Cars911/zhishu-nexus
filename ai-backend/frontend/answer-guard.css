@@ -1,0 +1,50 @@
+/* ============================================================
+   answer-guard.css — 答案展示区合规层（防爬 / 防复制 / 水印底座）
+   仅作用于答案容器，不影响聊天输入框、表单等正常复制粘贴。
+   配套脚本：answer-guard.js（画布水印 + 右键拦截）
+   ============================================================ */
+
+/* 1) 答案区禁止选中 / 长按菜单：拿不到干净文本，抬高批量爬取成本 */
+.msg.ai .bubble,
+#homeworkAnswer,
+#essayResult,
+.feature-result,
+[data-answer-guard] {
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none; /* iOS 长按弹出菜单 */
+}
+
+/* 2) 答案区图片禁止拖拽另存（仍保留点击查看大图的能力） */
+.msg.ai .bubble img,
+#homeworkAnswer img,
+#essayResult img,
+.feature-result img,
+[data-answer-guard] img {
+    -webkit-user-drag: none;
+    -khtml-user-drag: none;
+    user-drag: none;
+}
+
+/* 3) 全屏水印画布：铺满视口、不吃任何交互事件 */
+#zhishu-watermark {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483000;
+    pointer-events: none;
+    -webkit-user-select: none;
+    user-select: none;
+    /* 透明度在 canvas 内以 globalAlpha=0.05 绘制，这里保持 1 以免叠加变淡 */
+    opacity: 1;
+}
+
+/* 4) 打印 / 导出 PDF 时保留水印，便于泄露后追溯 */
+@media print {
+    #zhishu-watermark {
+        display: block !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+}

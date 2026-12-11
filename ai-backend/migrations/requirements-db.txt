@@ -1,0 +1,4 @@
+# 用户库（SQLAlchemy ORM）依赖声明。
+# 说明：为避免与并行开发的「多 API 容灾」模块冲突，本文件独立维护，
+# 合并发布时把下面一行加入 ai-backend/requirements.txt 即可。
+SQLAlchemy>=2.0,<3
