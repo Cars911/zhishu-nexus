@@ -502,3 +502,28 @@ test('关注系统与官方认证：内联蓝V、关注按钮、官方防伪名�
   assert.match(userPage, /class="follow license-follow/);
   assert.match(userPage, /\$\{payload\.is_self \? '' : `<button class="follow license-follow/);
 });
+
+// ---------- 学海导航（纯外链聚合） ----------
+test('学海导航：三类资源、新标签页外链、免责声明与百宝箱入口', () => {
+  const page = read(join(frontend, 'study-nav.html'));
+  const index = read(join(frontend, 'index.html'));
+
+  // 三大分类与技术指标
+  assert.match(page, /官方教材 \/ 网课/);
+  assert.match(page, /题库 \/ 刷题/);
+  assert.match(page, /学习工具/);
+  assert.match(page, /basic\.smartedu\.cn/);
+  assert.match(page, /api\.xinac\.net/);
+  assert.match(page, /favicon\.im/);
+
+  // 外链一律新标签页 + noopener noreferrer
+  assert.match(page, /target="_blank" rel="noopener noreferrer"/);
+
+  // 随机学习寄语与底部免责声明
+  assert.match(page, /var MOTTOS = \[/);
+  assert.match(page, /本模块仅提供官方公开资源链接，不存储任何受版权保护的商业教辅资料。/);
+
+  // 百宝箱入口指向新页面
+  assert.match(index, /href="study-nav\.html"[^>]*target="_blank"[^>]*rel="noopener noreferrer"/);
+  assert.match(index, /data-geek-tool="study-nav"/);
+});

@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#05070c" />
+<meta name="description" content="智枢学海导航：官方教材、网课题库与学习工具的纯外链聚合页，不存储任何教辅资料。" />
+<title>学海导航 · 智枢百宝箱</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #05070c;
+    --panel: rgba(17, 24, 39, .62);
+    --panel-strong: rgba(12, 18, 32, .82);
+    --line: rgba(148, 163, 184, .16);
+    --line-bright: rgba(34, 211, 238, .42);
+    --ink: #e8eefc;
+    --muted: #8f9bb3;
+    --dim: #64708a;
+    --cyan: #22d3ee;
+    --violet: #a78bfa;
+    --mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(900px 460px at 8% -8%, rgba(34, 211, 238, .16), transparent 62%),
+      radial-gradient(820px 440px at 96% 2%, rgba(167, 139, 250, .16), transparent 60%),
+      radial-gradient(700px 520px at 50% 110%, rgba(34, 211, 238, .07), transparent 65%),
+      var(--bg);
+    background-attachment: fixed;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(148, 163, 184, .045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 163, 184, .045) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(circle at 50% 22%, #000 0%, transparent 78%);
+  }
+
+  a { color: inherit; }
+
+  /* ---------- 顶部导航（sticky，不用 fixed） ---------- */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    border-bottom: 1px solid var(--line);
+    background: rgba(5, 7, 12, .72);
+    backdrop-filter: blur(16px) saturate(150%);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+  }
+  .topbar-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    min-width: 0;
+  }
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    font: 800 15px/1 var(--mono);
+    color: #04121a;
+    background: linear-gradient(135deg, var(--cyan), #67e8f9 55%, var(--violet));
+    box-shadow: 0 0 18px rgba(34, 211, 238, .35);
+    flex: none;
+  }
+  .brand-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .brand-title { font-size: 13px; font-weight: 700; letter-spacing: .04em; }
+  .brand-sub { font-size: 10px; color: var(--dim); font-family: var(--mono); letter-spacing: .12em; }
+  .topbar-spacer { flex: 1; }
+  .topbar-back {
+    font-size: 12px;
+    color: var(--muted);
+    text-decoration: none;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 6px 12px;
+    transition: color .2s ease, border-color .2s ease, background .2s ease;
+  }
+  .topbar-back:hover { color: var(--cyan); border-color: var(--line-bright); background: rgba(34, 211, 238, .07); }
+
+  /* ---------- 主体 ---------- */
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 34px 20px 56px; }
+
+  .hero { margin-bottom: 26px; }
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font: 600 10px/1 var(--mono);
+    letter-spacing: .2em;
+    color: var(--cyan);
+    text-transform: uppercase;
+  }
+  .hero-eyebrow::before {
+    content: "";
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 10px var(--cyan);
+  }
+  .hero h1 {
+    margin: 12px 0 8px;
+    font-size: clamp(26px, 4vw, 38px);
+    letter-spacing: -.02em;
+    line-height: 1.15;
+  }
+  .hero h1 .thin { color: var(--muted); font-weight: 300; }
+  .hero-lead { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.7; max-width: 620px; }
+
+  .motto {
+    margin-top: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: linear-gradient(120deg, rgba(34, 211, 238, .07), rgba(167, 139, 250, .05));
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  .motto-tag {
+    font: 700 9px/1 var(--mono);
+    letter-spacing: .16em;
+    color: var(--cyan);
+    border: 1px solid rgba(34, 211, 238, .35);
+    border-radius: 999px;
+    padding: 4px 8px;
+    flex: none;
+  }
+  .motto-text {
+    flex: 1;
+    min-width: 200px;
+    font-size: 13px;
+    color: #c8d5ea;
+    line-height: 1.6;
+  }
+  .motto-btn {
+    flex: none;
+    font-size: 11px;
+    color: var(--muted);
+    background: rgba(148, 163, 184, .06);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 5px 11px;
+    cursor: pointer;
+    transition: color .2s ease, border-color .2s ease, background .2s ease;
+  }
+  .motto-btn:hover { color: var(--cyan); border-color: var(--line-bright); background: rgba(34, 211, 238, .1); }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 22px 0 8px;
+  }
+  .search {
+    flex: 1;
+    min-width: 220px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: rgba(10, 15, 26, .72);
+    transition: border-color .2s ease, box-shadow .2s ease;
+  }
+  .search:focus-within { border-color: var(--line-bright); box-shadow: 0 0 0 3px rgba(34, 211, 238, .12); }
+  .search svg { width: 15px; height: 15px; color: var(--dim); flex: none; }
+  .search input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--ink);
+    font-size: 13px;
+  }
+  .search input::placeholder { color: var(--dim); }
+  .toolbar-count { font: 500 11px/1 var(--mono); color: var(--dim); letter-spacing: .08em; }
+
+  /* ---------- 分类与卡片 ---------- */
+  .group { margin-top: 34px; }
+  .group-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .group-index {
+    font: 700 11px/1 var(--mono);
+    color: var(--dim);
+    letter-spacing: .1em;
+  }
+  .group-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: .01em;
+  }
+  .group-count {
+    font: 500 10px/1 var(--mono);
+    color: var(--dim);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 3px 8px;
+  }
+  .group-rule { flex: 1; height: 1px; background: linear-gradient(90deg, var(--line), transparent); }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 12px;
+  }
+
+  .site-card {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 15px 15px 14px;
+    border: 1px solid var(--line);
+    border-radius: 15px;
+    background: var(--panel);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    text-decoration: none;
+    overflow: hidden;
+    transition: transform .22s ease, border-color .22s ease, background .22s ease, box-shadow .22s ease;
+  }
+  .site-card::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    background: radial-gradient(320px 120px at 12% 0%, rgba(34, 211, 238, .16), transparent 70%);
+    opacity: 0;
+    transition: opacity .24s ease;
+    pointer-events: none;
+  }
+  .site-card:hover,
+  .site-card:focus-visible {
+    transform: translateY(-3px);
+    border-color: var(--line-bright);
+    background: rgba(20, 30, 48, .78);
+    box-shadow: 0 18px 40px -24px rgba(34, 211, 238, .55);
+    outline: none;
+  }
+  .site-card:hover::after,
+  .site-card:focus-visible::after { opacity: 1; }
+
+  .site-icon {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    flex: none;
+    border-radius: 11px;
+    border: 1px solid var(--line);
+    background: rgba(8, 12, 22, .8);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+  .site-icon img {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+    display: block;
+  }
+  .site-fallback {
+    position: absolute;
+    inset: 0;
+    display: none;
+    place-items: center;
+    font: 700 15px/1 var(--mono);
+    color: #a9f4ff;
+    background: linear-gradient(135deg, rgba(34, 211, 238, .2), rgba(167, 139, 250, .2));
+  }
+  .site-icon.is-fallback .site-fallback { display: grid; }
+  .site-icon.is-fallback img { display: none; }
+
+  .site-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+  .site-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: .01em;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .site-name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .site-desc {
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.55;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .site-host {
+    font: 500 9.5px/1 var(--mono);
+    color: var(--dim);
+    letter-spacing: .04em;
+    margin-top: 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .site-go {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin-top: 3px;
+    color: var(--dim);
+    opacity: .5;
+    transition: color .2s ease, opacity .2s ease, transform .2s ease;
+  }
+  .site-go svg { width: 100%; height: 100%; display: block; }
+  .site-card:hover .site-go,
+  .site-card:focus-visible .site-go { color: var(--cyan); opacity: 1; transform: translate(2px, -2px); }
+
+  .empty {
+    display: none;
+    padding: 26px;
+    text-align: center;
+    border: 1px dashed var(--line);
+    border-radius: 15px;
+    color: var(--dim);
+    font-size: 13px;
+  }
+  .empty.is-on { display: block; }
+
+  /* ---------- 页脚 ---------- */
+  .foot {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 22px 20px 34px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .foot-tip {
+    margin: 0;
+    font-size: 11.5px;
+    color: var(--dim);
+    line-height: 1.7;
+  }
+  .foot-brand { font: 500 10px/1.6 var(--mono); color: #3f4a60; letter-spacing: .08em; }
+
+  @media (max-width: 640px) {
+    .wrap { padding: 24px 16px 44px; }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(100%, 1fr)); }
+    .foot { flex-direction: column; align-items: flex-start; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .site-card, .site-go, .site-card::after { transition: none; }
+    .site-card:hover { transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="/" aria-label="返回智枢">
+      <span class="brand-mark" aria-hidden="true">N</span>
+      <span class="brand-text">
+        <span class="brand-title">智枢 · 学海导航</span>
+        <span class="brand-sub">STUDY NAV</span>
+      </span>
+    </a>
+    <span class="topbar-spacer"></span>
+    <a class="topbar-back" href="/">返回智枢</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero" aria-labelledby="heroTitle">
+    <span class="hero-eyebrow">Curated Study Links · 2026</span>
+    <h1 id="heroTitle">学海无涯，<span class="thin">先把入口理干净。</span></h1>
+    <p class="hero-lead">只收录官方公开的教育资源：教材、网课、题库与常用工具。全部外链在新标签页打开，本站不镜像、不存储任何资料。</p>
+
+    <div class="motto" role="status" aria-live="polite">
+      <span class="motto-tag">TODAY</span>
+      <span class="motto-text" id="mottoText">今天也是充满算力的一天。</span>
+      <button class="motto-btn" id="mottoBtn" type="button">换一句</button>
+    </div>
+
+    <div class="toolbar">
+      <label class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>
+        <input id="siteSearch" type="search" placeholder="搜索站点，例如：真题、词典、几何" autocomplete="off" aria-label="搜索学习站点" />
+      </label>
+      <span class="toolbar-count" id="siteCount">-- SITES</span>
+    </div>
+  </section>
+
+  <div id="groups"></div>
+  <div class="empty" id="emptyState">没有匹配的站点，换个关键词试试。</div>
+</main>
+
+<footer class="foot">
+  <p class="foot-tip">本模块仅提供官方公开资源链接，不存储任何受版权保护的商业教辅资料。</p>
+  <span class="foot-brand">ZHISHU NEXUS AI · STUDY NAV</span>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================= 数据配置（纯前端，改这里就能增删） ================= */
+  var GROUPS = [
+    {
+      key: 'official',
+      index: '01',
+      title: '官方教材 / 网课',
+      items: [
+        { name: '国家中小学智慧教育平台', desc: '教材同步课与名师微课', host: 'basic.smartedu.cn' },
+        { name: '国家高等教育智慧教育平台', desc: '高校一流课程与教材', host: 'higher.smartedu.cn' },
+        { name: '国家职业教育智慧教育平台', desc: '职教课程与虚拟实训', host: 'vocational.smartedu.cn' },
+        { name: '中国大学 MOOC', desc: '名校公开课，可跟班学习', host: 'icourse163.org' },
+        { name: '学堂在线', desc: '清华发起的在线课程', host: 'xuetangx.com' },
+        { name: '人民教育出版社', desc: '人教版教材与教师用书', host: 'pep.com.cn' },
+        { name: '国家开放大学', desc: '面向全龄的终身学习课', host: 'ouchn.cn' },
+        { name: '中国国家图书馆', desc: '数字馆藏与古籍公开课', host: 'nlc.cn' }
+      ]
+    },
+    {
+      key: 'exam',
+      index: '02',
+      title: '题库 / 刷题',
+      items: [
+        { name: '学科网 · 免费专区', desc: '中小学试题与教案下载', host: 'zxxk.com' },
+        { name: '组卷网', desc: '按知识点智能组卷', host: 'zujuan.xkw.com' },
+        { name: '菁优网', desc: '题库解析与在线测评', host: 'jyeoo.com' },
+        { name: '中国教育考试网', desc: '考试院官方考试信息', host: 'neea.edu.cn' },
+        { name: '河南教育考试院', desc: '本省招考与录取查询', host: 'haeea.cn' },
+        { name: '北京教育考试院', desc: '中高考政策与报名入口', host: 'bjeea.cn' },
+        { name: '上海教育考试院', desc: '招考日程与政策发布', host: 'shmeea.edu.cn' },
+        { name: '广东省教育考试院', desc: '南方向招考与录取查询', host: 'eea.gd.gov.cn' }
+      ]
+    },
+    {
+      key: 'tools',
+      index: '03',
+      title: '学习工具',
+      items: [
+        { name: '网易有道词典', desc: '多语种词典与例句发音', host: 'dict.youdao.com' },
+        { name: '百度翻译', desc: '文本与文档快速翻译', host: 'fanyi.baidu.com' },
+        { name: '古诗文网', desc: '诗词原文、注释与赏析', host: 'gushiwen.cn' },
+        { name: '汉典', desc: '汉字字形、字源与释义', host: 'zdic.net' },
+        { name: 'Desmos', desc: '函数图像与图形计算器', host: 'desmos.com' },
+        { name: 'GeoGebra', desc: '几何、代数与概率可视化', host: 'geogebra.org' },
+        { name: '微软数学', desc: '拍照解题与分步推导', host: 'mathsolver.microsoft.com' },
+        { name: 'Wolfram Alpha', desc: '计算型知识引擎，擅长公式', host: 'wolframalpha.com' }
+      ]
+    }
+  ];
+
+  /* ================= 学习寄语 ================= */
+  var MOTTOS = [
+    '今天也是充满算力的一天。',
+    '让 AI 成为你的第二大脑，而不是替你做作业的手。',
+    '刷题不是目的，把错题讲明白才算真的会。',
+    '先搭知识框架，再往里填细节。',
+    '每天解决一个小问题，一年就是三百六十五个。',
+    '看不懂的公式，先画出来，再问为什么。',
+    '注意力是稀缺资源，别把它切得太碎。',
+    '把「我不会」换成「我还没找到方法」。',
+    '复习的最好时机，是刚学会的那一刻。',
+    '慢一点没关系，方向对了就不算绕路。'
+  ];
+
+  /* ================= 工具函数 ================= */
+  var esc = function (value) {
+    return String(value).replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  };
+
+  var extIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"></path><path d="M20 4l-8.5 8.5"></path><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"></path></svg>';
+
+  /* 站长工具 favicon 接口，失败后退到第二个源，最后退到首字色块 */
+  var ICON_SOURCES = [
+    function (host) { return 'https://api.xinac.net/icon/?url=' + encodeURIComponent(host); },
+    function (host) { return 'https://favicon.im/' + encodeURIComponent(host) + '?larger=true'; }
+  ];
+
+  function hydrateIcon(tile) {
+    var img = tile.querySelector('img');
+    var host = tile.getAttribute('data-host') || '';
+    if (!img || !host) { tile.classList.add('is-fallback'); return; }
+    var attempt = 0;
+    img.addEventListener('load', function () {
+      if (!img.naturalWidth) { next(); }
+    });
+    img.addEventListener('error', next);
+    function next() {
+      attempt += 1;
+      if (attempt >= ICON_SOURCES.length) {
+        tile.classList.add('is-fallback');
+        img.removeAttribute('src');
+        return;
+      }
+      img.src = ICON_SOURCES[attempt](host);
+    }
+    img.src = ICON_SOURCES[0](host);
+  }
+
+  function cardHtml(item) {
+    var url = 'https://' + item.host + '/';
+    var letter = (item.name || '?').trim().charAt(0);
+    return '' +
+      '<a class="site-card" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer"' +
+      ' aria-label="打开 ' + esc(item.name) + '（新标签页）" data-host="' + esc(item.host) + '">' +
+        '<span class="site-icon" data-host="' + esc(item.host) + '">' +
+          '<img alt="" width="22" height="22" loading="lazy" decoding="async" referrerpolicy="no-referrer" />' +
+          '<span class="site-fallback" aria-hidden="true">' + esc(letter) + '</span>' +
+        '</span>' +
+        '<span class="site-body">' +
+          '<span class="site-name"><span>' + esc(item.name) + '</span></span>' +
+          '<span class="site-desc">' + esc(item.desc) + '</span>' +
+          '<span class="site-host">' + esc(item.host) + '</span>' +
+        '</span>' +
+        '<span class="site-go" aria-hidden="true">' + extIcon + '</span>' +
+      '</a>';
+  }
+
+  function render() {
+    var root = document.getElementById('groups');
+    var html = '';
+    GROUPS.forEach(function (group) {
+      html += '<section class="group" data-group="' + group.key + '">' +
+        '<div class="group-head">' +
+          '<span class="group-index">' + group.index + ' /</span>' +
+          '<h2 class="group-title">' + esc(group.title) + '</h2>' +
+          '<span class="group-count">' + group.items.length + '</span>' +
+          '<span class="group-rule"></span>' +
+        '</div>' +
+        '<div class="grid">' + group.items.map(cardHtml).join('') + '</div>' +
+      '</section>';
+    });
+    root.innerHTML = html;
+    root.querySelectorAll('.site-icon').forEach(hydrateIcon);
+  }
+
+  /* ================= 搜索过滤 ================= */
+  function bindSearch() {
+    var input = document.getElementById('siteSearch');
+    var empty = document.getElementById('emptyState');
+    var count = document.getElementById('siteCount');
+    var total = GROUPS.reduce(function (sum, g) { return sum + g.items.length; }, 0);
+    var sections = Array.prototype.slice.call(document.querySelectorAll('.group'));
+
+    function apply() {
+      var keyword = input.value.trim().toLowerCase();
+      var visible = 0;
+      sections.forEach(function (section) {
+        var cards = Array.prototype.slice.call(section.querySelectorAll('.site-card'));
+        var shown = 0;
+        cards.forEach(function (card) {
+          var text = card.textContent.toLowerCase();
+          var hit = !keyword || text.indexOf(keyword) !== -1;
+          card.style.display = hit ? '' : 'none';
+          if (hit) { shown += 1; }
+        });
+        section.style.display = shown ? '' : 'none';
+        visible += shown;
+      });
+      count.textContent = keyword ? (visible + ' / ' + total + ' SITES') : (total + ' SITES');
+      empty.classList.toggle('is-on', visible === 0);
+    }
+
+    input.addEventListener('input', apply);
+    apply();
+  }
+
+  /* ================= 随机寄语 ================= */
+  function bindMotto() {
+    var text = document.getElementById('mottoText');
+    var btn = document.getElementById('mottoBtn');
+    var last = -1;
+
+    function roll() {
+      var index = Math.floor(Math.random() * MOTTOS.length);
+      if (MOTTOS.length > 1 && index === last) { index = (index + 1) % MOTTOS.length; }
+      last = index;
+      text.style.opacity = '0';
+      window.setTimeout(function () {
+        text.textContent = MOTTOS[index];
+        text.style.opacity = '1';
+      }, 140);
+    }
+
+    text.style.transition = 'opacity .14s ease';
+    btn.addEventListener('click', roll);
+    roll();
+  }
+
+  function boot() {
+    render();
+    bindSearch();
+    bindMotto();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+</body>
+</html>
