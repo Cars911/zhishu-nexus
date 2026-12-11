@@ -2015,7 +2015,10 @@
 
             const actions = document.createElement('div');
             actions.className = 'msg-actions';
-            actions.innerHTML = `<button class="msg-like" type="button" aria-label="点赞这条回答" aria-pressed="false" title="点赞这条回答">
+            actions.innerHTML = `<button class="msg-tts" type="button" data-tts aria-label="朗读这条回答" aria-pressed="false" title="朗读这条回答">
+                ${iconSvg('i-volume', 'icon icon-sm')}<span>朗读</span>
+            </button>
+            <button class="msg-like" type="button" aria-label="点赞这条回答" aria-pressed="false" title="点赞这条回答">
                 ${iconSvg('i-heart', 'icon icon-sm')}<span>赞</span>
             </button>`;
             wrap.appendChild(actions);
@@ -3329,6 +3332,9 @@
             }, duration);
         }
 
+        // 语音模块（voice.js）独立加载，复用主站的 Toast 样式与图标
+        window.NexusToast = showToast;
+
         function setModalIcon(kind) {
             const el = $('modalIcon');
             if (!el) return;
@@ -3740,8 +3746,9 @@ function stopBroadcastStream() {
 
 /* ===== 设置中心入口 & 语音播报 ===== */
 
-// 用系统语音朗读回答；浏览器不支持或没有中文语音时静默跳过，不打断聊天。
-function speakText(text) {
+// 浏览器内置朗读：后端 /v1/audio/tts 未就绪时的兜底。
+// 浏览器不支持或没有中文语音时静默跳过，不打断聊天。
+function speakWithBrowser(text) {
     try {
         if (!('speechSynthesis' in window)) return;
         const plain = String(text || '')
@@ -3785,6 +3792,16 @@ function speakText(text) {
         /* 朗读失败不影响聊天 */
     }
 }
+
+// 统一朗读入口：优先走后端 TTS（voice.js），接口不可用时自动退回浏览器朗读。
+function speakText(text) {
+    if (window.NexusVoice && typeof window.NexusVoice.speak === 'function') {
+        window.NexusVoice.speak(text);
+        return;
+    }
+    speakWithBrowser(text);
+}
+window.NexusBrowserTTS = speakWithBrowser;
 
 (function setupUserMenu() {
     const root = $('userMenu');

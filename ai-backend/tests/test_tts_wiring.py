@@ -34,3 +34,22 @@ def test_prefs_page_and_switch_still_wired():
     assert 'id="ttsToggle"' in settings_html
     assert "ttsToggle" in settings_js
     assert "tts" in prefs_js
+
+
+def test_voice_module_wires_stt_and_tts():
+    """双向语音：voice.js 必须先于 app.js，两端接口与兼容性防呆都要在。"""
+    html = _read("index.html")
+    voice = _read("voice.js")
+    app = _read("app.js")
+
+    assert 'id="micBtn"' in html
+    assert 'src="voice.js' in html
+    assert html.index("voice.js") < html.index('src="app.js')
+    assert "/v1/audio/stt" in voice
+    assert "/v1/audio/tts?text=" in voice
+    assert "MicroMessenger" in voice
+    assert "isSecureContext" in voice
+    assert "audio/webm;codecs=opus" in voice
+    assert "audio/mp4" in voice
+    assert 'data-tts' in app
+    assert "NexusVoice" in app

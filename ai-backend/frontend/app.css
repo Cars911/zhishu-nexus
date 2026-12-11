@@ -947,6 +947,40 @@
         .send-btn:disabled { opacity: .45; }
         .send-btn .icon { width: 19px; height: 19px; }
 
+        /* ---------- 语音输入（STT） ---------- */
+        .mic-btn {
+            display: flex; align-items: center; justify-content: center;
+            width: 46px; height: 46px; flex-shrink: 0;
+            border: 1px solid var(--border);
+            border-radius: var(--r-1);
+            background: var(--surface-2);
+            color: var(--ink-2);
+            transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease), background var(--dur) var(--ease), box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease);
+        }
+        .mic-btn .icon { width: 19px; height: 19px; }
+        .mic-btn:hover { color: var(--brand); border-color: var(--brand); background: var(--surface); transform: translateY(-1px); }
+        .mic-btn:disabled { opacity: .45; }
+        .mic-btn.is-recording {
+            color: #fff;
+            border-color: transparent;
+            background: #e5484d;
+            box-shadow: 0 8px 22px -10px rgba(229, 72, 77, .75);
+            animation: mic-pulse 1.5s ease-out infinite;
+        }
+        .mic-btn.is-recording:hover { color: #fff; background: #d93b40; }
+        .mic-btn.is-busy { pointer-events: none; opacity: .72; }
+        .mic-btn.is-busy .icon { animation: mic-spin .9s linear infinite; }
+        @keyframes mic-pulse {
+            0% { box-shadow: 0 0 0 0 rgba(229, 72, 77, .5), 0 8px 22px -10px rgba(229, 72, 77, .75); }
+            70% { box-shadow: 0 0 0 12px rgba(229, 72, 77, 0), 0 8px 22px -10px rgba(229, 72, 77, .4); }
+            100% { box-shadow: 0 0 0 0 rgba(229, 72, 77, 0), 0 8px 22px -10px rgba(229, 72, 77, .4); }
+        }
+        @keyframes mic-spin { to { transform: rotate(360deg); } }
+        @media (prefers-reduced-motion: reduce) {
+            .mic-btn.is-recording { animation: none; }
+            .mic-btn.is-busy .icon { animation: none; }
+        }
+
         /* ---------- 人设 ---------- */
         .persona-setup { width: min(100%, 620px); margin: 0 auto; padding: var(--s-7) var(--s-5); overflow-y: auto; }
         .persona-setup h2 { margin: 0 0 6px; font-size: var(--fs-22); font-weight: 600; letter-spacing: -.01em; }

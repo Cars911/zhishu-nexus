@@ -290,6 +290,48 @@ html[data-theme="dark"] :where(button, input, textarea, select) {
     100% { transform: scale(1); }
 }
 
+/* 朗读：与点赞同一排，loading 转圈、playing 高亮 */
+.msg-tts {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 26px;
+    padding: 3px 8px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ink-3);
+    font-size: var(--fs-12);
+    line-height: 1;
+}
+
+.msg-tts:hover {
+    background: var(--surface-2);
+    color: var(--ink-2);
+}
+
+.msg-tts[aria-pressed="true"],
+.msg-tts.is-playing {
+    background: var(--brand-soft);
+    color: var(--brand);
+}
+
+.msg-tts.is-loading .icon {
+    animation: msg-tts-spin .9s linear infinite;
+}
+
+.msg-tts:disabled {
+    opacity: .55;
+}
+
+@keyframes msg-tts-spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .msg-tts.is-loading .icon { animation: none; }
+}
+
 /* ==========================================================================
    3. 流式文字：逐字从 blur(2px) 渐显
    ========================================================================== */

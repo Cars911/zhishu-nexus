@@ -527,3 +527,37 @@ test('学海导航：三类资源、新标签页外链、免责声明与百宝�
   assert.match(index, /href="study-nav\.html"[^>]*target="_blank"[^>]*rel="noopener noreferrer"/);
   assert.match(index, /data-geek-tool="study-nav"/);
 });
+
+// ---------- 双向语音（STT / TTS） ----------
+test('双向语音：麦克风入口、朗读按钮、模块顺序与安全防呆', () => {
+  const voice = read(join(frontend, 'voice.js'));
+
+  // 入口与 Lucide sprite
+  assert.match(indexHtml, /id="micBtn"/);
+  assert.match(indexHtml, /<symbol id="i-mic"/);
+  assert.match(indexHtml, /<symbol id="i-volume"/);
+  assert.match(indexHtml, /<symbol id="i-stop"/);
+
+  // voice.js 必须先于 app.js 执行（app.js 的 speakText 直接委托给它）
+  const voiceAt = indexHtml.indexOf('src="voice.js');
+  const appAt = indexHtml.indexOf('src="app.js');
+  assert.ok(voiceAt > -1 && voiceAt < appAt, 'voice.js 必须在 app.js 之前加载');
+
+  // 接口、兼容性防呆与格式降级
+  assert.match(voice, /\/v1\/audio\/stt/);
+  assert.match(voice, /\/v1\/audio\/tts\?text=/);
+  assert.match(voice, /MicroMessenger/);
+  assert.match(voice, /isSecureContext/);
+  assert.match(voice, /audio\/webm;codecs=opus/);
+  assert.match(voice, /audio\/mp4/);
+  assert.match(voice, /getUserMedia/);
+  assert.match(voice, /FormData/);
+
+  // 气泡操作栏与全局互斥
+  assert.match(appJs, /class="msg-tts"/);
+  assert.match(appJs, /data-tts/);
+  assert.match(appJs, /NexusVoice/);
+  assert.match(appJs, /window\.NexusToast = showToast/);
+  assert.match(voice, /function stopPlayback/);
+  assert.match(voice, /session \+= 1/);
+});
